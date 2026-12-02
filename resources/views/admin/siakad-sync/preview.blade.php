@@ -110,7 +110,8 @@
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
                 <p class="text-sm text-blue-800">
                     Ada <strong>{{ $summary['lama_tidak_di_periode_ini'] }}</strong> mahasiswa di aplikasi yang bukan lulusan periode {{ $periode }}.
-                    Sync tidak menghapus mereka. Bila mereka sudah tidak diperlukan (misalnya wisudawan periode lalu), hapus lewat menu Mahasiswa.
+                    Mereka tetap disimpan. Data wisudawan dipisah per acara wisuda, jadi wisudawan periode lalu tidak tercampur dengan periode ini
+                    di halaman publik, buku wisuda, tiket, maupun export.
                 </p>
             </div>
         @endif

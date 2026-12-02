@@ -85,6 +85,39 @@ class GraduationEvent extends Model
     }
 
     /**
+     * Wisudawan yang ditautkan ke acara ini.
+     */
+    public function peserta(): HasMany
+    {
+        return $this->hasMany(Mahasiswa::class);
+    }
+
+    /**
+     * Acara yang punya wisudawan (tertaut atau lewat tiket), terbaru lebih dulu.
+     */
+    public function scopePunyaPeserta($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereHas('peserta')->orWhereHas('graduationTickets.mahasiswa');
+        })->orderByDesc('date')->orderByDesc('id');
+    }
+
+    /**
+     * Acara yang ditampilkan lebih dulu dari daftar yang diberikan: yang berstatus
+     * aktif, lalu yang akan datang paling dekat, lalu yang paling baru.
+     *
+     * @param  \Illuminate\Support\Collection<int, self>  $events
+     */
+    public static function utamaDari($events): ?self
+    {
+        $hariIni = now()->toDateString();
+
+        return $events->where('status', 'active')->sortByDesc('date')->first()
+            ?? $events->filter(fn (self $e) => $e->date->toDateString() >= $hariIni)->sortBy('date')->first()
+            ?? $events->sortByDesc('date')->first();
+    }
+
+    /**
      * Get the buku wisuda for the event.
      */
     public function bukuWisuda(): HasMany

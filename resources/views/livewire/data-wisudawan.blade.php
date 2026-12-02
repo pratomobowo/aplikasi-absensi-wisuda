@@ -22,6 +22,9 @@
                 </h1>
                 <p class="text-lg sm:text-xl md:text-2xl text-blue-50 max-w-3xl mx-auto leading-relaxed">
                     Daftar calon wisudawan Universitas Sangga Buana
+                    @if($acaraDipilih)
+                        <span class="block text-base sm:text-lg text-blue-100 mt-2">{{ $acaraDipilih->name }} &middot; {{ $acaraDipilih->date->translatedFormat('d F Y') }}</span>
+                    @endif
                 </p>
             </div>
         </section>
@@ -30,6 +33,25 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <!-- Search and Filter Section -->
             <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+                @if($acaraList->count() > 1)
+                    <div class="mb-4 pb-4 border-b border-gray-100">
+                        <label for="acara" class="block text-sm font-medium text-gray-700 mb-2">
+                            Periode Wisuda
+                        </label>
+                        <select
+                            id="acara"
+                            wire:change="pilihAcara($event.target.value)"
+                            class="w-full md:w-auto md:min-w-96 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            @foreach($acaraList as $item)
+                                <option value="{{ $item->id }}" @selected($acaraDipilih && $acaraDipilih->id === $item->id)>
+                                    {{ $item->name }} ({{ $item->date->translatedFormat('d F Y') }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                     <!-- Search Input -->
                     <div class="md:col-span-2 lg:col-span-2">

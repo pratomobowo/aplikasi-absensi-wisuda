@@ -16,7 +16,13 @@ class BukuWisudaService
      */
     public function getMahasiswaForEvent(GraduationEvent $event)
     {
-        return Mahasiswa::query()
+        // Hanya wisudawan acara ini. Bila acara belum punya peserta sama sekali
+        // (data lama yang belum dipisah), dipakai mahasiswa yang belum masuk acara mana pun.
+        $query = Mahasiswa::pesertaAcara($event)->exists()
+            ? Mahasiswa::pesertaAcara($event)
+            : Mahasiswa::whereNull('graduation_event_id');
+
+        return $query
             ->orderBy('program_studi', 'asc')
             ->orderBy('nama', 'asc')
             ->get();

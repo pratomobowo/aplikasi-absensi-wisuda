@@ -89,6 +89,31 @@ class Mahasiswa extends Authenticatable
     }
 
     /**
+     * Wisudawan sebuah acara wisuda: yang ditautkan ke acara itu, atau (data lama
+     * yang belum ditautkan) yang punya tiket di acara itu.
+     */
+    public function scopePesertaAcara($query, GraduationEvent|int $event)
+    {
+        $eventId = $event instanceof GraduationEvent ? $event->id : $event;
+
+        return $query->where(function ($q) use ($eventId) {
+            $q->where('graduation_event_id', $eventId)
+                ->orWhere(function ($q2) use ($eventId) {
+                    $q2->whereNull('graduation_event_id')
+                        ->whereHas('graduationTickets', fn ($t) => $t->where('graduation_event_id', $eventId));
+                });
+        });
+    }
+
+    /**
+     * Mahasiswa yang belum masuk acara wisuda mana pun (tanpa tautan dan tanpa tiket).
+     */
+    public function scopeTanpaAcara($query)
+    {
+        return $query->whereNull('graduation_event_id')->whereDoesntHave('graduationTickets');
+    }
+
+    /**
      * Get the full name accessor.
      */
     public function getFullNameAttribute(): string

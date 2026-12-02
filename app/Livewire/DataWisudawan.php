@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\GraduationEvent;
 use App\Models\Mahasiswa;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -12,12 +13,16 @@ class DataWisudawan extends Component
 
     protected $layout = null;
 
+    /** ID acara wisuda yang ditampilkan; kosong berarti acara utama. */
+    public $acara = '';
+
     public $search = '';
     public $programStudi = '';
     public $yudisium = '';
     public $sortIpk = '';
 
     protected $queryString = [
+        'acara' => ['except' => ''],
         'search' => ['except' => ''],
         'programStudi' => ['except' => ''],
         'yudisium' => ['except' => ''],
@@ -27,6 +32,16 @@ class DataWisudawan extends Component
     public function paginationView()
     {
         return 'vendor.pagination.tailwind';
+    }
+
+    public function pilihAcara($id)
+    {
+        $this->acara = (string) (int) $id;
+
+        // Prodi dan yudisium berbeda tiap acara, jadi filternya ikut dikosongkan.
+        $this->programStudi = '';
+        $this->yudisium = '';
+        $this->resetPage();
     }
 
     public function updatingSearch()
@@ -60,7 +75,16 @@ class DataWisudawan extends Component
 
     public function render()
     {
-        $query = Mahasiswa::query();
+        // Wisudawan dipisah per acara wisuda. Tanpa pilihan, yang tampil adalah acara
+        // utama (aktif / terdekat). Bila belum ada acara berpeserta, tampilkan semua.
+        $acaraList = GraduationEvent::punyaPeserta()->get();
+        $acaraDipilih = $acaraList->firstWhere('id', (int) $this->acara) ?? GraduationEvent::utamaDari($acaraList);
+
+        $dasar = fn () => $acaraDipilih
+            ? Mahasiswa::query()->pesertaAcara($acaraDipilih)
+            : Mahasiswa::query();
+
+        $query = $dasar();
 
         // Search filter
         if ($this->search) {
@@ -92,15 +116,17 @@ class DataWisudawan extends Component
         $mahasiswa = $query->paginate(20);
 
         // Get unique program studi for filters
-        $programStudiList = Mahasiswa::distinct()->pluck('program_studi')->filter()->sort()->values();
+        $programStudiList = $dasar()->distinct()->pluck('program_studi')->filter()->sort()->values();
 
         // Get unique yudisium for filters
-        $yudisiumList = Mahasiswa::distinct()->pluck('yudisium')->filter()->sort()->values();
+        $yudisiumList = $dasar()->distinct()->pluck('yudisium')->filter()->sort()->values();
 
         return view('livewire.data-wisudawan', [
             'mahasiswa' => $mahasiswa,
             'programStudiList' => $programStudiList,
             'yudisiumList' => $yudisiumList,
+            'acaraList' => $acaraList,
+            'acaraDipilih' => $acaraDipilih,
         ])->layout('layouts.public')->title('Data Wisudawan');
     }
 }

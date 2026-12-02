@@ -10,8 +10,9 @@
                 <a href="{{ route('admin.mahasiswa.create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                     + Tambah Mahasiswa
                 </a>
-                <a href="{{ route('admin.mahasiswa.export') }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                    Export Excel
+                <a href="{{ route('admin.mahasiswa.export', request()->only(['graduation_event_id', 'program_studi', 'search'])) }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                   title="Export mengikuti filter yang sedang dipakai">
+                    Export Excel{{ request()->hasAny(['graduation_event_id', 'program_studi', 'search']) ? ' (sesuai filter)' : '' }}
                 </a>
             </div>
         </div>
@@ -24,6 +25,15 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Import Data Mahasiswa</label>
                     <input type="file" name="file" accept=".xlsx,.xls,.csv" required
                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="w-64">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Masukkan ke Acara</label>
+                    <select name="graduation_event_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <option value="">Belum ditentukan</option>
+                        @foreach($events as $event)
+                            <option value="{{ $event->id }}">{{ $event->name }} ({{ $event->date->format('d M Y') }})</option>
+                        @endforeach
+                    </select>
                 </div>
                 <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Import</button>
                 <a href="{{ route('admin.mahasiswa.template') }}" class="px-4 py-2 text-primary-600 hover:text-primary-700">Download Template</a>
@@ -41,12 +51,13 @@
                 <div class="w-64">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
                     <select name="graduation_event_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
-                        <option value="">Semua Acara Aktif</option>
+                        <option value="">Semua Acara</option>
                         @foreach($events as $event)
                             <option value="{{ $event->id }}" {{ request('graduation_event_id') == $event->id ? 'selected' : '' }}>
-                                {{ $event->name }} ({{ $event->date->format('d M Y') }})
+                                {{ $event->name }} ({{ $event->date->format('d M Y') }}) - {{ $jumlahPerAcara[$event->id] ?? 0 }} wisudawan
                             </option>
                         @endforeach
+                        <option value="none" {{ request('graduation_event_id') === 'none' ? 'selected' : '' }}>Belum masuk acara mana pun - {{ $jumlahTanpaAcara }} mahasiswa</option>
                     </select>
                 </div>
                 <div class="w-64">
@@ -113,14 +124,20 @@
                             <td class="px-6 py-4 text-sm text-gray-900">{{ number_format($mahasiswa->ipk, 2) }}</td>
                             <td class="px-6 py-4 text-sm text-gray-600">{{ $mahasiswa->yudisium ?? '-' }}</td>
                             <td class="px-6 py-4 text-sm text-gray-600">
-                                @if($mahasiswa->graduationTickets->isNotEmpty())
-                                    @foreach($mahasiswa->graduationTickets as $ticket)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mb-1">
-                                            {{ $ticket->graduationEvent->name ?? 'Unknown' }}
-                                        </span>
-                                    @endforeach
-                                @else
-                                    <span class="text-xs text-gray-400">Belum ada tiket</span>
+                                @php
+                                    $acaraMahasiswa = $mahasiswa->graduationEvent
+                                        ? collect([$mahasiswa->graduationEvent])
+                                        : $mahasiswa->graduationTickets->pluck('graduationEvent')->filter()->unique('id');
+                                @endphp
+                                @forelse($acaraMahasiswa as $acara)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $acara->status === 'completed' ? 'bg-gray-100 text-gray-700' : 'bg-blue-100 text-blue-800' }} mb-1">
+                                        {{ $acara->name }}
+                                    </span>
+                                @empty
+                                    <span class="text-xs text-gray-400">Belum masuk acara</span>
+                                @endforelse
+                                @if($mahasiswa->graduationTickets->isEmpty())
+                                    <span class="block text-xs text-gray-400">Belum ada tiket</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4">

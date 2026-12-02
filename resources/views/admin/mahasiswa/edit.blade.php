@@ -69,6 +69,17 @@
                     </div>
 
                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
+                        <select name="graduation_event_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                            <option value="">Belum ditentukan</option>
+                            @foreach($events as $event)
+                                <option value="{{ $event->id }}" @selected((string) old('graduation_event_id', $mahasiswa->graduation_event_id) === (string) $event->id)>{{ $event->name }} ({{ $event->date->format('d M Y') }})</option>
+                            @endforeach
+                        </select>
+                        @error('graduation_event_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Kursi</label>
                         <input type="text" name="nomor_kursi" value="{{ old('nomor_kursi', $mahasiswa->nomor_kursi) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">

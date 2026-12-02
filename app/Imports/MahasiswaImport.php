@@ -18,6 +18,13 @@ class MahasiswaImport implements ToModel, WithHeadingRow, WithValidation, SkipsO
     private array $errors = [];
 
     /**
+     * @param  int|null  $graduationEventId  acara wisuda untuk seluruh mahasiswa di file ini (opsional)
+     */
+    public function __construct(private ?int $graduationEventId = null)
+    {
+    }
+
+    /**
      * Prepare data for validation - convert numeric NPM to string
      * 
      * @param array $row
@@ -78,7 +85,7 @@ class MahasiswaImport implements ToModel, WithHeadingRow, WithValidation, SkipsO
                 'phone' => $row['phone'] ?? null,
                 'nomor_kursi' => $row['nomor_kursi'] ?? null,
                 'judul_skripsi' => $row['judul_skripsi'] ?? null,
-            ]);
+            ] + ($this->graduationEventId ? ['graduation_event_id' => $this->graduationEventId] : []));
             return null;
         }
 
@@ -95,6 +102,7 @@ class MahasiswaImport implements ToModel, WithHeadingRow, WithValidation, SkipsO
             'nomor_kursi' => $row['nomor_kursi'] ?? null,
             'judul_skripsi' => $row['judul_skripsi'] ?? null,
             'password' => null, // Password will be generated via GenerateMahasiswaPassword command
+            'graduation_event_id' => $this->graduationEventId,
         ]);
     }
 

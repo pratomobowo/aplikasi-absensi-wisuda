@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMahasiswaRequest;
 use App\Http\Requests\UpdateMahasiswaRequest;
 use App\Imports\MahasiswaImport;
+use App\Models\GraduationEvent;
 use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,19 +18,34 @@ class MahasiswaController extends Controller
 {
     public function index(Request $request)
     {
-        // Base query: show all mahasiswa
-        // Eager load graduation tickets for active events
-        $query = Mahasiswa::query()->with(['graduationTickets' => function ($q) {
-            $q->whereHas('graduationEvent', function ($q2) {
-                $q2->where('status', '!=', 'completed');
-            })->with('graduationEvent');
-        }]);
+        // Tiket dimuat untuk menampilkan acara pada data lama yang belum ditautkan.
+        $query = $this->filtered($request)->with(['graduationEvent', 'graduationTickets.graduationEvent']);
 
-        // Filter by specific graduation event
-        if ($request->filled('graduation_event_id')) {
-            $query->whereHas('graduationTickets', function ($q) use ($request) {
-                $q->where('graduation_event_id', $request->input('graduation_event_id'));
-            });
+        $mahasiswas = $query->latest()->paginate(20)->withQueryString();
+        $programStudis = Mahasiswa::distinct()->orderBy('program_studi')->pluck('program_studi', 'program_studi');
+
+        // Semua acara, termasuk yang sudah selesai: data wisudawan lama tetap bisa dibuka.
+        $events = GraduationEvent::orderByDesc('date')->get();
+
+        $jumlahPerAcara = $events->mapWithKeys(
+            fn (GraduationEvent $event) => [$event->id => Mahasiswa::pesertaAcara($event)->count()]
+        );
+        $jumlahTanpaAcara = Mahasiswa::tanpaAcara()->count();
+
+        return view('admin.mahasiswa.index', compact('mahasiswas', 'programStudis', 'events', 'jumlahPerAcara', 'jumlahTanpaAcara'));
+    }
+
+    /**
+     * Query mahasiswa sesuai filter halaman daftar (dipakai juga oleh export).
+     */
+    private function filtered(Request $request)
+    {
+        $query = Mahasiswa::query();
+
+        if ($request->input('graduation_event_id') === 'none') {
+            $query->tanpaAcara();
+        } elseif ($request->filled('graduation_event_id')) {
+            $query->pesertaAcara((int) $request->input('graduation_event_id'));
         }
 
         if ($request->filled('search')) {
@@ -46,20 +62,12 @@ class MahasiswaController extends Controller
             $query->where('program_studi', $request->input('program_studi'));
         }
 
-        $mahasiswas = $query->latest()->paginate(20)->withQueryString();
-        $programStudis = Mahasiswa::distinct()->pluck('program_studi', 'program_studi');
-        
-        // Get active events for filter dropdown
-        $events = \App\Models\GraduationEvent::where('status', '!=', 'completed')
-            ->orderBy('date', 'desc')
-            ->get();
-
-        return view('admin.mahasiswa.index', compact('mahasiswas', 'programStudis', 'events'));
+        return $query;
     }
 
     public function create()
     {
-        return view('admin.mahasiswa.create');
+        return view('admin.mahasiswa.create', ['events' => GraduationEvent::orderByDesc('date')->get()]);
     }
 
     public function store(StoreMahasiswaRequest $request)
@@ -80,7 +88,7 @@ class MahasiswaController extends Controller
 
     public function edit(Mahasiswa $mahasiswa)
     {
-        return view('admin.mahasiswa.edit', compact('mahasiswa'));
+        return view('admin.mahasiswa.edit', ['mahasiswa' => $mahasiswa, 'events' => GraduationEvent::orderByDesc('date')->get()]);
     }
 
     public function update(UpdateMahasiswaRequest $request, Mahasiswa $mahasiswa)
@@ -131,9 +139,12 @@ class MahasiswaController extends Controller
     {
         $request->validate([
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
+            'graduation_event_id' => ['nullable', 'integer', 'exists:graduation_events,id'],
         ]);
 
-        Excel::import(new MahasiswaImport, $request->file('file'));
+        $eventId = $request->filled('graduation_event_id') ? (int) $request->input('graduation_event_id') : null;
+
+        Excel::import(new MahasiswaImport($eventId), $request->file('file'));
 
         return redirect()->route('admin.mahasiswa.index')->with('success', 'Data mahasiswa berhasil diimport.');
     }
@@ -141,7 +152,8 @@ class MahasiswaController extends Controller
     public function export(Request $request)
     {
         $fileName = 'Mahasiswa-' . now()->format('Y-m-d-His') . '.xlsx';
-        return Excel::download(new MahasiswaExport, $fileName);
+        // Export mengikuti filter yang sedang dipakai di halaman daftar (acara, prodi, pencarian).
+        return Excel::download(new MahasiswaExport($this->filtered($request)), $fileName);
     }
 
     public function downloadTemplate()

@@ -13,14 +13,20 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithColumnFormatting
 {
     /**
+     * @param  \Illuminate\Database\Eloquent\Builder<Mahasiswa>|null  $query  query yang sudah difilter; null berarti semua mahasiswa
+     */
+    public function __construct(private $query = null)
+    {
+    }
+
+    /**
      * Get mahasiswa data collection for export
      *
      * @return \Illuminate\Support\Collection
      */
     public function collection()
     {
-        // Get all mahasiswa ordered by nama
-        return Mahasiswa::orderBy('nama', 'asc')
+        return ($this->query ?? Mahasiswa::query())->orderBy('nama', 'asc')
             ->get()
             ->map(function ($mahasiswa) {
                 return [

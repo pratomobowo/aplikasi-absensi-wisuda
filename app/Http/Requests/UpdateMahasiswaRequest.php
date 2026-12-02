@@ -32,6 +32,7 @@ class UpdateMahasiswaRequest extends FormRequest
             'yudisium' => ['nullable', 'string', 'in:Cum Laude,Sangat Memuaskan,Memuaskan'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
+            'graduation_event_id' => ['nullable', 'integer', 'exists:graduation_events,id'],
         ];
     }
 
