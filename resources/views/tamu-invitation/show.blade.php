@@ -45,7 +45,7 @@
         <div class="primary-bg text-white rounded-xl shadow-lg p-8 sm:p-10 mb-8">
             <div class="flex flex-col sm:flex-row items-center gap-6">
                 <div class="flex-shrink-0">
-                    <img src="{{ asset('logo-ewisuda.png') }}" alt="Logo E-Wisuda" class="h-40 w-auto object-contain">
+                    <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="Logo E-Wisuda" class="h-40 w-auto object-contain">
                 </div>
                 <div class="flex-1 text-center sm:text-left">
                     <p class="text-sm sm:text-base font-semibold text-red-100 mb-2 uppercase tracking-wide">Undangan Resmi</p>

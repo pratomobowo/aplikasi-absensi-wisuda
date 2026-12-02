@@ -39,7 +39,7 @@
 <body>
     <div class="page">
         <div class="header">
-            <img src="{{ public_path('logo-ewisuda.png') }}" alt="Logo">
+            <img src="{{ public_path('logo-ewisuda-putih.png') }}" alt="Logo">
             <div>
                 <div class="label">Undangan Resmi</div>
                 <h1>{{ $event->name }}</h1>

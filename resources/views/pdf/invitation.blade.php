@@ -285,7 +285,7 @@
     <div class="page">
         <!-- Header -->
         <div class="header">
-            <img src="{{ public_path('logo-ewisuda.png') }}" alt="Logo">
+            <img src="{{ public_path('logo-ewisuda-putih.png') }}" alt="Logo">
             <div class="header-label">Undangan Wisuda</div>
             <div class="header-title">{{ $event->name }}</div>
             <div class="header-date">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</div>
