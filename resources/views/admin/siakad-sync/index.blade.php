@@ -74,16 +74,24 @@
                 @csrf
                 <div class="space-y-4">
                     <div class="flex flex-col md:flex-row gap-4 items-start md:items-end">
-                        <div class="w-full md:w-56">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Periode Akademik *</label>
-                            <select name="periode" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
-                                <option value="">Pilih Periode</option>
-                                <option value="20251">2025 Gelombang 1 (20251)</option>
-                                <option value="20252">2025 Gelombang 2 (20252)</option>
-                                <option value="20241">2024 Gelombang 1 (20241)</option>
-                                <option value="20242">2024 Gelombang 2 (20242)</option>
-                            </select>
-                            <p class="text-xs text-gray-500 mt-1">Periode akademik sesuai format SIAKAD Sevima (e.g. 20251 = Tahun 2025, Semester/Gelombang 1)</p>
+                        <div class="w-full md:w-72">
+                            <label for="periode" class="block text-sm font-medium text-gray-700 mb-1">Periode Akademik *</label>
+                            @if(!empty($periodeList))
+                                <select id="periode" name="periode" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                    <option value="">Pilih periode</option>
+                                    @foreach($periodeList as $periode)
+                                        <option value="{{ $periode['id'] }}" @selected(old('periode') === $periode['id'])>{{ $periode['nama'] }} ({{ $periode['id'] }})</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-xs text-gray-500 mt-1">Daftar periode diambil langsung dari SIAKAD.</p>
+                            @else
+                                <input id="periode" type="text" name="periode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" value="{{ old('periode') }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500" placeholder="Contoh: 20252">
+                                <p class="text-xs text-red-600 mt-1">Daftar periode tidak bisa diambil dari SIAKAD{{ $periodeError ? ' (' . $periodeError . ')' : '' }}. Isi kode periode 5 digit secara manual.</p>
+                            @endif
+                            @error('periode')
+                                <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <button type="submit" class="w-full md:w-auto px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700">
@@ -110,11 +118,16 @@
                                    placeholder="Contoh: 2112217019">
                             <p class="text-xs text-gray-500 mt-1">Masukkan NPM mahasiswa yang ingin di-sync</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-col gap-2">
                             <label class="flex items-center">
-                                <input type="checkbox" name="download_photo" value="1" checked 
+                                <input type="checkbox" name="download_photo" value="1" checked
                                        class="h-4 w-4 text-primary-600 border-gray-300 rounded">
                                 <span class="ml-2 text-sm text-gray-700">Download foto</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" name="create_event" value="1" checked
+                                       class="h-4 w-4 text-primary-600 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Tautkan ke acara wisuda sesuai jadwal SIAKAD</span>
                             </label>
                         </div>
                         <div>
@@ -131,14 +144,14 @@
                     @php $result = session('sync_single_result'); @endphp
                     <div class="mt-6 p-4 rounded-lg {{ $result['success'] ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200' }}">
                         <h3 class="font-semibold {{ $result['success'] ? 'text-green-800' : 'text-red-800' }} mb-2">
-                            {{ $result['success'] ? '✅ Sync Berhasil' : '❌ Sync Gagal' }}
+                            {{ $result['success'] ? 'Sync Berhasil' : 'Sync Gagal' }}
                         </h3>
                         <div class="text-sm space-y-1 {{ $result['success'] ? 'text-green-700' : 'text-red-700' }}">
                             <p><strong>NIM:</strong> {{ $result['nim'] }}</p>
                             <p><strong>Nama:</strong> {{ $result['nama'] ?? '-' }}</p>
                             <p><strong>Status:</strong> {{ $result['message'] }}</p>
                             @if(isset($result['photo_downloaded']))
-                                <p><strong>Foto:</strong> {{ $result['photo_downloaded'] ? '✅ Berhasil didownload' : '❌ Gagal didownload' }}</p>
+                                <p><strong>Foto:</strong> {{ $result['photo_downloaded'] ? 'Berhasil didownload' : 'Tidak tersedia / gagal didownload' }}</p>
                             @endif
                             @if(isset($result['error']))
                                 <p><strong>Error:</strong> {{ $result['error'] }}</p>
@@ -148,6 +161,31 @@
                 @endif
             </div>
         </div>
+
+        <!-- Referensi -->
+        @if($referensi['tersedia'])
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Referensi Fakultas &amp; Program Studi</h2>
+                        <p class="text-sm text-gray-600 mt-1">
+                            {{ $referensi['fakultas'] }} fakultas, {{ $referensi['program_studi'] }} program studi tersimpan.
+                            @if($referensi['terakhir'])
+                                Terakhir diperbarui {{ \Illuminate\Support\Carbon::parse($referensi['terakhir'])->diffForHumans() }}.
+                            @endif
+                            Referensi juga diperbarui otomatis setiap kali sync massal dijalankan.
+                        </p>
+                    </div>
+                    <form action="{{ route('admin.siakad-sync.referensi') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="px-5 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50"
+                                onclick="this.disabled=true; this.innerHTML='Memperbarui...'; this.form.submit();">
+                            Perbarui dari SIAKAD
+                        </button>
+                    </form>
+                </div>
+            </div>
+        @endif
 
         <!-- Program Studi Stats -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -189,14 +227,16 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
                 <div class="text-sm text-blue-800">
-                    <p class="font-semibold mb-1">Cara Kerja Sync:</p>
+                    <p class="font-semibold mb-1">Data yang diambil dari SIAKAD:</p>
                     <ul class="list-disc list-inside space-y-1">
-                        <li>Preview akan menampilkan sampel 20 data dari SIAKAD</li>
-                        <li>Saat sync, data mahasiswa akan di-import/update otomatis</li>
-                        <li>Foto akan di-download otomatis dari server SEVIMA</li>
-                        <li>Jika timeout, proses akan auto-retry hingga 3 kali</li>
-                        <li>Progress dapat dipantau secara real-time</li>
+                        <li>Kelulusan: NIM, nama, program studi, jenjang, IPK, predikat, tanggal kelulusan</li>
+                        <li>Tugas akhir: judul dan dosen pembimbing</li>
+                        <li>Biodata: email, nomor HP, tempat dan tanggal lahir</li>
+                        <li>Referensi: fakultas dan program studi (fakultas mahasiswa terisi otomatis)</li>
+                        <li>Jadwal wisuda: acara wisuda dibuat otomatis dan mahasiswa ditautkan ke acaranya</li>
+                        <li>Foto wisudawan dari server foto SIAKAD</li>
                     </ul>
+                    <p class="mt-2">Data kosong dari SIAKAD tidak menimpa data yang sudah terisi, password mahasiswa yang sudah ada tidak diubah, dan tidak ada data yang dihapus.</p>
                 </div>
             </div>
         </div>

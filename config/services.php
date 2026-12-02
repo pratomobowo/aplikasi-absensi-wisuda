@@ -43,6 +43,15 @@ return [
         'url' => env('SIAKAD_API_URL'),
         'app_key' => env('SIAKAD_APP_KEY'),
         'secret_key' => env('SIAKAD_SECRET_KEY'),
+
+        // API membatasi jumlah request (HTTP 429). Request web hanya mencoba sebentar;
+        // proses background (job/command) boleh menunggu jauh lebih lama.
+        'page_delay_ms' => (int) env('SIAKAD_PAGE_DELAY_MS', 300),
+        'max_attempts' => (int) env('SIAKAD_MAX_ATTEMPTS', 4),
+        'retry_delay_ms' => (int) env('SIAKAD_RETRY_DELAY_MS', 3000),
+        'job_max_attempts' => (int) env('SIAKAD_JOB_MAX_ATTEMPTS', 8),
+        'job_retry_delay_ms' => (int) env('SIAKAD_JOB_RETRY_DELAY_MS', 15000),
+        'photo_retry_delay_ms' => (int) env('SIAKAD_PHOTO_RETRY_DELAY_MS', 2000),
     ],
 
     'foto' => [

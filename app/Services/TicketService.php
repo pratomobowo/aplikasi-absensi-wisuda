@@ -161,8 +161,8 @@ class TicketService
                 $ids = is_array($mahasiswaIds) ? $mahasiswaIds : $mahasiswaIds->pluck('id')->toArray();
                 $query->whereIn('id', $ids);
             } else {
-                // Get all mahasiswa - will update expired tickets and create new ones
-                // Don't filter by existing tickets so we can regenerate expired ones
+                // Tanpa ID spesifik: hanya peserta acara ini (lihat scopeToEvent).
+                $this->scopeToEvent($query, $event);
             }
 
             $mahasiswas = $query->get();
@@ -245,9 +245,10 @@ class TicketService
      */
     public function getMissingTickets(GraduationEvent $event): Collection
     {
-        return Mahasiswa::whereDoesntHave('graduationTickets', function ($q) use ($event) {
-            $q->where('graduation_event_id', $event->id);
-        })->get();
+        return $this->scopeToEvent(Mahasiswa::query(), $event)
+            ->whereDoesntHave('graduationTickets', function ($q) use ($event) {
+                $q->where('graduation_event_id', $event->id);
+            })->get();
     }
 
     /**
@@ -258,9 +259,30 @@ class TicketService
      */
     public function getMissingTicketCount(GraduationEvent $event): int
     {
-        return Mahasiswa::whereDoesntHave('graduationTickets', function ($q) use ($event) {
-            $q->where('graduation_event_id', $event->id);
-        })->count();
+        return $this->scopeToEvent(Mahasiswa::query(), $event)
+            ->whereDoesntHave('graduationTickets', function ($q) use ($event) {
+                $q->where('graduation_event_id', $event->id);
+            })->count();
+    }
+
+    /**
+     * Batasi query mahasiswa ke peserta acara ini.
+     *
+     * - Bila ada mahasiswa yang ditautkan ke acara ini (oleh sinkronisasi SIAKAD),
+     *   hanya mereka yang menjadi peserta.
+     * - Bila belum ada tautan sama sekali, perilaku lama dipertahankan (semua
+     *   mahasiswa), kecuali mahasiswa yang sudah ditautkan ke acara lain.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<Mahasiswa>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<Mahasiswa>
+     */
+    protected function scopeToEvent($query, GraduationEvent $event)
+    {
+        if (Mahasiswa::where('graduation_event_id', $event->id)->exists()) {
+            return $query->where('graduation_event_id', $event->id);
+        }
+
+        return $query->whereNull('graduation_event_id');
     }
 
     /**

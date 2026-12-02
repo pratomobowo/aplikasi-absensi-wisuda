@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Mahasiswa extends Authenticatable
@@ -18,18 +19,27 @@ class Mahasiswa extends Authenticatable
      */
     protected $fillable = [
         'npm',
+        'nim',
         'password',
         'password_changed_at',
         'nama',
         'program_studi',
+        'fakultas',
         'jenjang',
         'ipk',
+        'predikat',
         'yudisium',
+        'tanggal_kelulusan',
         'email',
         'phone',
+        'tempat_lahir',
+        'tanggal_lahir',
         'nomor_kursi',
         'judul_skripsi',
+        'pembimbing_1',
+        'pembimbing_2',
         'foto_wisuda',
+        'graduation_event_id',
     ];
 
     /**
@@ -51,6 +61,8 @@ class Mahasiswa extends Authenticatable
         'ipk' => 'float',
         'password' => 'hashed',
         'password_changed_at' => 'datetime',
+        'tanggal_kelulusan' => 'date',
+        'tanggal_lahir' => 'date',
     ];
 
     /**
@@ -66,6 +78,14 @@ class Mahasiswa extends Authenticatable
     public function graduationTickets(): HasMany
     {
         return $this->hasMany(GraduationTicket::class);
+    }
+
+    /**
+     * Acara wisuda tempat mahasiswa ini terdaftar (diisi oleh sinkronisasi SIAKAD).
+     */
+    public function graduationEvent(): BelongsTo
+    {
+        return $this->belongsTo(GraduationEvent::class);
     }
 
     /**

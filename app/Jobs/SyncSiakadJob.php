@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Models\Mahasiswa;
 use App\Services\SiakadService;
+use App\Services\SiakadSyncService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -11,162 +11,149 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
+/**
+ * Menyimpan seluruh wisudawan satu periode dari SIAKAD ke database.
+ *
+ * Data yang sudah diambil saat pratinjau dititipkan di cache (kunci dataKey()).
+ * Bila cache itu sudah hilang, job mengambil ulang dari SIAKAD.
+ */
 class SyncSiakadJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public string $jobId;
-    public string $periode;
-    public array $data;
-    public bool $skipPhoto;
-
-    // Retry configuration - auto retry on failure/timeout
     public int $tries = 3;
     public int $timeout = 3600;
-    public array $backoff = [60, 180, 300]; // Retry after 1min, 3min, 5min
+    public array $backoff = [60, 180, 300];
     public bool $failOnTimeout = true;
 
-    public function __construct(string $jobId, string $periode, array $data, bool $skipPhoto = false)
-    {
-        $this->jobId = $jobId;
-        $this->periode = $periode;
-        $this->data = $data;
-        $this->skipPhoto = $skipPhoto;
+    /**
+     * @param  array{download_photo?: bool, overwrite_photo?: bool, create_event?: bool, lengkapi?: list<string>}  $options
+     */
+    public function __construct(
+        public string $jobId,
+        public string $periode,
+        public array $options = [],
+    ) {
     }
 
-    public function handle(SiakadService $siakad): void
+    public static function dataKey(string $jobId): string
     {
-        $total = count($this->data);
-        $created = 0;
-        $updated = 0;
-        $failed = 0;
-        $photoDownloaded = 0;
-        $logs = [];
+        return "siakad_sync_data_{$jobId}";
+    }
 
-        $logs[] = "[INFO] Memulai sinkronisasi {$total} data mahasiswa...";
-        $logs[] = "[INFO] Periode: {$this->periode}";
-        $logs[] = "[INFO] Download foto: " . ($this->skipPhoto ? 'Tidak' : 'Ya');
-        
-        $this->updateProgress(0, $total, 'Processing...', compact('created', 'updated', 'failed', 'photoDownloaded'), $logs);
+    public static function progressKey(string $jobId): string
+    {
+        return "siakad_sync_{$jobId}";
+    }
 
-        foreach ($this->data as $index => $item) {
-            try {
-                $attr = $item['attributes'] ?? [];
-                $nim = $attr['nim'] ?? null;
+    public function handle(SiakadService $siakad, SiakadSyncService $sync): void
+    {
+        $downloadPhoto = (bool) ($this->options['download_photo'] ?? false);
+        $overwritePhoto = (bool) ($this->options['overwrite_photo'] ?? false);
+        $createEvent = (bool) ($this->options['create_event'] ?? true);
 
-                if (!$nim) {
-                    $failed++;
-                    $logs[] = "[WARN] Data ke-" . ($index + 1) . " tidak memiliki NIM, dilewati";
-                    $this->updateProgress($index + 1, $total, "Processing...", compact('created', 'updated', 'failed', 'photoDownloaded'), $logs);
-                    continue;
-                }
+        $stats = ['created' => 0, 'updated' => 0, 'failed' => 0, 'photo_downloaded' => 0];
+        $logs = ["[INFO] Periode: {$this->periode}"];
 
-                $nama = $attr['nama'] ?? '-';
-                $logs[] = "[PROCESS] " . ($index + 1) . "/{$total} - {$nim} - {$nama}";
+        // Job berjalan di background: boleh menunggu lama bila SIAKAD membatasi request.
+        $siakad->sabar();
 
-                // Siapkan data update
-                $updateData = [
-                    'nama' => $attr['nama'] ?? '-',
-                    'program_studi' => $attr['program_studi'] ?? '-',
-                    'jenjang' => $attr['id_jenjang'] ?? null,
-                    'ipk' => $attr['ipk_lulusan'] ?? 0,
-                    'yudisium' => ($attr['nama_predikat'] ?? '') !== '' ? $attr['nama_predikat'] : null,
-                ];
-                
-                // Jangan timpa password kalau mahasiswa sudah pernah mengganti password
-                // mahasiswa yang password_changed_at = null berarti belum pernah rubah password
-                $existingMahasiswa = Mahasiswa::where('npm', $nim)->first();
-                if (!$existingMahasiswa || !$existingMahasiswa->password_changed_at) {
-                    $updateData['password'] = bcrypt($nim);
-                }
-                
-                // Hanya update judul_skripsi kalau ada datanya dari SIAKAD
-                // Jangan timpa dengan null kalau data lokal sudah terisi
-                if (!empty($attr['judul_skripsi'])) {
-                    $updateData['judul_skripsi'] = strip_tags($attr['judul_skripsi']);
-                    $logs[] = "[INFO] Judul skripsi ditemukan: " . substr(strip_tags($attr['judul_skripsi']), 0, 50) . "...";
-                } else {
-                    $logs[] = "[WARN] Judul skripsi kosong dari SIAKAD untuk NIM {$nim}";
-                }
-                
-                $mahasiswa = Mahasiswa::updateOrCreate(
-                    ['npm' => $nim],
-                    $updateData
-                );
+        $rows = Cache::get(self::dataKey($this->jobId));
+        $lengkapi = (array) ($this->options['lengkapi'] ?? []);
 
-                if ($mahasiswa->wasRecentlyCreated) {
-                    $created++;
-                    $logs[] = "[CREATE] ✓ Data baru ditambahkan: {$nama}";
-                } else {
-                    $updated++;
-                    $logs[] = "[UPDATE] ✓ Data diperbarui: {$nama}";
-                }
+        if (! is_array($rows)) {
+            $logs[] = '[INFO] Mengambil data dari SIAKAD...';
+            $this->updateProgress(0, 0, 'Mengambil data dari SIAKAD...', $stats, $logs);
+            $logs = [];
 
-                if (!$this->skipPhoto) {
-                    // Hapus foto lama jika ada
-                    $oldFoto = $mahasiswa->foto_wisuda;
-                    if ($oldFoto) {
-                        $oldPath = 'graduation-photos/' . $oldFoto;
-                        if (Storage::disk('public')->exists($oldPath)) {
-                            Storage::disk('public')->delete($oldPath);
-                            $logs[] = "[PHOTO] Foto lama dihapus: {$oldFoto}";
-                        } else {
-                            $logs[] = "[PHOTO] ⚠ Foto lama tidak ditemukan di storage: {$oldFoto}";
-                        }
-                    }
+            $rows = $siakad->fetchWisudawan($this->periode);
+        } elseif (! empty($lengkapi)) {
+            $logs[] = '[INFO] Menyusulkan data pelengkap yang gagal diambil saat pratinjau...';
+            $this->updateProgress(0, count($rows), 'Melengkapi data dari SIAKAD...', $stats, $logs);
+            $logs = [];
 
-                    $logs[] = "[PHOTO] Mencoba download foto untuk {$nim}...";
-                    $fotoPath = $siakad->downloadFoto($nim);
-                    if ($fotoPath) {
-                        $filename = basename($fotoPath);
-                        $mahasiswa->update(['foto_wisuda' => $filename]);
-                        
-                        // Verifikasi foto benar-benar tersedia setelah update
-                        $mahasiswa->refresh();
-                        if ($mahasiswa->hasFotoWisuda()) {
-                            $photoDownloaded++;
-                            $logs[] = "[PHOTO] ✓ Foto OK: {$filename} (tersimpan & terverifikasi)";
-                        } else {
-                            $logs[] = "[PHOTO] ⚠ CRITICAL: Foto disimpan tapi tidak terverifikasi!";
-                            $logs[] = "[PHOTO]   Filename: {$filename}";
-                            $logs[] = "[PHOTO]   DB Value: {$mahasiswa->foto_wisuda}";
-                            $logs[] = "[PHOTO]   Full Path: " . Storage::disk('public')->path('graduation-photos/' . $filename);
-                            $logs[] = "[PHOTO]   Storage exists: " . (Storage::disk('public')->exists('graduation-photos/' . $filename) ? 'Ya' : 'Tidak');
-                        }
-                    } else {
-                        $logs[] = "[PHOTO] ✗ Foto tidak tersedia/gagal download untuk {$nim}";
-                    }
-                }
-            } catch (\Exception $e) {
-                $failed++;
-                $errorMsg = $e->getMessage();
-                $logs[] = "[ERROR] ✗ Gagal memproses {$nim}: {$errorMsg}";
-                Log::error('Gagal sync mahasiswa: ' . $e->getMessage(), ['nim' => $nim ?? 'unknown']);
+            $rows = $siakad->lengkapi($rows, $this->periode, $lengkapi);
+
+            // Simpan hasilnya supaya percobaan ulang job tidak mengambil lagi dari SIAKAD.
+            Cache::put(self::dataKey($this->jobId), $rows, now()->addHours(6));
+
+            if (empty($siakad->sumberGagal())) {
+                $logs[] = '[INFO] Data pelengkap berhasil disusulkan';
             }
-
-            $this->updateProgress($index + 1, $total, "Processing...", compact('created', 'updated', 'failed', 'photoDownloaded'), $logs);
         }
 
-        $logs[] = "[DONE] Sinkronisasi selesai!";
-        $logs[] = "[SUMMARY] Baru: {$created} | Update: {$updated} | Foto: {$photoDownloaded} | Gagal: {$failed}";
-        
-        $this->updateProgress($total, $total, 'Completed', compact('created', 'updated', 'failed', 'photoDownloaded'), $logs);
+        foreach ($siakad->warnings() as $warning) {
+            $logs[] = "[WARN] {$warning}";
+        }
+
+        $total = count($rows);
+        $logs[] = "[INFO] Memulai sinkronisasi {$total} wisudawan";
+        $logs[] = '[INFO] Foto: ' . ($downloadPhoto ? ($overwritePhoto ? 'unduh ulang semua' : 'hanya yang belum punya foto') : 'tidak diunduh');
+        $logs[] = '[INFO] Acara wisuda dari jadwal SIAKAD: ' . ($createEvent ? 'ya' : 'tidak');
+
+        try {
+            $referensi = $sync->syncReferensi();
+            $logs[] = "[INFO] Referensi diperbarui: {$referensi['fakultas']} fakultas, {$referensi['program_studi']} program studi";
+        } catch (\Throwable $e) {
+            $logs[] = '[WARN] Referensi fakultas/prodi tidak diperbarui: ' . $e->getMessage();
+        }
+
+        $this->updateProgress(0, $total, 'Processing...', $stats, $logs);
+
+        foreach ($rows as $index => $row) {
+            $logs = [];
+            $nim = $row['nim'] ?? '?';
+            $nomor = $index + 1;
+
+            try {
+                $mahasiswa = $sync->upsertMahasiswa($row, $createEvent);
+
+                if ($mahasiswa->wasRecentlyCreated) {
+                    $stats['created']++;
+                    $logs[] = "[CREATE] {$nomor}/{$total} {$nim} - {$mahasiswa->nama}";
+                } else {
+                    $stats['updated']++;
+                    $logs[] = "[UPDATE] {$nomor}/{$total} {$nim} - {$mahasiswa->nama}";
+                }
+
+                if (empty($row['judul_skripsi'])) {
+                    $logs[] = "[WARN] Judul tugas akhir kosong di SIAKAD untuk {$nim}";
+                }
+
+                if ($downloadPhoto) {
+                    $hasil = $sync->syncFoto($mahasiswa, $overwritePhoto);
+
+                    if ($hasil === 'downloaded') {
+                        $stats['photo_downloaded']++;
+                        $logs[] = "[PHOTO] Foto diunduh untuk {$nim}";
+                    } elseif ($hasil === 'unavailable') {
+                        $logs[] = "[PHOTO] Foto tidak tersedia untuk {$nim}";
+                    }
+                }
+            } catch (\Throwable $e) {
+                $stats['failed']++;
+                $logs[] = "[ERROR] Gagal memproses {$nim}: {$e->getMessage()}";
+                Log::error('Gagal sync mahasiswa: ' . $e->getMessage(), ['nim' => $nim]);
+            }
+
+            $this->updateProgress($nomor, $total, 'Processing...', $stats, $logs);
+        }
+
+        Cache::forget(self::dataKey($this->jobId));
+
+        $this->updateProgress($total, $total, 'Completed', $stats, [
+            '[DONE] Sinkronisasi selesai',
+            "[SUMMARY] Baru: {$stats['created']} | Update: {$stats['updated']} | Foto: {$stats['photo_downloaded']} | Gagal: {$stats['failed']}",
+        ]);
     }
 
     private function updateProgress(int $current, int $total, string $status, array $stats, array $logs = []): void
     {
-        $existing = Cache::get("siakad_sync_{$this->jobId}");
-        $allLogs = $existing['logs'] ?? [];
-        $allLogs = array_merge($allLogs, $logs);
-        
-        // Keep only last 200 logs to prevent memory issues
-        if (count($allLogs) > 200) {
-            $allLogs = array_slice($allLogs, -200);
-        }
+        $existing = Cache::get(self::progressKey($this->jobId));
+        $allLogs = array_slice(array_merge($existing['logs'] ?? [], $logs), -200);
 
-        Cache::put("siakad_sync_{$this->jobId}", [
+        Cache::put(self::progressKey($this->jobId), [
             'current' => $current,
             'total' => $total,
             'percentage' => $total > 0 ? round(($current / $total) * 100, 1) : 0,
@@ -174,29 +161,26 @@ class SyncSiakadJob implements ShouldQueue
             'stats' => $stats,
             'logs' => $allLogs,
             'updated_at' => now()->toIso8601String(),
-        ], now()->addMinutes(30));
+        ], now()->addMinutes(60));
     }
 
     public function failed(\Throwable $exception): void
     {
-        $existing = Cache::get("siakad_sync_{$this->jobId}");
+        $existing = Cache::get(self::progressKey($this->jobId)) ?? [];
         $logs = $existing['logs'] ?? [];
-        $logs[] = "[FATAL] ✗✗✗ Job gagal: " . $exception->getMessage();
-        $logs[] = "[FATAL] Stack trace tersedia di log file";
+        $logs[] = '[FATAL] Job gagal: ' . $exception->getMessage();
 
-        Cache::put("siakad_sync_{$this->jobId}", [
+        Cache::put(self::progressKey($this->jobId), [
             'current' => $existing['current'] ?? 0,
-            'total' => count($this->data),
-            'percentage' => 0,
+            'total' => $existing['total'] ?? 0,
+            'percentage' => $existing['percentage'] ?? 0,
             'status' => 'Failed',
+            'stats' => $existing['stats'] ?? [],
             'error' => $exception->getMessage(),
             'logs' => $logs,
             'updated_at' => now()->toIso8601String(),
-        ], now()->addMinutes(30));
+        ], now()->addMinutes(60));
 
-        Log::error('SyncSiakadJob failed', [
-            'job_id' => $this->jobId,
-            'error' => $exception->getMessage(),
-        ]);
+        Log::error('SyncSiakadJob failed', ['job_id' => $this->jobId, 'error' => $exception->getMessage()]);
     }
 }
