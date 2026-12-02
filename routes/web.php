@@ -158,7 +158,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::get('/activity-logs/{activity_log}', [ActivityLogController::class, 'show'])->name('activity-logs.show');
 
-        // Siakad Sync
+        // Laporan per acara: wisudawan, tamu undangan, dan konsumsi dalam satu tempat
+        Route::get('/laporan', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/export', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'export'])->name('laporan.export');
+        Route::get('/laporan/pdf', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'pdf'])->name('laporan.pdf');
+
         // Tamu undangan
         Route::get('/tamu-undangan/template', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'template'])->name('tamu-undangan.template');
         Route::get('/tamu-undangan/export', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'export'])->name('tamu-undangan.export');
@@ -168,6 +172,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->except('show')
             ->parameters(['tamu-undangan' => 'tamu']);
 
+        // Siakad Sync
         Route::get('/siakad-sync', [SiakadSyncController::class, 'index'])->name('siakad-sync.index');
         Route::post('/siakad-sync/preview', [SiakadSyncController::class, 'preview'])->name('siakad-sync.preview');
         Route::post('/siakad-sync/sync', [SiakadSyncController::class, 'sync'])->name('siakad-sync.sync');

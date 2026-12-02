@@ -93,6 +93,14 @@ class GraduationEvent extends Model
     }
 
     /**
+     * Tamu undangan resmi acara ini.
+     */
+    public function tamuUndangan(): HasMany
+    {
+        return $this->hasMany(TamuUndangan::class);
+    }
+
+    /**
      * Acara yang punya wisudawan (tertaut atau lewat tiket), terbaru lebih dulu.
      */
     public function scopePunyaPeserta($query)

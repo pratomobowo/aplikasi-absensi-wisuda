@@ -29,7 +29,11 @@ class DashboardController extends Controller
                 },
                 'graduationTickets as konsumsi_siang_count' => function ($q) {
                     $q->whereNull('archived_at')->whereNotNull('konsumsi_siang_at');
-                }
+                },
+                'tamuUndangan as tamu_count',
+                'tamuUndangan as tamu_hadir_count' => function ($q) {
+                    $q->whereNotNull('hadir_at');
+                },
             ])
             ->orderBy('date', 'desc')
             ->get();

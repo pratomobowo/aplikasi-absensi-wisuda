@@ -116,7 +116,10 @@
                             </span>
                             <h3 class="text-md font-semibold text-gray-900">{{ $event->name }}</h3>
                         </div>
-                        <span class="text-sm text-gray-500">{{ $event->date->format('d M Y') }}</span>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-sm text-gray-500">{{ $event->date->format('d M Y') }}</span>
+                            <a href="{{ route('admin.laporan.index', ['graduation_event_id' => $event->id]) }}" class="text-sm text-primary-600 hover:text-primary-800">Lihat laporan</a>
+                        </div>
                     </div>
                     
                     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-6">
@@ -142,6 +145,16 @@
                         </div>
                     </div>
                     
+                    <div class="px-6 pb-4 text-sm text-gray-600">
+                        Tamu undangan:
+                        @if($event->tamu_count > 0)
+                            <span class="font-semibold text-gray-900">{{ $event->tamu_hadir_count }}</span> hadir dari
+                            <span class="font-semibold text-gray-900">{{ $event->tamu_count }}</span> diundang
+                        @else
+                            belum ada
+                        @endif
+                    </div>
+
                     @if($event->tickets_count > 0)
                         <div class="px-6 pb-4">
                             <div class="w-full bg-gray-200 rounded-full h-2">
