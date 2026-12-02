@@ -11,6 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Drop every index that references `fakultas` first. MySQL removes the
+        // column from its indexes on its own, but SQLite refuses to drop a column
+        // that is still indexed, which broke the test suite.
+        $indexes = collect(Schema::getIndexes('mahasiswa'))
+            ->filter(fn (array $index) => in_array('fakultas', $index['columns'], true))
+            ->pluck('name')
+            ->all();
+
+        Schema::table('mahasiswa', function (Blueprint $table) use ($indexes) {
+            foreach ($indexes as $index) {
+                $table->dropIndex($index);
+            }
+        });
+
         Schema::table('mahasiswa', function (Blueprint $table) {
             $table->dropColumn('fakultas');
         });
