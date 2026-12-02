@@ -1,7 +1,8 @@
 {{-- Gaya bersama PDF undangan tamu dan undangan wisudawan. --}}
 <style>
         @page { size: A4; margin: 0; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        /* Warna latar (kop merah, bingkai QR) ikut tercetak; tanpa ini Chrome membuangnya saat membuat PDF. */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body {
             font-family: 'Liberation Sans', Helvetica, Arial, sans-serif;
             color: #1f1a17; font-size: 11pt; line-height: 1.5;

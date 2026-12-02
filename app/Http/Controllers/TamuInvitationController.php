@@ -56,7 +56,7 @@ class TamuInvitationController extends Controller
         ])->render();
 
         // PDF dibuat di memori dan langsung dikirim; tidak disimpan di folder publik.
-        $pdf = Browsershot::html($html)->format('A4')->noSandbox()->timeout(120)->pdf();
+        $pdf = Browsershot::html($html)->format('A4')->showBackground()->noSandbox()->timeout(120)->pdf();
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',

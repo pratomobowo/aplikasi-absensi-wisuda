@@ -54,6 +54,7 @@ class PDFService
         // Generate PDF with Browsershot - minimal config to avoid timeout
         Browsershot::html($html)
             ->format('A4')
+            ->showBackground()
             ->noSandbox()
             ->timeout(120)
             ->save($filepath);
