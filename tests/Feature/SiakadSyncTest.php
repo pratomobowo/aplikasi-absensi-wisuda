@@ -447,7 +447,7 @@ class SiakadSyncTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
             ->assertOk()
-            ->assertSee('Wisuda ke-23 Gelombang 2')
+            ->assertSee('Wisuda XXIII Gelombang II')
             ->assertSee('Acara baru akan dibuat')
             ->assertSee('Simpan ke Database (3 data)');
 

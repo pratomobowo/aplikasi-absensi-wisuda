@@ -88,7 +88,7 @@ class SiakadMapperTest extends TestCase
         $this->assertSame('1998-01-02', $row['tanggal_lahir']);
         $this->assertTrue($row['ikut_wisuda']);
         $this->assertSame([
-            'periode' => '20252', 'nama' => 'Wisuda ke-23 Gelombang 2', 'tanggal' => '2026-12-13',
+            'periode' => '20252', 'nama' => 'Wisuda XXIII Gelombang II', 'tanggal' => '2026-12-13',
             'waktu' => '08:00:00', 'lokasi' => 'Harris Hotel & Conventions', 'kelompok' => null,
         ], $row['wisuda']);
     }
@@ -105,5 +105,24 @@ class SiakadMapperTest extends TestCase
         $this->assertNull($row['fakultas']);
         $this->assertNull($row['ipk']);
         $this->assertNull($row['wisuda']['tanggal']);
+    }
+
+    public function test_nama_wisuda_memakai_angka_romawi(): void
+    {
+        $this->assertSame('Wisuda XXIII Gelombang II', SiakadMapper::namaWisuda('Wisuda ke-23 Gelombang 2'));
+        $this->assertSame('WISUDA XXIV GELOMBANG I', SiakadMapper::namaWisuda('WISUDA KE 24 GELOMBANG 1'));
+        $this->assertSame('Wisuda XXII Gelombang I Tahun Akademik 2024/2025', SiakadMapper::namaWisuda('Wisuda ke-22 Gelombang 1 Tahun Akademik 2024/2025'));
+        // Sudah Romawi atau tanpa nomor urut: tidak diubah.
+        $this->assertSame('Wisuda XXIII Gelombang II', SiakadMapper::namaWisuda('Wisuda XXIII Gelombang II'));
+        $this->assertSame('Wisuda Sarjana 2026', SiakadMapper::namaWisuda('Wisuda Sarjana 2026'));
+        $this->assertSame('Wisuda ke-0', SiakadMapper::namaWisuda('Wisuda ke-0'));
+        $this->assertNull(SiakadMapper::namaWisuda('  '));
+    }
+
+    public function test_romawi(): void
+    {
+        $this->assertSame(['I', 'IV', 'IX', 'XIV', 'XXIII', 'XL', 'XCIX', 'MMXXVI'], array_map([SiakadMapper::class, 'romawi'], [1, 4, 9, 14, 23, 40, 99, 2026]));
+        $this->assertNull(SiakadMapper::romawi(0));
+        $this->assertNull(SiakadMapper::romawi(4000));
     }
 }

@@ -116,6 +116,52 @@ class SiakadMapper
     }
 
     /**
+     * Nama acara wisuda dengan nomor urut ditulis angka Romawi, mengikuti penulisan
+     * resmi kampus: "Wisuda ke-23 Gelombang 2" menjadi "Wisuda XXIII Gelombang II".
+     */
+    public static function namaWisuda(mixed $nama): ?string
+    {
+        $nama = self::clean($nama);
+
+        if ($nama === null) {
+            return null;
+        }
+
+        $nama = preg_replace_callback(
+            '/\bke[\s-]*(\d{1,3})\b/iu',
+            fn (array $m) => self::romawi((int) $m[1]) ?? $m[0],
+            $nama
+        ) ?? $nama;
+
+        return preg_replace_callback(
+            '/\b(gelombang)\s+(\d{1,2})\b/iu',
+            fn (array $m) => ($romawi = self::romawi((int) $m[2])) ? $m[1] . ' ' . $romawi : $m[0],
+            $nama
+        ) ?? $nama;
+    }
+
+    /**
+     * Angka Romawi untuk 1 sampai 3999; di luar itu null.
+     */
+    public static function romawi(int $angka): ?string
+    {
+        if ($angka < 1 || $angka > 3999) {
+            return null;
+        }
+
+        $hasil = '';
+
+        foreach ([1000 => 'M', 900 => 'CM', 500 => 'D', 400 => 'CD', 100 => 'C', 90 => 'XC', 50 => 'L', 40 => 'XL', 10 => 'X', 9 => 'IX', 5 => 'V', 4 => 'IV', 1 => 'I'] as $nilai => $simbol) {
+            while ($angka >= $nilai) {
+                $hasil .= $simbol;
+                $angka -= $nilai;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Jadwal wisuda yang tertera pada satu record kelulusan.
      *
      * @return array{periode: ?string, nama: ?string, tanggal: ?string, waktu: ?string, lokasi: ?string, kelompok: ?string}
@@ -126,7 +172,7 @@ class SiakadMapper
 
         return [
             'periode' => self::clean($kelulusan['id_periode_wisuda'] ?? null),
-            'nama' => self::clean($kelulusan['nama_wisuda'] ?? null),
+            'nama' => self::namaWisuda($kelulusan['nama_wisuda'] ?? null),
             'tanggal' => self::date($kelulusan['tanggal_wisuda'] ?? null),
             'waktu' => $waktu && preg_match('/^\d{2}:\d{2}/', $waktu) ? substr($waktu . ':00', 0, 8) : null,
             'lokasi' => self::clean($kelulusan['lokasi_wisuda'] ?? null),

@@ -19,161 +19,268 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
+    {{-- Halaman ini sengaja memakai CSS sendiri (bukan Tailwind) supaya tampil sama di mana pun dibuka. --}}
     <style>
-        :root { --primary-color: #B43237; --primary-dark: #8B251D; }
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: linear-gradient(135deg, #f5f5f5 0%, #e9e9e9 100%); }
-        .primary-bg { background-color: var(--primary-color); }
-        .primary-text { color: var(--primary-color); }
-        .icon-circle {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-            background-color: rgba(180, 50, 55, 0.1); color: var(--primary-color);
+        :root {
+            --merah: #B43237;
+            --merah-tua: #932429;
+            --tinta: #1f1a17;
+            --redup: #6b635a;
+            --garis: #e4dfd6;
+            --kertas: #f4f1ea;
+            --emas: #b8923a;
         }
-        h1, h2, h3, .font-bold { font-weight: 600; }
-        .font-semibold { font-weight: 500; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--kertas);
+            color: var(--tinta);
+            font-size: 15px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        .serif { font-family: 'Noto Serif', Georgia, 'Times New Roman', serif; }
+
+        .lembar {
+            max-width: 720px;
+            margin: 32px auto 0;
+            background: #fff;
+            border: 1px solid var(--garis);
+        }
+
+        /* Kop: logo dipotong tepat pada isinya (file logo punya tepi kosong yang lebar). */
+        .kop { background: var(--merah); padding: 26px 24px; }
+        .kop .logo {
+            width: min(330px, 82%);
+            aspect-ratio: 1748 / 452;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .kop .logo img {
+            position: absolute;
+            width: 124.26%;
+            max-width: none;
+            left: -11.61%;
+            top: -29.42%;
+        }
+
+        .judul { text-align: center; padding: 36px 32px 0; }
+        .judul .label {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: .32em;
+            text-transform: uppercase;
+            color: var(--merah);
+        }
+        .judul h1 { font-size: 30px; font-weight: 600; line-height: 1.25; margin-top: 12px; text-wrap: balance; }
+        .judul .tanggal { color: var(--redup); margin-top: 8px; }
+        .judul::after {
+            content: "";
+            display: block;
+            width: 56px;
+            height: 2px;
+            background: var(--emas);
+            margin: 26px auto 0;
+        }
+
+        .isi { padding: 30px 56px 44px; }
+
+        .yth { color: var(--redup); font-size: 14px; }
+        .nama { font-size: 24px; font-weight: 600; line-height: 1.3; margin-top: 2px; text-wrap: balance; }
+        .jabatan, .nama + .instansi { margin-top: 6px; }
+        .instansi { color: var(--redup); }
+
+        .pengantar { margin-top: 24px; }
+        .pengantar-isi { margin-top: 12px; }
+        .pengantar-isi strong { font-weight: 600; }
+
+        .rincian { margin-top: 26px; border-top: 1px solid var(--garis); }
+        .rincian div {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--garis);
+        }
+        .rincian dt { color: var(--redup); font-size: 14px; }
+        .rincian dd { font-weight: 500; }
+        .rincian dd small { display: block; font-weight: 400; font-size: 14px; color: var(--redup); }
+        .rincian a { color: var(--merah); font-weight: 400; font-size: 14px; text-underline-offset: 3px; }
+
+        /* Blok QR kehadiran: desain kartu merah muda (permintaan pimpinan, tetap seperti desain awal). */
+        .kehadiran { margin-top: 32px; }
+        .kehadiran h2 { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; color: var(--merah); }
+        .kehadiran .ikon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 48px; height: 48px; border-radius: 50%; flex: none;
+            background: rgba(180, 50, 55, .1); color: var(--merah);
+        }
+        .kehadiran .petunjuk { color: var(--redup); font-size: 14px; margin-top: 8px; }
+        .kehadiran .kotak {
+            max-width: 384px; margin: 24px auto 0; padding: 32px;
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border-radius: 12px; text-align: center;
+        }
+        .kehadiran .kode {
+            display: inline-block; background: #fff; border-radius: 8px; padding: 24px; line-height: 0;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+            margin-bottom: 16px;
+        }
+        .kehadiran .kode img { width: 192px; height: 192px; }
+        .kehadiran .label { background: var(--merah); color: #fff; border-radius: 8px; padding: 12px 16px; }
+        .kehadiran .label strong { display: block; font-weight: 600; }
+        .kehadiran .label span { display: block; font-size: 12px; color: #fee2e2; }
+        .kehadiran .tercatat { color: #15803d; font-weight: 500; font-size: 14px; margin-top: 16px; }
+
+        .aksi { margin-top: 30px; }
+        .tombol {
+            display: inline-block;
+            background: var(--merah);
+            color: #fff;
+            text-decoration: none;
+            font-size: 14.5px;
+            font-weight: 500;
+            padding: 11px 22px;
+            border-radius: 4px;
+        }
+        .tombol:hover, .tombol:focus-visible { background: var(--merah-tua); }
+        .tombol:focus-visible, .rincian a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+        .catatan {
+            margin-top: 30px;
+            padding-top: 18px;
+            border-top: 1px solid var(--garis);
+            font-size: 13.5px;
+            color: var(--redup);
+        }
+        .catatan p { color: var(--tinta); font-weight: 500; margin-bottom: 4px; }
+        .catatan ul { padding-left: 18px; }
+
+        .kaki { text-align: center; color: var(--redup); font-size: 12.5px; padding: 20px 16px 32px; }
+
+        @media (max-width: 600px) {
+            .lembar { margin: 12px 12px 0; }
+            .kop { padding: 22px 16px; }
+            .judul { padding: 28px 20px 0; }
+            .judul h1 { font-size: 25px; }
+            .isi { padding: 26px 22px 34px; }
+            .nama { font-size: 21px; }
+            .rincian div { grid-template-columns: 104px 1fr; gap: 12px; }
+            .kehadiran h2 { font-size: 18px; }
+            .kehadiran .kotak { padding: 24px 20px; }
+            .kehadiran .kode { padding: 18px; }
+            .kehadiran .kode img { width: 208px; height: 208px; }
+            .tombol { display: block; text-align: center; padding: 13px 22px; }
+        }
     </style>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen">
-    <div class="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <!-- Kepala undangan -->
-        <div class="primary-bg text-white rounded-xl shadow-lg p-8 sm:p-10 mb-8">
-            <div class="flex flex-col sm:flex-row items-center gap-6">
-                <div class="flex-shrink-0">
-                    <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="Logo E-Wisuda" class="h-40 w-auto object-contain">
-                </div>
-                <div class="flex-1 text-center sm:text-left">
-                    <p class="text-sm sm:text-base font-semibold text-red-100 mb-2 uppercase tracking-wide">Undangan Resmi</p>
-                    <h1 class="text-2xl sm:text-3xl font-bold mb-3">{{ $event->name }}</h1>
-                    <p class="text-red-100 text-sm">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
-                </div>
+<body>
+    <main class="lembar">
+        <div class="kop">
+            <div class="logo">
+                <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="E-Wisuda Universitas Sangga Buana YPKP">
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <!-- Tamu -->
-            <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6 sm:p-8">
-                <p class="text-sm text-gray-500 mb-1">Kepada Yth.</p>
-                <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ $tamu->nama }}</h2>
+        <header class="judul">
+            <p class="label">Undangan Resmi</p>
+            <h1 class="serif">{{ $event->name }}</h1>
+            <p class="tanggal">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
+        </header>
 
-                @if($tamu->jabatan)
-                    <p class="text-base text-gray-700 mt-2">{{ $tamu->jabatan }}</p>
-                @endif
-                @if($tamu->instansi)
-                    <p class="text-base text-gray-600">{{ $tamu->instansi }}</p>
-                @endif
+        <div class="isi">
+            <p class="yth">Kepada Yth.</p>
+            <p class="nama serif">{{ $tamu->nama }}</p>
+            @if($tamu->jabatan)
+                <p class="jabatan">{{ $tamu->jabatan }}</p>
+            @endif
+            @if($tamu->instansi)
+                <p class="instansi">{{ $tamu->instansi }}</p>
+            @endif
 
-                <div class="border-t border-gray-200 my-6"></div>
+            <p class="pengantar">Dengan hormat,</p>
+            <p class="pengantar-isi">
+                Melalui surat ini Universitas Sangga Buana YPKP mengundang Bapak/Ibu untuk berkenan hadir pada
+                <strong>{{ $event->name }}</strong>
+                yang diselenggarakan pada waktu dan tempat sebagaimana tercantum di bawah ini.
+                Kehadiran Bapak/Ibu merupakan kehormatan bagi kami.
+            </p>
 
-                <p class="text-gray-700 leading-relaxed">
-                    Dengan hormat, Universitas Sangga Buana YPKP mengundang Bapak/Ibu untuk berkenan hadir pada
-                    <span class="font-semibold text-gray-900">{{ $event->name }}</span>
-                    yang diselenggarakan pada waktu dan tempat sebagaimana tercantum di undangan ini.
-                    Kehadiran Bapak/Ibu merupakan kehormatan bagi kami.
-                </p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Kategori</p>
-                        <p class="text-lg font-bold text-gray-900 mt-1">{{ $tamu->kategori_label }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nomor Kursi</p>
-                        <p class="text-lg font-bold text-gray-900 mt-1">{{ $tamu->nomor_kursi ?? 'Diarahkan panitia' }}</p>
-                    </div>
+            <dl class="rincian">
+                <div>
+                    <dt>Hari, tanggal</dt>
+                    <dd>{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</dd>
                 </div>
-            </div>
-
-            <!-- Waktu dan tempat -->
-            <div class="bg-white rounded-xl shadow-lg p-6 sm:p-8">
-                <h3 class="text-xl font-bold primary-text mb-6 flex items-center gap-2">
-                    <span class="icon-circle"><i class="fas fa-calendar-alt text-lg"></i></span>
-                    Waktu &amp; Tempat
-                </h3>
-
-                <div class="space-y-6">
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Tanggal</p>
-                        <p class="text-base font-bold text-gray-900">{{ $event->date->locale('id')->isoFormat('D MMMM YYYY') }}</p>
-                        <p class="text-sm text-gray-600">{{ $event->date->locale('id')->isoFormat('dddd') }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Waktu</p>
-                        <p class="text-base font-bold text-gray-900">{{ \Carbon\Carbon::parse($event->time)->format('H:i') }} WIB</p>
-                    </div>
-                    <div class="border-t border-gray-200"></div>
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Lokasi</p>
-                        <p class="text-base font-bold text-gray-900 mb-1">{{ $event->location_name }}</p>
+                <div>
+                    <dt>Waktu</dt>
+                    <dd>{{ \Carbon\Carbon::parse($event->time)->format('H.i') }} WIB</dd>
+                </div>
+                <div>
+                    <dt>Tempat</dt>
+                    <dd>
+                        {{ $event->location_name }}
                         @if($event->location_address && $event->location_address !== $event->location_name)
-                            <p class="text-sm text-gray-600">{{ $event->location_address }}</p>
+                            <small>{{ $event->location_address }}</small>
                         @endif
-                    </div>
-                    @if($event->maps_url)
-                        <a href="{{ $event->maps_url }}" target="_blank" rel="noopener noreferrer"
-                           class="flex items-center justify-center gap-2 w-full primary-bg text-white font-semibold py-3 px-4 rounded-lg hover:brightness-110 transition duration-150">
-                            <i class="fas fa-map-location-dot"></i>
-                            Buka di Maps
-                        </a>
-                    @endif
+                        @if($event->maps_url)
+                            <a href="{{ $event->maps_url }}" target="_blank" rel="noopener noreferrer">Lihat peta lokasi</a>
+                        @endif
+                    </dd>
                 </div>
-            </div>
-        </div>
+                <div>
+                    <dt>Kategori</dt>
+                    <dd>{{ $tamu->kategori_label }}</dd>
+                </div>
+                <div>
+                    <dt>Nomor kursi</dt>
+                    <dd>{{ $tamu->nomor_kursi ?? 'Diarahkan panitia' }}</dd>
+                </div>
+            </dl>
 
-        <!-- QR kehadiran -->
-        <div class="bg-white rounded-xl shadow-lg p-6 sm:p-8 mb-8">
-            <h2 class="text-2xl font-bold primary-text mb-2 flex items-center gap-3">
-                <span class="icon-circle" style="width: 56px; height: 56px;"><i class="fas fa-qrcode text-xl"></i></span>
-                QR Code Kehadiran
-            </h2>
-            <p class="text-gray-600 mb-8 sm:ml-[4.5rem]">Tunjukkan QR Code ini kepada panitia di meja penerima tamu. QR berlaku untuk satu orang.</p>
+            <section class="kehadiran">
+                <h2>
+                    <span class="ikon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                            <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17.5 20h3.5v-2.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    QR Code Kehadiran
+                </h2>
+                <p class="petunjuk">Tunjukkan QR Code ini kepada panitia di meja penerima tamu. QR berlaku untuk satu orang.</p>
 
-            <div class="flex justify-center">
-                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-8 text-center max-w-sm w-full">
-                    <div class="bg-white rounded-lg p-6 mb-4 inline-block shadow-lg">
-                        <img src="{{ $qrCode }}" alt="QR Code kehadiran tamu" class="w-48 h-48">
+                <div class="kotak">
+                    <div class="kode">
+                        <img src="{{ $qrCode }}" alt="QR Code kehadiran untuk {{ $tamu->nama }}">
                     </div>
-                    <div class="primary-bg text-white rounded-lg py-3 px-4">
-                        <p class="font-bold">{{ $tamu->kategori_label }}</p>
-                        <p class="text-xs text-red-100">Kehadiran</p>
+                    <div class="label">
+                        <strong>{{ $tamu->kategori_label }}</strong>
+                        <span>Kehadiran</span>
                     </div>
-
                     @if($tamu->sudahHadir())
-                        <p class="text-sm text-green-700 font-semibold mt-4">
-                            <i class="fas fa-circle-check"></i>
-                            Kehadiran tercatat pukul {{ $tamu->hadir_at->format('H:i') }} WIB
-                        </p>
+                        <p class="tercatat">Kehadiran tercatat pukul {{ $tamu->hadir_at->format('H.i') }} WIB</p>
                     @endif
                 </div>
+            </section>
+
+            <div class="aksi">
+                <a class="tombol" href="{{ route('tamu-invitation.download', ['token' => $tamu->token]) }}">Unduh undangan (PDF)</a>
+            </div>
+
+            <div class="catatan">
+                <p>Catatan</p>
+                <ul>
+                    <li>Simpan halaman ini atau unduh PDF untuk ditunjukkan saat tiba di lokasi.</li>
+                    <li>Undangan bersifat pribadi; mohon tidak diteruskan kepada pihak lain.</li>
+                    <li>Mohon hadir sebelum acara dimulai.</li>
+                </ul>
             </div>
         </div>
+    </main>
 
-        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-            <a href="{{ route('tamu-invitation.download', ['token' => $tamu->token]) }}"
-               class="flex items-center justify-center gap-3 primary-bg text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:brightness-110 transition duration-150">
-                <i class="fas fa-download"></i>
-                Unduh Undangan PDF
-            </a>
-        </div>
-
-        <div class="bg-amber-50 border-l-4 border-amber-400 rounded-lg p-6 mb-8">
-            <p class="font-bold text-amber-900 mb-2">Mohon Diperhatikan</p>
-            <ul class="text-amber-800 text-sm space-y-1 list-disc list-inside">
-                <li>Simpan halaman ini atau unduh PDF untuk ditunjukkan saat tiba di lokasi</li>
-                <li>Undangan ini bersifat pribadi dan QR Code hanya dapat digunakan satu kali</li>
-                <li>Mohon hadir sebelum acara dimulai</li>
-            </ul>
-        </div>
-
-        <div class="text-center py-6 border-t border-gray-200">
-            <p class="text-gray-600 text-sm">&copy; {{ date('Y') }} Sistem Absensi Wisuda Digital</p>
-            <p class="text-gray-500 text-xs mt-2">Universitas Sangga Buana YPKP</p>
-        </div>
-    </div>
+    <p class="kaki">Universitas Sangga Buana YPKP &middot; E-Wisuda</p>
 </body>
 </html>
