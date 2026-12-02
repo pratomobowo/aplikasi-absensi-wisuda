@@ -101,6 +101,14 @@ class GraduationEvent extends Model
     }
 
     /**
+     * Panitia acara ini.
+     */
+    public function panitia(): HasMany
+    {
+        return $this->hasMany(Panitia::class);
+    }
+
+    /**
      * Acara yang punya wisudawan (tertaut atau lewat tiket), terbaru lebih dulu.
      */
     public function scopePunyaPeserta($query)

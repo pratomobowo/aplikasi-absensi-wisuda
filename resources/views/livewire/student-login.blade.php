@@ -104,6 +104,12 @@
                         <p class="text-gray-600">Silakan masukkan NPM dan password Anda</p>
                     </div>
 
+                    @if(session('sso_error'))
+                        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <p class="text-sm text-red-700">{{ session('sso_error') }}</p>
+                        </div>
+                    @endif
+
                     <!-- Login Form -->
                     <form wire:submit="login">
                         <!-- NPM Input -->
@@ -214,6 +220,15 @@
                             </span>
                         </button>
                     </form>
+
+                    @if(app(\App\Services\SsoService::class)->aktif())
+                        <div class="mt-6 pt-4 border-t border-gray-200">
+                            <a href="{{ route('sso.masuk', ['dari' => 'student']) }}"
+                               class="block w-full px-4 py-3 text-center border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50">
+                                Masuk dengan SSO USB YPKP
+                            </a>
+                        </div>
+                    @endif
 
                     <!-- Info -->
                     <div class="mt-8 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\SsoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -52,10 +53,18 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Yang masuk lewat SSO ikut keluar dari SSO, supaya orang berikutnya di perangkat
+        // yang sama tidak langsung masuk dengan akun ini.
+        $idToken = $request->session()->get(SsoService::SESI_ID_TOKEN);
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($idToken && ($url = app(SsoService::class)->urlKeluar($idToken))) {
+            return redirect()->away($url);
+        }
 
         return redirect()->route('admin.login');
     }

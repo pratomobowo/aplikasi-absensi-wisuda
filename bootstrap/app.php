@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
+        // Akun panitia dari SSO hanya berlaku selama masih terdaftar sebagai panitia.
+        $middleware->web(append: [\App\Http\Middleware\PastikanPanitiaAktif::class]);
+
         // Redirect unauthenticated users to the correct guard login.
         $middleware->redirectGuestsTo(function ($request) {
             return $request->is('student') || $request->is('student/*')

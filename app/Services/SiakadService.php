@@ -545,6 +545,85 @@ class SiakadService
     }
 
     // ---------------------------------------------------------------------
+    // Civitas (untuk memilih panitia)
+    // ---------------------------------------------------------------------
+
+    /** Endpoint SIAKAD untuk tiap jenis civitas. */
+    public const ENDPOINT_CIVITAS = [
+        'mahasiswa' => 'mahasiswa',
+        'dosen' => 'dosen',
+        'tendik' => 'pegawai',
+    ];
+
+    /**
+     * Cari mahasiswa, dosen, atau tendik di SIAKAD berdasarkan nama atau nomor induk.
+     *
+     * Hanya satu request (halaman pertama), supaya pencarian tidak menghabiskan jatah
+     * request API. Kata kunci berupa angka dicari sebagai NIM/NIP, selain itu sebagai nama.
+     *
+     * @return list<array{jenis: string, nomor_induk: string, nidn: ?string, nama: string, email: ?string, unit: ?string, status: ?string}>
+     *
+     * @throws SiakadException
+     */
+    public function cariCivitas(string $jenis, string $kata, int $limit = 15): array
+    {
+        $endpoint = self::ENDPOINT_CIVITAS[$jenis] ?? null;
+        $kata = trim($kata);
+
+        if ($endpoint === null || $kata === '') {
+            return [];
+        }
+
+        $nomor = preg_match('/^[0-9][0-9.\- ]*$/', $kata) === 1;
+        $filter = $nomor ? ($jenis === 'mahasiswa' ? 'f-nim' : 'f-nip') : 'f-nama';
+
+        $json = $this->request('/' . $endpoint, [$filter => $kata, 'limit' => $limit, 'page' => 1])->json();
+        $hasil = [];
+
+        foreach ((array) ($json['data'] ?? []) as $item) {
+            $baris = is_array($item) ? self::civitas($jenis, (array) ($item['attributes'] ?? [])) : null;
+
+            if ($baris !== null) {
+                $hasil[] = $baris;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Rapikan satu record mahasiswa/dosen/pegawai SIAKAD menjadi data panitia.
+     *
+     * @return array{jenis: string, nomor_induk: string, nidn: ?string, nama: string, email: ?string, unit: ?string, status: ?string}|null
+     */
+    public static function civitas(string $jenis, array $a): ?array
+    {
+        $nama = SiakadMapper::clean($a['nama'] ?? null);
+        $nomor = $jenis === 'mahasiswa'
+            ? SiakadMapper::text($a['nim'] ?? null)
+            : (SiakadMapper::text($a['nip'] ?? null) ?? SiakadMapper::text($a['nidn'] ?? null));
+
+        if ($nama === null || $nomor === null || ! empty($a['is_deleted'])) {
+            return null;
+        }
+
+        $depan = SiakadMapper::clean($a['gelar_depan'] ?? null);
+        $belakang = SiakadMapper::clean($a['gelar_belakang'] ?? null);
+
+        return [
+            'jenis' => $jenis,
+            'nomor_induk' => $nomor,
+            'nidn' => $jenis === 'mahasiswa' ? null : SiakadMapper::text($a['nidn'] ?? null),
+            'nama' => trim(($depan ? $depan . ' ' : '') . $nama . ($belakang ? ', ' . $belakang : '')),
+            'email' => SiakadMapper::email($a['email_kampus'] ?? null) ?? SiakadMapper::email($a['email'] ?? null),
+            'unit' => $jenis === 'mahasiswa'
+                ? SiakadMapper::clean($a['program_studi'] ?? null)
+                : (SiakadMapper::clean($a['home_base'] ?? null) ?? SiakadMapper::clean($a['satuan_kerja'] ?? null)),
+            'status' => SiakadMapper::clean($a[$jenis === 'mahasiswa' ? 'status_mahasiswa' : 'status_aktif'] ?? null),
+        ];
+    }
+
+    // ---------------------------------------------------------------------
     // Foto
     // ---------------------------------------------------------------------
 

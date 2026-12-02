@@ -21,6 +21,12 @@
                 <p class="text-sm text-gray-600">Admin Login</p>
             </div>
 
+            @if(session('sso_error'))
+                <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p class="text-sm text-red-700">{{ session('sso_error') }}</p>
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
                     <ul class="text-sm text-red-700 space-y-1">
@@ -58,6 +64,16 @@
                     Login
                 </button>
             </form>
+
+            @if(app(\App\Services\SsoService::class)->aktif())
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <a href="{{ route('sso.masuk', ['dari' => 'admin']) }}"
+                       class="block w-full px-4 py-2.5 text-center border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50">
+                        Masuk dengan SSO USB YPKP
+                    </a>
+                    <p class="text-xs text-gray-500 text-center mt-2">Untuk panitia wisuda yang terdaftar.</p>
+                </div>
+            @endif
         </div>
     </div>
 </body>

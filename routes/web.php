@@ -63,6 +63,13 @@ Route::middleware(['auth', 'admin.only'])->group(function () {
         ->name('buku-wisuda.admin-download');
 });
 
+// Login lewat SSO USB YPKP (wisudawan dan panitia)
+Route::prefix('sso')->name('sso.')->middleware('throttle:30,1')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\SsoController::class, 'masuk'])->name('masuk');
+    Route::get('/callback', [\App\Http\Controllers\SsoController::class, 'callback'])->name('callback');
+    Route::post('/pilih', [\App\Http\Controllers\SsoController::class, 'pilih'])->name('pilih');
+});
+
 // Student authentication routes
 Route::prefix('student')->name('student.')->group(function () {
     // Guest routes (not authenticated)
@@ -162,6 +169,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/laporan', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/export', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'export'])->name('laporan.export');
         Route::get('/laporan/pdf', [\App\Http\Controllers\Admin\LaporanAcaraController::class, 'pdf'])->name('laporan.pdf');
+
+        // Panitia per acara (dipilih dari SIAKAD, masuk lewat SSO)
+        Route::get('/panitia', [\App\Http\Controllers\Admin\PanitiaController::class, 'index'])->name('panitia.index');
+        Route::put('/panitia/{panitia}', [\App\Http\Controllers\Admin\PanitiaController::class, 'update'])->name('panitia.update');
+        Route::delete('/panitia/{panitia}', [\App\Http\Controllers\Admin\PanitiaController::class, 'destroy'])->name('panitia.destroy');
 
         // Tamu undangan
         Route::get('/tamu-undangan/template', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'template'])->name('tamu-undangan.template');

@@ -54,6 +54,17 @@ return [
         'photo_retry_delay_ms' => (int) env('SIAKAD_PHOTO_RETRY_DELAY_MS', 2000),
     ],
 
+    // Login lewat SSO USB YPKP (OpenID Connect). Tombol SSO baru muncul bila client id dan secret terisi.
+    'sso' => [
+        'issuer' => env('SSO_ISSUER', 'https://sso.usbypkp.ac.id'),
+        'client_id' => env('SSO_CLIENT_ID'),
+        'client_secret' => env('SSO_CLIENT_SECRET'),
+        'redirect' => env('SSO_REDIRECT_URI'),          // kosong: {APP_URL}/sso/callback
+        'logout_redirect' => env('SSO_LOGOUT_REDIRECT_URI'), // kosong: {APP_URL}
+        'scopes' => env('SSO_SCOPES', 'openid profile email kampus'),
+        'auth_method' => env('SSO_AUTH_METHOD', 'client_secret_basic'),
+    ],
+
     'foto' => [
         'base_url' => env('FOTO_BASE_URL', 'https://siforter.usbypkp.ac.id/uploads/univsanggabuana/fotomhs/thumb'),
     ],
