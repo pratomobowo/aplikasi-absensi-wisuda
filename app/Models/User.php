@@ -76,4 +76,16 @@ class User extends Authenticatable
         return $query->where('role', 'scanner');
     }
 
+    /**
+     * Halaman kerja setelah masuk: panel admin untuk admin, pemindai untuk petugas scan.
+     */
+    public function urlPanel(): string
+    {
+        return route($this->role === 'admin' ? 'admin.dashboard' : 'scanner');
+    }
+
+    public function namaPanel(): string
+    {
+        return $this->role === 'admin' ? 'Panel admin' : 'Scanner';
+    }
 }

@@ -10,6 +10,34 @@
     --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
+    /* Judul di halaman publik: serif, sama dengan undangan resmi */
+    --font-serif: 'Noto Serif', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+
+    /*
+     * Merah USB YPKP untuk halaman publik, sama dengan undangan resmi (600 dan 700).
+     * Satu hue (OKLCH 23,2) dari ujung ke ujung.
+     */
+    --color-brand-50: #fff4f3;
+    --color-brand-100: #fee7e5;
+    --color-brand-200: #fecfcc;
+    --color-brand-300: #feaea9;
+    --color-brand-400: #f47e7a;
+    --color-brand-500: #da4a4d;
+    --color-brand-600: #b43237;
+    --color-brand-700: #932429;
+    --color-brand-800: #741c20;
+    --color-brand-900: #591618;
+    --color-brand-950: #390c0d;
+
+    /* Peran warna halaman publik. Komponen memakai nama peran ini, bukan angka ramp. */
+    --color-accent: var(--color-brand-600);
+    --color-accent-strong: var(--color-brand-700);
+    --color-accent-soft: var(--color-brand-50);
+    --color-surface: #f4f1ea;
+    --color-line: #e4dfd6;
+    --color-ink: #1f1a17;
+    --color-ink-muted: #6b635a;
+
     /* Custom Blue Color Palette */
     --color-primary-50: #eff6ff;
     --color-primary-100: #dbeafe;

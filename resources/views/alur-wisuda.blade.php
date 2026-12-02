@@ -5,7 +5,7 @@
 @push('styles')
 <style>
     .gradient-text {
-        background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        background: linear-gradient(135deg, #b43237 0%, #741c20 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -16,15 +16,15 @@
 @section('content')
 <main>
     <!-- Page Header -->
-    <section class="relative bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+    <section class="relative bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
         </div>
         <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div class="flex items-center justify-center gap-2 mb-4">
                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                <span class="text-xs font-bold tracking-widest uppercase text-blue-100">Universitas Sangga Buana YPKP</span>
+                <span class="text-xs font-bold tracking-widest uppercase text-brand-100">Universitas Sangga Buana YPKP</span>
                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
             </div>
             <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-semibold mb-6 border border-white/20">
@@ -58,12 +58,12 @@
 
         <!-- Section 1: Persiapan & Pembukaan -->
         <div class="flex items-center gap-3 mb-6">
-            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent"></div>
-            <span class="flex items-center gap-2 bg-white border border-blue-100 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent"></div>
+            <span class="flex items-center gap-2 bg-white border border-brand-100 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-700 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
                 Persiapan & Pembukaan
             </span>
-            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent"></div>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent"></div>
         </div>
         <div class="space-y-3 mb-10">
             @include('alur-wisuda.partials.item', ['num' => 1, 'title' => 'Persiapan', 'sub' => 'Wisudawan dan tamu memasuki area acara'])
@@ -87,12 +87,12 @@
 
         <!-- Section 3: Sidang Wisuda & Sambutan -->
         <div class="flex items-center gap-3 mb-6">
-            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
-            <span class="flex items-center gap-2 bg-white border border-indigo-100 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent"></div>
+            <span class="flex items-center gap-2 bg-white border border-brand-100 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-700 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
                 Sidang Wisuda & Sambutan
             </span>
-            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-indigo-200 to-transparent"></div>
+            <div class="flex-1 h-px bg-gradient-to-r from-transparent via-brand-200 to-transparent"></div>
         </div>
         <div class="space-y-3 mb-10">
             @include('alur-wisuda.partials.item', ['num' => 6, 'title' => 'Pembukaan Sidang Wisuda', 'sub' => 'Resmi dimulainya sidang wisuda'])
@@ -148,7 +148,7 @@
         </div>
 
         <!-- Footer Banner -->
-        <div class="mt-12 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-2xl p-6 flex items-center gap-5 relative overflow-hidden">
+        <div class="mt-12 bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 rounded-2xl p-6 flex items-center gap-5 relative overflow-hidden">
             <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/5"></div>
             <div class="absolute -bottom-12 -left-8 w-40 h-40 rounded-full bg-white/5"></div>
             <div class="w-14 h-14 bg-white/15 rounded-xl flex items-center justify-center text-2xl relative z-10 flex-shrink-0">
@@ -156,7 +156,7 @@
             </div>
             <div class="relative z-10">
                 <h3 class="text-white font-bold text-lg mb-1">Selamat kepada seluruh Wisudawan/Wisudawati!</h3>
-                <p class="text-blue-100 text-sm leading-relaxed">Wisuda XXIII · Universitas Sangga Buana YPKP<br>Gelombang I · Tahun Akademik 2025/2026 · Bandung</p>
+                <p class="text-brand-100 text-sm leading-relaxed">Wisuda XXIII · Universitas Sangga Buana YPKP<br>Gelombang I · Tahun Akademik 2025/2026 · Bandung</p>
                 <div class="flex gap-1.5 mt-3">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>

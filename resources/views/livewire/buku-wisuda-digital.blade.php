@@ -1,9 +1,9 @@
 <div>
     <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 pt-32 pb-12 overflow-hidden">
+    <section class="relative bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 pt-32 pb-12 overflow-hidden">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
         </div>
         
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,7 +18,7 @@
                     {{ $event->name ?? 'Buku Wisuda' }}
                 </h1>
                 @if($event)
-                    <p class="text-lg text-blue-100">
+                    <p class="text-lg text-brand-100">
                         {{ $event->date->format('d F Y') }}
                     </p>
                 @endif
@@ -36,7 +36,7 @@
                         type="text"
                         wire:model.live.debounce.300ms="search"
                         placeholder="Cari nama, NPM, atau prodi..."
-                        class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                        class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm"
                     >
                     <svg class="absolute left-3 top-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -57,7 +57,7 @@
                     <div class="relative">
                         <select
                             wire:model.live="selectedProdi"
-                            class="px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white @if($selectedProdi) border-blue-500 bg-blue-50 @endif"
+                            class="px-4 py-2.5 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm bg-white @if($selectedProdi) border-brand-500 bg-brand-50 @endif"
                         >
                             <option value="">Semua Prodi</option>
                             @foreach($prodiList as $prodi)
@@ -103,9 +103,9 @@
                     <div class="flex flex-wrap gap-2">
                         <span class="text-xs text-gray-500">Filter aktif:</span>
                         @if($search)
-                            <span class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                            <span class="inline-flex items-center px-2 py-1 bg-brand-100 text-brand-800 text-xs rounded-full">
                                 Search: {{ $search }}
-                                <button wire:click="$set('search', '')" class="ml-1 hover:text-blue-600">×</button>
+                                <button wire:click="$set('search', '')" class="ml-1 hover:text-brand-600">×</button>
                             </span>
                         @endif
                         @if($selectedProdi)

@@ -2,12 +2,12 @@
     <!-- Main Content -->
     <main>
         <!-- Page Header -->
-        <section class="relative bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+        <section class="relative bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
             <!-- Decorative elements -->
             <div class="absolute inset-0 overflow-hidden">
-                <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
+                <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-20"></div>
             </div>
 
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -20,10 +20,10 @@
                 <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 md:mb-6 leading-tight">
                     Data Wisudawan
                 </h1>
-                <p class="text-lg sm:text-xl md:text-2xl text-blue-50 max-w-3xl mx-auto leading-relaxed">
+                <p class="text-lg sm:text-xl md:text-2xl text-brand-50 max-w-3xl mx-auto leading-relaxed">
                     Daftar calon wisudawan Universitas Sangga Buana
                     @if($acaraDipilih)
-                        <span class="block text-base sm:text-lg text-blue-100 mt-2">{{ $acaraDipilih->name }} &middot; {{ $acaraDipilih->date->translatedFormat('d F Y') }}</span>
+                        <span class="block text-base sm:text-lg text-brand-100 mt-2">{{ $acaraDipilih->name }} &middot; {{ $acaraDipilih->date->translatedFormat('d F Y') }}</span>
                     @endif
                 </p>
             </div>
@@ -41,7 +41,7 @@
                         <select
                             id="acara"
                             wire:change="pilihAcara($event.target.value)"
-                            class="w-full md:w-auto md:min-w-96 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full md:w-auto md:min-w-96 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                         >
                             @foreach($acaraList as $item)
                                 <option value="{{ $item->id }}" @selected($acaraDipilih && $acaraDipilih->id === $item->id)>
@@ -64,7 +64,7 @@
                                 id="search"
                                 wire:model.live.debounce.300ms="search"
                                 placeholder="Cari berdasarkan nama atau NPM..."
-                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                             >
                             <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -80,7 +80,7 @@
                         <select
                             id="prodi"
                             wire:model.live="programStudi"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                         >
                             <option value="">Semua Prodi</option>
                             @foreach($programStudiList as $prodi)
@@ -97,7 +97,7 @@
                         <select
                             id="yudisium"
                             wire:model.live="yudisium"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                         >
                             <option value="">Semua Yudisium</option>
                             @foreach($yudisiumList as $yud)
@@ -114,7 +114,7 @@
                         <select
                             id="sortIpk"
                             wire:model.live="sortIpk"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
                         >
                             <option value="">Default (A-Z)</option>
                             <option value="tertinggi">IPK Tertinggi</option>
@@ -152,7 +152,7 @@
                     <!-- Inline Loading Overlay -->
                     <div wire:loading class="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10 transition-opacity duration-200">
                         <div class="flex items-center space-x-3 bg-white rounded-lg shadow-lg px-6 py-4">
-                            <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg class="animate-spin h-5 w-5 text-brand-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
@@ -209,7 +209,7 @@
                                             @if($mhs->yudisium)
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
                                                     {{ $mhs->yudisium === 'Dengan Pujian' ? 'bg-yellow-100 text-yellow-800' : 
-                                                       ($mhs->yudisium === 'Sangat Memuaskan' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800') }}">
+                                                       ($mhs->yudisium === 'Sangat Memuaskan' ? 'bg-green-100 text-green-800' : 'bg-brand-100 text-brand-800') }}">
                                                     {{ $mhs->yudisium }}
                                                 </span>
                                             @else
@@ -231,7 +231,7 @@
                 <!-- Pagination -->
                 <div class="mt-8 relative" wire:key="pagination">
                     <div wire:loading class="absolute -top-8 left-1/2 transform -translate-x-1/2">
-                        <div class="flex items-center space-x-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-full shadow-sm text-sm">
+                        <div class="flex items-center space-x-2 bg-brand-50 text-brand-700 px-4 py-2 rounded-full shadow-sm text-sm">
                             <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -252,7 +252,7 @@
                     @if($search || $programStudi)
                         <button 
                             wire:click="resetFilters"
-                            class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                            class="inline-flex items-center px-6 py-3 bg-brand-600 text-white font-medium rounded-lg hover:bg-brand-700 transition-colors duration-200"
                         >
                             Reset Filter
                         </button>

@@ -95,9 +95,9 @@ Route::prefix('student')->name('student.')->group(function () {
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Redirect /admin to /admin/login
+    // /admin: yang sudah masuk langsung ke halaman kerjanya, yang belum ke halaman login.
     Route::get('/', function () {
-        return redirect()->route('admin.login');
+        return redirect()->to(auth()->user()?->urlPanel() ?? route('admin.login'));
     })->name('index');
 
     // Auth routes

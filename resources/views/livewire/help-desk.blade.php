@@ -1,9 +1,9 @@
 <div>
     <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+    <section class="relative bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
         </div>
         <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-semibold mb-6 border border-white/20">
@@ -15,7 +15,7 @@
             <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight">
                 {{ $title }}
             </h1>
-            <p class="text-lg sm:text-xl text-blue-50 max-w-2xl mx-auto leading-relaxed">
+            <p class="text-lg sm:text-xl text-brand-50 max-w-2xl mx-auto leading-relaxed">
                 Panduan lengkap pelaksanaan wisuda
             </p>
             @if($downloadUrl)
@@ -72,7 +72,7 @@
     @endif
 
     <!-- Footer Banner -->
-    <section class="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 py-8">
+    <section class="bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 py-8">
         <div class="max-w-4xl mx-auto px-4 text-center text-white">
             <div class="flex items-center justify-center gap-3 mb-4">
                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
@@ -80,7 +80,7 @@
                 <div class="w-2 h-2 rounded-full bg-amber-400"></div>
             </div>
             <h3 class="text-xl font-bold mb-2">Selamat kepada seluruh Wisudawan/Wisudawati!</h3>
-            <p class="text-blue-100 text-sm">Wisuda XXIII · Gelombang I · Tahun Akademik 2025/2026 · Bandung</p>
+            <p class="text-brand-100 text-sm">Wisuda XXIII · Gelombang I · Tahun Akademik 2025/2026 · Bandung</p>
         </div>
     </section>
 </div>

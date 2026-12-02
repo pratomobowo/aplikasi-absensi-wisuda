@@ -4,21 +4,16 @@
 ])
 
 @php
-    $baseClasses = 'inline-flex items-center px-4 py-2 text-base font-semibold transition-all duration-200 rounded-lg relative';
-    $activeClasses = 'text-blue-600 bg-blue-50';
-    $inactiveClasses = 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/50';
-    
-    $classes = $baseClasses . ' ' . ($active ? $activeClasses : $inactiveClasses);
-    
-    // Auto-detect active state based on current route if not explicitly set
-    if (!$active && $href !== '#') {
-        $active = request()->is(trim($href, '/')) || request()->is(trim($href, '/').'/*');
-        if ($active) {
-            $classes = $baseClasses . ' ' . $activeClasses;
-        }
+    // Aktif bila ditandai, atau bila alamatnya sama dengan halaman yang sedang dibuka.
+    if (! $active && $href !== '#') {
+        $jalur = trim((string) parse_url($href, PHP_URL_PATH), '/');
+        $active = $jalur !== '' && (request()->is($jalur) || request()->is($jalur.'/*'));
     }
+
+    $classes = 'inline-flex h-full items-center border-b-2 px-3 text-[0.9375rem] font-medium transition-colors duration-150 '
+        .($active ? 'border-accent text-ink' : 'border-transparent text-ink-muted hover:text-ink');
 @endphp
 
-<a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>
+<a href="{{ $href }}" @if($active) aria-current="page" @endif {{ $attributes->merge(['class' => $classes]) }}>
     {{ $slot }}
 </a>

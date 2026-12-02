@@ -1,256 +1,181 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'E-Wisuda Universitas Sangga Buana')</title>
-    <meta name="description" content="Portal E-Wisuda Universitas Sangga Buana - Sistem informasi wisuda terintegrasi untuk mahasiswa dan keluarga">
-    <meta name="keywords" content="E-Wisuda, Universitas Sangga Buana, Wisuda, Graduation, USBP">
-    <meta name="author" content="Universitas Sangga Buana">
-    
-    <!-- Open Graph / Facebook -->
+    <title>@yield('title', 'E-Wisuda Universitas Sangga Buana YPKP')</title>
+    <meta name="description" content="Portal wisuda Universitas Sangga Buana YPKP: jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
+    <meta name="author" content="Universitas Sangga Buana YPKP">
+
     <meta property="og:type" content="website">
-    <meta property="og:title" content="E-Wisuda Universitas Sangga Buana">
-    <meta property="og:description" content="Portal E-Wisuda Universitas Sangga Buana - Sistem informasi wisuda terintegrasi untuk mahasiswa dan keluarga">
-    
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="E-Wisuda Universitas Sangga Buana">
-    <meta name="twitter:description" content="Portal E-Wisuda Universitas Sangga Buana - Sistem informasi wisuda terintegrasi untuk mahasiswa dan keluarga">
-    
-    <!-- Favicon -->
+    <meta property="og:title" content="E-Wisuda Universitas Sangga Buana YPKP">
+    <meta property="og:description" content="Jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="E-Wisuda Universitas Sangga Buana YPKP">
+    <meta name="twitter:description" content="Jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
+
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
-    
-    <!-- Fonts -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Styles -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 
     <style>
-        .nav-scrolled {
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
+        /* Navbar menempel di atas: tautan jangkar dan elemen berfokus tidak boleh mendarat di baliknya. */
+        html { scroll-padding-top: 5.5rem; }
     </style>
 
     @stack('styles')
 </head>
-<body class="bg-gray-50 font-sans antialiased" x-data="{ mobileMenuOpen: false }" @keydown.escape.window="mobileMenuOpen = false">
-    <!-- Navigation Bar -->
-    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex-shrink-0">
-                    <a href="{{ url('/') }}" class="flex items-center group">
-                        <img src="{{ asset('logo-ewisuda.png') }}" alt="Logo E-Wisuda" class="h-20 w-auto transform group-hover:scale-110 transition-transform duration-200">
-                    </a>
-                </div>
-                
-                <div class="hidden lg:flex items-center space-x-1">
-                    <x-nav-link href="{{ url('/') }}" :active="request()->is('/')">
-                        Beranda
-                    </x-nav-link>
-                    <x-nav-link href="{{ url('/data-wisudawan') }}" :active="request()->is('data-wisudawan')">
-                        Data Wisudawan
-                    </x-nav-link>
-                    <x-nav-link href="{{ url('/alur-wisuda') }}" :active="request()->is('alur-wisuda')">
-                        Alur Wisuda
-                    </x-nav-link>
-                    <x-nav-link href="{{ url('/buku-wisuda') }}" :active="request()->is('buku-wisuda')">
-                        Buku Wisuda
-                    </x-nav-link>
-                    <x-nav-link href="{{ url('/help-desk') }}" :active="request()->is('help-desk')">
-                        Layout Wisuda
-                    </x-nav-link>
-                </div>
-                
+<body class="@yield('body_class', 'bg-gray-50') font-sans text-ink antialiased"
+      x-data="{
+          mobileMenuOpen: false,
+          bukaMenu() { this.mobileMenuOpen = true; this.$nextTick(() => this.$refs.tombolTutup.focus()) },
+          tutupMenu() { if (! this.mobileMenuOpen) return; this.mobileMenuOpen = false; this.$nextTick(() => this.$refs.tombolBuka.focus()) },
+      }"
+      :class="{ 'overflow-hidden': mobileMenuOpen }"
+      @keydown.escape.window="tutupMenu()">
+    {{-- Saat menu mobile terbuka, seluruh halaman di belakangnya tidak bisa difokus. --}}
+    <div x-effect="$el.inert = mobileMenuOpen">
+        <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg">
+            Lewati ke konten
+        </a>
+
+        <header id="navbar" class="fixed inset-x-0 top-0 z-40 border-b border-line bg-white">
+            <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
+                {{-- Margin negatif mengimbangi ruang kosong di dalam berkas logo supaya tepinya sejajar dengan konten. --}}
+                <a href="{{ url('/') }}" class="-ml-4 shrink-0 lg:-ml-5">
+                    <img src="{{ asset('logo-ewisuda.png') }}" alt="Beranda E-Wisuda Universitas Sangga Buana YPKP" width="2172" height="724" class="h-14 w-auto lg:h-16">
+                </a>
+
+                <nav aria-label="Utama" class="hidden h-full items-stretch gap-1 lg:flex">
+                    <x-nav-link href="{{ url('/') }}" :active="request()->is('/')">Beranda</x-nav-link>
+                    <x-nav-link href="{{ url('/data-wisudawan') }}">Data Wisudawan</x-nav-link>
+                    <x-nav-link href="{{ url('/alur-wisuda') }}">Alur Wisuda</x-nav-link>
+                    <x-nav-link href="{{ url('/buku-wisuda') }}">Buku Wisuda</x-nav-link>
+                    <x-nav-link href="{{ url('/help-desk') }}">Layout Wisuda</x-nav-link>
+                </nav>
+
                 <div class="hidden lg:block">
                     @auth('mahasiswa')
-                        <a href="{{ route('student.dashboard') }}" class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-base rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transform hover:-translate-y-0.5">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                            </svg>
-                            Dashboard Mahasiswa
-                        </a>
+                        <a href="{{ route('student.dashboard') }}" class="inline-flex h-10 items-center rounded-md border border-ink/25 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface">Dashboard saya</a>
                     @elseauth
-                        <a href="{{ url('/admin') }}" class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-base rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transform hover:-translate-y-0.5">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
-                            </svg>
-                            Dashboard Admin
-                        </a>
+                        <a href="{{ auth()->user()->urlPanel() }}" class="inline-flex h-10 items-center rounded-md border border-ink/25 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface">{{ auth()->user()->namaPanel() }}</a>
                     @else
-                        <a href="{{ url('/student/login') }}" class="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-base rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transform hover:-translate-y-0.5">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                            </svg>
-                            Login Mahasiswa
-                        </a>
+                        <a href="{{ url('/student/login') }}" class="inline-flex h-10 items-center rounded-md border border-ink/25 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface">Masuk</a>
                     @endauth
                 </div>
-                
-                <div class="lg:hidden">
-                    <button @click="mobileMenuOpen = true" type="button" class="inline-flex items-center justify-center p-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-md">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
-    
-    <!-- Mobile Menu -->
-    <div x-show="mobileMenuOpen" x-transition:enter="transition-opacity ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="mobileMenuOpen = false" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40" style="display: none;"></div>
 
-    <div x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="fixed top-0 right-0 bottom-0 w-3/5 bg-white shadow-2xl z-50 overflow-y-auto" style="display: none;">
-        <div class="flex items-center justify-between p-4 border-b border-gray-200">
-            <h2 class="text-lg font-semibold text-gray-900">Menu</h2>
-            <button @click="mobileMenuOpen = false" type="button" class="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors duration-150">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                <button x-ref="tombolBuka" type="button" @click="bukaMenu()"
+                        aria-label="Buka menu" aria-controls="menu-mobile" :aria-expanded="mobileMenuOpen.toString()"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-ink/25 text-ink transition-colors duration-150 hover:bg-surface lg:hidden">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div id="konten" tabindex="-1" class="focus:outline-none">
+            @hasSection('content')
+                @yield('content')
+            @else
+                {{ $slot ?? '' }}
+            @endif
+        </div>
+
+        <footer class="@yield('footer_class', 'mt-16') bg-ink text-line">
+            <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                <div class="grid gap-10 md:grid-cols-12">
+                    <div class="md:col-span-5">
+                        <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="E-Wisuda Universitas Sangga Buana YPKP" width="2172" height="724" loading="lazy" class="-ml-5 h-16 w-auto">
+                        <p class="mt-3 max-w-sm text-sm leading-relaxed">
+                            Jl. PH.H. Mustofa No.68, Cikutra, Kec. Cibeunying Kidul, Kota Bandung, Jawa Barat 40124
+                        </p>
+                    </div>
+
+                    <nav aria-label="Halaman" class="md:col-span-3">
+                        <h2 class="text-sm font-semibold text-white">Halaman</h2>
+                        <ul class="mt-3 text-sm">
+                            <li><a href="{{ url('/') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Beranda</a></li>
+                            <li><a href="{{ url('/data-wisudawan') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Data Wisudawan</a></li>
+                            <li><a href="{{ url('/alur-wisuda') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Alur Wisuda</a></li>
+                            <li><a href="{{ url('/buku-wisuda') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Buku Wisuda</a></li>
+                            <li><a href="{{ url('/help-desk') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Layout Wisuda</a></li>
+                        </ul>
+                    </nav>
+
+                    <div class="md:col-span-4">
+                        <h2 class="text-sm font-semibold text-white">Kontak</h2>
+                        <ul class="mt-3 text-sm">
+                            <li><a href="mailto:wisuda@usbypkp.ac.id" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">wisuda@usbypkp.ac.id</a></li>
+                            <li><a href="tel:+62227275489" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">+62 22 7275489</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <p class="mt-10 border-t border-white/15 pt-6 text-sm">&copy; {{ date('Y') }} Universitas Sangga Buana YPKP</p>
+            </div>
+        </footer>
+    </div>
+
+    {{-- Menu mobile --}}
+    <div x-show="mobileMenuOpen" x-transition.opacity.duration.150ms @click="tutupMenu()" class="fixed inset-0 z-50 bg-ink/50" style="display: none;" aria-hidden="true"></div>
+
+    <div id="menu-mobile" x-show="mobileMenuOpen" role="dialog" aria-modal="true" aria-label="Menu"
+         x-transition:enter="transition-[opacity,translate] duration-300 ease-out motion-reduce:duration-150"
+         x-transition:enter-start="opacity-0 motion-safe:translate-x-full"
+         x-transition:enter-end="opacity-100 translate-x-0"
+         x-transition:leave="transition-[opacity,translate] duration-150 ease-out"
+         x-transition:leave-start="opacity-100 translate-x-0"
+         x-transition:leave-end="opacity-0 motion-safe:translate-x-full"
+         class="fixed inset-y-0 right-0 z-[60] flex w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-white shadow-xl"
+         style="display: none;">
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-line pl-5 pr-3">
+            <p class="text-base font-semibold text-ink">Menu</p>
+            <button x-ref="tombolTutup" type="button" @click="tutupMenu()" aria-label="Tutup menu"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        <nav class="p-4 space-y-2">
-            <a href="{{ url('/') }}" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors duration-200 {{ request()->is('/') ? 'bg-blue-50 text-blue-600' : '' }}">Beranda</a>
-            <a href="{{ url('/data-wisudawan') }}" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors duration-200 {{ request()->is('data-wisudawan') ? 'bg-blue-50 text-blue-600' : '' }}">Data Wisudawan</a>
-            <a href="{{ url('/alur-wisuda') }}" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors duration-200 {{ request()->is('alur-wisuda') ? 'bg-blue-50 text-blue-600' : '' }}">Alur Wisuda</a>
-            <a href="{{ url('/buku-wisuda') }}" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors duration-200 {{ request()->is('buku-wisuda') ? 'bg-blue-50 text-blue-600' : '' }}">Buku Wisuda</a>
-            <a href="{{ url('/help-desk') }}" class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors duration-200 {{ request()->is('help-desk') ? 'bg-blue-50 text-blue-600' : '' }}">Layout Wisuda</a>
-            <div class="pt-4 border-t border-gray-200">
-                @auth('mahasiswa')
-                    <a href="{{ route('student.dashboard') }}" class="block w-full px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center">Dashboard Mahasiswa</a>
-                @elseauth
-                    <a href="{{ url('/admin') }}" class="block w-full px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center">Dashboard Admin</a>
-                @else
-                    <a href="{{ url('/student/login') }}" class="block w-full px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center">Login Mahasiswa</a>
-                @endauth
-            </div>
+        <nav aria-label="Menu mobile" class="flex flex-col gap-1 p-3">
+            @foreach ([
+                ['/', 'Beranda'],
+                ['data-wisudawan', 'Data Wisudawan'],
+                ['alur-wisuda', 'Alur Wisuda'],
+                ['buku-wisuda', 'Buku Wisuda'],
+                ['help-desk', 'Layout Wisuda'],
+            ] as [$jalur, $label])
+                @php($aktif = request()->is($jalur) || request()->is($jalur.'/*'))
+                <a href="{{ url($jalur) }}" @if($aktif) aria-current="page" @endif
+                   class="rounded-md px-3 py-3 text-base transition-colors duration-150 hover:bg-surface {{ $aktif ? 'bg-surface font-semibold text-ink' : 'text-ink' }}">{{ $label }}</a>
+            @endforeach
         </nav>
-    </div>
 
-    <!-- Main Content -->
-    @hasSection('content')
-        @yield('content')
-    @else
-        {{ $slot ?? '' }}
-    @endif
-    
-    <!-- Footer -->
-    <footer class="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white mt-16 overflow-hidden">
-        <!-- Decorative background elements -->
-        <div class="absolute inset-0 overflow-hidden opacity-10">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl"></div>
+        <div class="mt-auto border-t border-line p-3">
+            @auth('mahasiswa')
+                <a href="{{ route('student.dashboard') }}" class="flex min-h-12 items-center justify-center rounded-md bg-accent px-4 py-2.5 text-center text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong">Dashboard saya</a>
+            @elseauth
+                <a href="{{ auth()->user()->urlPanel() }}" class="flex min-h-12 items-center justify-center rounded-md bg-accent px-4 py-2.5 text-center text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong">{{ auth()->user()->namaPanel() }}</a>
+            @else
+                <a href="{{ url('/student/login') }}" class="flex min-h-12 items-center justify-center rounded-md bg-accent px-4 py-2.5 text-center text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong">Masuk sebagai wisudawan</a>
+            @endauth
         </div>
-        
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <div>
-                    <div class="flex items-center mb-4 bg-white p-2 rounded-lg inline-block">
-                        <img src="{{ asset('logo-ewisuda.png') }}" alt="Logo E-Wisuda" class="h-12 w-auto">
-                    </div>
-                    <p class="text-sm leading-relaxed text-blue-100">Portal Universitas Sangga Buana dengan sistem terintegrasi.</p>
-                </div>
-                <div>
-                    <h3 class="text-white text-lg font-semibold mb-4">Menu Cepat</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="{{ url('/') }}" class="text-blue-100 hover:text-white transition-colors duration-200 flex items-center group">
-                            <svg class="w-4 h-4 mr-2 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                            Beranda
-                        </a></li>
-                        <li><a href="{{ url('/data-wisudawan') }}" class="text-blue-100 hover:text-white transition-colors duration-200 flex items-center group">
-                            <svg class="w-4 h-4 mr-2 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                            Data Wisudawan
-                        </a></li>
-                        <li><a href="{{ url('/alur-wisuda') }}" class="text-blue-100 hover:text-white transition-colors duration-200 flex items-center group">
-                            <svg class="w-4 h-4 mr-2 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                            Alur Wisuda
-                        </a></li>
-                        <li><a href="{{ url('/buku-wisuda') }}" class="text-blue-100 hover:text-white transition-colors duration-200 flex items-center group">
-                            <svg class="w-4 h-4 mr-2 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                            Buku Wisuda
-                        </a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-white text-lg font-semibold mb-4">Bantuan</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="{{ url('/help-desk') }}" class="text-blue-100 hover:text-white transition-colors duration-200 flex items-center group">
-                            <svg class="w-4 h-4 mr-2 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                            </svg>
-                            Layout Wisuda
-                        </a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-white text-lg font-semibold mb-4">Kontak</h3>
-                    <ul class="space-y-3 text-sm">
-                        <li class="flex items-start text-blue-100">
-                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-                            </svg>
-                            wisuda@usbypkp.ac.id
-                        </li>
-                        <li class="flex items-start text-blue-100">
-                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-                            </svg>
-                            +62 22 7275489
-                        </li>
-                        <li class="flex items-start text-blue-100">
-                            <svg class="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            Jl. PH.H. Mustofa No.68, Cikutra, Kec. Cibeunying Kidul, Kota Bandung, Jawa Barat 40124
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            <div class="border-t border-white/20 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-                <p class="text-sm text-blue-100">&copy; {{ date('Y') }} Universitas Sangga Buana. All rights reserved.</p>
-                <div class="flex space-x-6 mt-4 md:mt-0">
-                    <a href="#" class="text-blue-100 hover:text-white transition-colors duration-200 text-sm">Privacy</a>
-                    <a href="#" class="text-blue-100 hover:text-white transition-colors duration-200 text-sm">Terms</a>
-                </div>
-            </div>
-        </div>
-    </footer>
-    
-    <script>
-        window.addEventListener('scroll', function() {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 0) {
-                navbar.classList.add('nav-scrolled');
-            } else {
-                navbar.classList.remove('nav-scrolled');
-            }
-        });
-    </script>
+    </div>
 
     @livewireScripts
 
-    <!-- Alpine.js - Only load if not already loaded by Livewire -->
+    {{-- Alpine dibawa Livewire; ini cadangan bila Livewire tidak memuatnya. --}}
     <script>
         if (typeof window.Alpine === 'undefined') {
-            // Alpine.js not loaded, load it from CDN
             const script = document.createElement('script');
             script.defer = true;
             script.src = 'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js';

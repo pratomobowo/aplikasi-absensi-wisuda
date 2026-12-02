@@ -1,275 +1,163 @@
 @extends('layouts.public')
 
-@section('title', 'Beranda - E-Wisuda Universitas Sangga Buana')
+@section('title', 'E-Wisuda Universitas Sangga Buana YPKP')
+@section('body_class', 'bg-white')
+@section('footer_class', '')
 
-@push('styles')
-    <style>
-        @keyframes blob {
-            0%, 100% {
-                transform: translate(0, 0) scale(1);
-            }
-            33% {
-                transform: translate(30px, -50px) scale(1.1);
-            }
-            66% {
-                transform: translate(-20px, 20px) scale(0.9);
-            }
-        }
-        
-        .animate-blob {
-            animation: blob 7s infinite;
-        }
-        
-        .animation-delay-2000 {
-            animation-delay: 2s;
-        }
-        
-        .animation-delay-4000 {
-            animation-delay: 4s;
-        }
-    </style>
-@endpush
+@php
+    $sisaHari = $acara ? (int) today()->diffInDays($acara->date->copy()->startOfDay()) : null;
+    $sisaLabel = match (true) {
+        $sisaHari === null => null,
+        $sisaHari <= 0 => 'Hari ini',
+        $sisaHari === 1 => 'Besok',
+        default => $sisaHari.' hari lagi',
+    };
+
+    $tombolUtama = 'inline-flex h-12 items-center justify-center rounded-md bg-accent px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong';
+    $tombolKedua = 'inline-flex h-12 items-center justify-center rounded-md border border-ink/25 px-6 text-base font-semibold text-ink transition-colors duration-150 hover:bg-ink/5';
+
+    $videoId = '1pk6rar3ifQ3Wvm8656RZILGwqjIZOMMp';
+
+    $tautan = [
+        ['url' => url('/data-wisudawan'), 'judul' => 'Daftar wisudawan', 'isi' => 'Cari nama, program studi, dan judul skripsi wisudawan.'],
+        ['url' => url('/alur-wisuda'), 'judul' => 'Alur wisuda', 'isi' => 'Urutan acara resmi, dari pembukaan sampai selesai.'],
+        ['url' => url('/buku-wisuda'), 'judul' => 'Buku wisuda', 'isi' => 'Unduh buku wisuda digital per periode.'],
+        ['url' => url('/help-desk'), 'judul' => 'Layout wisuda', 'isi' => 'Panduan pelaksanaan dan denah, dibaca di layar atau diunduh.'],
+        ['url' => 'https://drive.google.com/file/d/1GJgvqFiFWBrjLsFdLLTkCXXjA4pm73gi/view?usp=sharing', 'judul' => 'Rundown acara', 'isi' => 'Susunan waktu acara. Dibuka di Google Drive.', 'luar' => true],
+    ];
+@endphp
 
 @section('content')
-    <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <!-- Decorative elements -->
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000"></div>
-            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-            
-            <!-- Grid pattern overlay -->
-            <div class="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
-        </div>
-        
-        <!-- Content -->
-        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-medium mb-8 border border-white/20">
-                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"></path>
-                </svg>
-                Sistem Informasi Wisuda
+<main>
+    {{-- Acara berikutnya --}}
+    <section class="border-b border-line bg-surface pt-16 lg:pt-20">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-24">
+            <div class="{{ $acara ? 'lg:col-span-7' : 'lg:col-span-9' }}">
+                <p class="text-sm font-semibold uppercase tracking-[0.05em] text-accent-strong">{{ $acara ? 'Wisuda berikutnya' : 'E-Wisuda' }}</p>
+                <h1 class="mt-3 text-balance font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.01em] text-ink sm:text-5xl">
+                    {{ $acara ? $acara->name : 'Wisuda Universitas Sangga Buana YPKP' }}
+                </h1>
+                <p class="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-ink-muted">
+                    Wisudawan masuk untuk mengunduh undangan dan QR Code kehadiran. Daftar wisudawan, alur acara, dan buku wisuda terbuka untuk umum.
+                </p>
+
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    @auth('mahasiswa')
+                        <a href="{{ route('student.dashboard') }}" class="{{ $tombolUtama }}">Buka dashboard saya</a>
+                    @elseauth
+                        <a href="{{ auth()->user()->urlPanel() }}" class="{{ $tombolUtama }}">Buka {{ lcfirst(auth()->user()->namaPanel()) }}</a>
+                    @else
+                        <a href="{{ url('/student/login') }}" class="{{ $tombolUtama }}">Masuk sebagai wisudawan</a>
+                    @endauth
+                    <a href="{{ url('/data-wisudawan') }}" class="{{ $tombolKedua }}">Lihat daftar wisudawan</a>
+                </div>
             </div>
-            
-            <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-                Selamat Datang di Portal<br/>Wisuda Universitas Sangga Buana
-            </h1>
-            <p class="text-lg sm:text-xl md:text-2xl text-blue-50 mb-10 leading-relaxed max-w-3xl mx-auto">
-                Sistem manajemen wisuda digital untuk pengelolaan absensi, undangan, dan informasi wisudawan secara terintegrasi
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                @auth('mahasiswa')
-                    <!-- Student authenticated - show Dashboard button -->
-                    <a href="{{ route('student.dashboard') }}" class="inline-flex items-center justify-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-                        <span>Dashboard</span>
-                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                        </svg>
-                    </a>
-                @elseauth
-                    <!-- Admin authenticated - show admin dashboard -->
-                    <a href="{{ url('/admin') }}" class="inline-flex items-center justify-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-                        <span>Buka Dashboard</span>
-                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                        </svg>
-                    </a>
-                @else
-                    <!-- Not authenticated - show login option -->
-                    <a href="{{ url('/data-wisudawan') }}" class="inline-flex items-center justify-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl hover:bg-blue-50 transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-                        <span>Lihat Data Wisudawan</span>
-                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                        </svg>
-                    </a>
-                @endauth
-                <a href="https://drive.google.com/file/d/1GJgvqFiFWBrjLsFdLLTkCXXjA4pm73gi/view?usp=sharing" target="_blank" class="inline-flex items-center justify-center px-8 py-4 bg-white/10 backdrop-blur-sm text-white font-semibold rounded-xl border-2 border-white/30 hover:bg-white hover:text-blue-600 transition-all duration-200">
-                    Rundown Acara
+
+            @if($acara)
+                <div class="lg:col-span-5">
+                    <div class="rounded-lg border border-line bg-white p-6 sm:p-8">
+                        <p class="text-sm font-medium text-ink-muted">
+                            {{ $acara->date->locale('id')->isoFormat('dddd') }}<span aria-hidden="true"> · </span><span class="tabular-nums">{{ $sisaLabel }}</span>
+                        </p>
+                        <p class="mt-1 font-serif text-3xl font-semibold leading-tight tracking-[-0.01em] text-ink">
+                            {{ $acara->date->locale('id')->isoFormat('D MMMM YYYY') }}
+                        </p>
+
+                        <dl class="mt-6 divide-y divide-line border-t border-line text-[0.9375rem] leading-relaxed">
+                            @if($acara->time)
+                                <div class="flex gap-4 py-3">
+                                    <dt class="w-16 shrink-0 text-ink-muted">Waktu</dt>
+                                    <dd class="font-medium tabular-nums text-ink">{{ $acara->time->format('H.i') }} WIB</dd>
+                                </div>
+                            @endif
+                            <div class="flex gap-4 pt-3">
+                                <dt class="w-16 shrink-0 text-ink-muted">Tempat</dt>
+                                <dd class="min-w-0 text-ink">
+                                    <span class="font-medium">{{ $acara->location_name }}</span>
+                                    @if($acara->location_address && $acara->location_address !== $acara->location_name)
+                                        <span class="mt-1 block text-sm text-ink-muted">{{ $acara->location_address }}</span>
+                                    @endif
+                                    @if($acara->maps_url)
+                                        <a href="{{ $acara->maps_url }}" target="_blank" rel="noopener" class="mt-2 inline-block text-sm font-semibold text-accent-strong underline underline-offset-4 hover:text-ink">
+                                            Lihat peta<span class="sr-only"> (tab baru)</span>
+                                        </a>
+                                    @endif
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- Halaman informasi --}}
+    <section aria-labelledby="judul-informasi">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+            <div class="lg:col-span-4">
+                <h2 id="judul-informasi" class="font-serif text-3xl font-semibold leading-tight tracking-[-0.01em] text-ink">Informasi wisuda</h2>
+                <p class="mt-3 text-pretty leading-relaxed text-ink-muted">Terbuka untuk wisudawan, keluarga, dan tamu undangan.</p>
+            </div>
+
+            <ul class="border-y border-line lg:col-span-8">
+                @foreach ($tautan as $t)
+                    <li class="border-line [&:not(:first-child)]:border-t">
+                        <a href="{{ $t['url'] }}" @if(! empty($t['luar'])) target="_blank" rel="noopener" @endif
+                           class="group -mx-3 flex items-center gap-4 rounded-md px-3 py-5 transition-colors duration-150 hover:bg-surface">
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-lg font-semibold text-ink">{{ $t['judul'] }}@if(! empty($t['luar']))<span class="sr-only"> (tab baru)</span>@endif</span>
+                                <span class="mt-0.5 block leading-relaxed text-ink-muted">{{ $t['isi'] }}</span>
+                            </span>
+                            <svg class="h-5 w-5 shrink-0 text-ink-muted transition-colors duration-150 group-hover:text-accent-strong" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                @if(! empty($t['luar']))
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                @else
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                                @endif
+                            </svg>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    {{-- Tata cara dan dress code --}}
+    <section aria-labelledby="judul-dresscode" class="border-t border-line bg-surface">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
+            <div class="lg:col-span-5">
+                <h2 id="judul-dresscode" class="font-serif text-3xl font-semibold leading-tight tracking-[-0.01em] text-ink">Tata cara dan dress code</h2>
+                <p class="mt-3 max-w-md text-pretty leading-relaxed text-ink-muted">
+                    Wisudawan wajib mengikuti dress code yang ditetapkan universitas. Ketentuannya dijelaskan di video ini.
+                </p>
+                <a href="https://drive.google.com/file/d/{{ $videoId }}/view" target="_blank" rel="noopener" class="mt-4 inline-block font-semibold text-accent-strong underline underline-offset-4 hover:text-ink">
+                    Buka video di Google Drive<span class="sr-only"> (tab baru)</span>
                 </a>
             </div>
-        </div>
-        
-        <!-- Scroll indicator -->
-        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <svg class="w-6 h-6 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-            </svg>
-        </div>
-    </section>
 
-    <!-- Tatacara Dresscode Wisuda Section -->
-    <section class="py-24 md:py-32 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-                <!-- Left Content -->
-                <div class="order-2 lg:order-1">
-                    <div class="inline-flex items-center px-4 py-2 bg-blue-50 rounded-full text-blue-600 text-sm font-semibold mb-6 border border-blue-200">
-                        Panduan Lengkap
-                    </div>
-                    <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
-                        Tatacara Dresscode Wisuda
-                    </h2>
-                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">
-                        Sebagai Wisudawan, Anda <span class="font-semibold text-gray-900">wajib menggunakan dress code sesuai dengan peraturan</span> yang telah ditetapkan oleh Universitas Sangga Buana.
-                    </p>
-                    <div class="space-y-4 mb-10">
-                        <div class="flex items-start gap-4">
-                            <div class="flex-shrink-0 mt-1">
-                                <div class="flex items-center justify-center h-6 w-6 rounded-full bg-blue-600">
-                                    <svg class="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-900">Wajib Sesuai Peraturan</h3>
-                                <p class="text-gray-600 mt-1">Semua mahasiswa harus mengikuti dress code yang telah ditetapkan universitas</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="flex-shrink-0 mt-1">
-                                <div class="flex items-center justify-center h-6 w-6 rounded-full bg-blue-600">
-                                    <svg class="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-900">Lihat Panduan Video</h3>
-                                <p class="text-gray-600 mt-1">Video menjelaskan detail lengkap dress code dan tata cara wisuda</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            {{-- Pemutar Google Drive baru dimuat setelah tombol ditekan. --}}
+            <div class="lg:col-span-7" x-data="{ putar: false }">
+                <div class="relative aspect-video overflow-hidden rounded-lg bg-ink outline-1 -outline-offset-1 outline-black/10">
+                    <template x-if="putar">
+                        <iframe x-init="$el.focus()" class="absolute inset-0 h-full w-full"
+                                src="https://drive.google.com/file/d/{{ $videoId }}/preview"
+                                title="Video tata cara dan dress code wisuda" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                    </template>
 
-                <!-- Right Video/Frame -->
-                <div class="order-1 lg:order-2">
-                    <div class="relative">
-                        <!-- Video Frame -->
-                        <div class="aspect-video bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
-                            <iframe
-                                class="w-full h-full"
-                                src="https://drive.google.com/file/d/1pk6rar3ifQ3Wvm8656RZILGwqjIZOMMp/preview"
-                                title="Tatacara Dresscode Wisuda"
-                                allow="autoplay"
-                                allowfullscreen>
-                            </iframe>
-                        </div>
-                        <!-- Decorative accent -->
-                        <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-blue-100 rounded-2xl opacity-50 z-0"></div>
-                        <div class="absolute -top-4 -left-4 w-24 h-24 bg-blue-50 rounded-2xl opacity-50 z-0"></div>
-                    </div>
+                    <button x-show="! putar" type="button" @click="putar = true" class="group absolute inset-0 flex items-center justify-center">
+                        <img src="https://drive.google.com/thumbnail?id={{ $videoId }}&sz=w1280" alt="" loading="lazy" referrerpolicy="no-referrer"
+                             onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
+                        <span class="absolute inset-0 bg-ink/40 transition-colors duration-150 group-hover:bg-ink/30"></span>
+                        <span class="relative inline-flex items-center gap-2 rounded-full bg-white py-3 pl-4 pr-6 text-base font-semibold text-ink shadow-lg">
+                            <svg class="h-6 w-6 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+                            </svg>
+                            Putar video
+                        </span>
+                    </button>
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- Features Section -->
-    <section id="features" class="py-24 md:py-32 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Section Header -->
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                    Layanan Wisuda
-                </h2>
-                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-                    Berbagai layanan dan fitur untuk mendukung kelancaran acara wisuda Universitas Sangga Buana
-                </p>
-            </div>
-            
-            <!-- Features Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Feature 1: QR Code Scanning -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        Absensi Digital
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Sistem absensi kehadiran wisudawan menggunakan teknologi QR Code untuk kemudahan dan kecepatan pencatatan.
-                    </p>
-                </div>
-                
-                <!-- Feature 2: Graduate Information -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        Informasi Wisudawan
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Akses informasi lengkap wisudawan termasuk data akademik, jadwal, dan persyaratan wisuda.
-                    </p>
-                </div>
-                
-                <!-- Feature 3: Ticket Management -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        Undangan Digital
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Undangan wisuda digital dengan QR Code untuk keluarga dan tamu undangan wisudawan.
-                    </p>
-                </div>
-                
-                <!-- Feature 4: Graduation Flow -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        Alur Wisuda
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Panduan lengkap alur dan prosedur pelaksanaan wisuda dari awal hingga akhir acara.
-                    </p>
-                </div>
-                
-                <!-- Feature 5: Graduation Book -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        Buku Wisuda
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Akses buku wisuda digital yang berisi profil dan informasi lengkap para wisudawan.
-                    </p>
-                </div>
-                
-                <!-- Feature 6: Help Desk -->
-                <div class="bg-white rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">
-                        QnA
-                    </h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Pertanyaan yang sering diajukan untuk menjawab pertanyaan dan membantu kendala terkait wisuda.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
+</main>
 @endsection

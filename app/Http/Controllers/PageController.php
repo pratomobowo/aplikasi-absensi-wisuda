@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GraduationEvent;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -11,7 +12,15 @@ class PageController extends Controller
      */
     public function welcome(): View
     {
-        return view('welcome');
+        // Acara terdekat yang belum lewat dan belum ditutup; tanpa itu halaman depan tampil umum.
+        $acara = GraduationEvent::query()
+            ->notArchived()
+            ->whereDate('date', '>=', today())
+            ->orderBy('date')
+            ->orderBy('id')
+            ->first();
+
+        return view('welcome', ['acara' => $acara]);
     }
 
     /**
