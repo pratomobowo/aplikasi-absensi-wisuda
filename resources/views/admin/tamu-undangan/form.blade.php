@@ -1,0 +1,90 @@
+@extends('layouts.admin')
+
+@section('title', $tamu->exists ? 'Edit Tamu Undangan' : 'Tambah Tamu Undangan')
+
+@section('content')
+    <div class="max-w-3xl space-y-6">
+        <div class="flex items-center">
+            <a href="{{ route('admin.tamu-undangan.index', ['graduation_event_id' => $tamu->graduation_event_id]) }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
+            <h1 class="text-2xl font-bold text-gray-900">{{ $tamu->exists ? 'Edit Tamu Undangan' : 'Tambah Tamu Undangan' }}</h1>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <form action="{{ $tamu->exists ? route('admin.tamu-undangan.update', $tamu) : route('admin.tamu-undangan.store') }}" method="POST" class="space-y-5">
+                @csrf
+                @if($tamu->exists) @method('PUT') @endif
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda *</label>
+                    <select name="graduation_event_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @foreach($events as $event)
+                            <option value="{{ $event->id }}" @selected((string) old('graduation_event_id', $tamu->graduation_event_id) === (string) $event->id)>{{ $event->name }} ({{ $event->date->format('d M Y') }})</option>
+                        @endforeach
+                    </select>
+                    @error('graduation_event_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama lengkap dan gelar *</label>
+                    <input type="text" name="nama" value="{{ old('nama', $tamu->nama) }}" required maxlength="255"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500" placeholder="Dr. H. Nama Tamu, M.Si.">
+                    @error('nama') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
+                        <input type="text" name="jabatan" value="{{ old('jabatan', $tamu->jabatan) }}" maxlength="255"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @error('jabatan') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Instansi</label>
+                        <input type="text" name="instansi" value="{{ old('instansi', $tamu->instansi) }}" maxlength="255"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @error('instansi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori *</label>
+                        <select name="kategori" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                            @foreach(\App\Models\TamuUndangan::KATEGORI as $kunci => $label)
+                                <option value="{{ $kunci }}" @selected(old('kategori', $tamu->kategori) === $kunci)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('kategori') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Kursi</label>
+                        <input type="text" name="nomor_kursi" value="{{ old('nomor_kursi', $tamu->nomor_kursi) }}" maxlength="20"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @error('nomor_kursi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" name="email" value="{{ old('email', $tamu->email) }}" maxlength="255"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
+                        <input type="tel" name="phone" value="{{ old('phone', $tamu->phone) }}" maxlength="20"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        @error('phone') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Catatan panitia</label>
+                    <input type="text" name="catatan" value="{{ old('catatan', $tamu->catatan) }}" maxlength="255"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500" placeholder="Tidak tampil di undangan">
+                    @error('catatan') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+                    <a href="{{ route('admin.tamu-undangan.index', ['graduation_event_id' => $tamu->graduation_event_id]) }}" class="px-5 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Batal</a>
+                    <button type="submit" class="px-5 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endsection

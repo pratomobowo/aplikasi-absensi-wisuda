@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\AttendanceService;
+use App\Services\TamuUndanganService;
 use App\Services\KonsumsiService;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
@@ -23,11 +24,13 @@ class Scanner extends Component
 
     protected AttendanceService $attendanceService;
     protected KonsumsiService $konsumsiService;
+    protected TamuUndanganService $tamuService;
 
-    public function boot(AttendanceService $attendanceService, KonsumsiService $konsumsiService)
+    public function boot(AttendanceService $attendanceService, KonsumsiService $konsumsiService, TamuUndanganService $tamuService)
     {
         $this->attendanceService = $attendanceService;
         $this->konsumsiService = $konsumsiService;
+        $this->tamuService = $tamuService;
     }
 
     /**
@@ -57,6 +60,20 @@ class Scanner extends Component
     public function scanQRCode(string $qrData): void
     {
         if ($this->scanMode === 'konsumsi') {
+            // Tamu undangan hanya dicatat kehadirannya; QR-nya tidak berlaku untuk konsumsi.
+            if ($this->tamuService->isQrTamu($qrData)) {
+                $pesan = TamuUndanganService::MESSAGES[TamuUndanganService::ERROR_NO_KONSUMSI];
+
+                $this->recordScanHistory('failed', TamuUndanganService::ERROR_NO_KONSUMSI, null, 0);
+                $this->status = 'error';
+                $this->errorMessage = $pesan;
+                $this->scanResult = null;
+                $this->dispatch('show-scan-notification', ['type' => 'error', 'message' => $pesan]);
+                $this->dispatch('scanner-auto-reset', delay: 300);
+
+                return;
+            }
+
             $this->scanKonsumsi($qrData);
         } else {
             $this->scanAttendance($qrData);
@@ -132,7 +149,9 @@ class Scanner extends Component
         ]);
 
         $serviceStartTime = microtime(true);
-        $result = $this->attendanceService->recordAttendance($qrData, $scanner);
+        // QR tamu undangan ditangani sendiri; selain itu alur wisudawan seperti biasa.
+        $result = $this->tamuService->scan($qrData, $scanner)
+            ?? $this->attendanceService->recordAttendance($qrData, $scanner);
         $serviceDuration = round((microtime(true) - $serviceStartTime) * 1000, 2);
         
         Log::info('Scanner: AttendanceService completed', [
@@ -166,7 +185,7 @@ class Scanner extends Component
             $role = $result['data']['role'] ?? 'mahasiswa';
 
             // Format message with role information
-            $roleLabel = 'Wisudawan';
+            $roleLabel = $role === TamuUndanganService::TYPE ? 'Tamu Undangan' : 'Wisudawan';
             $successMessage = "{$mahasiswaName} ({$roleLabel}) - Absensi tercatat";
 
             Log::info('Scanner: Dispatching success notification', [
@@ -575,6 +594,7 @@ class Scanner extends Component
                     'mahasiswa' => 'Mahasiswa',
                     'pendamping1' => 'Pendamping 1',
                     'pendamping2' => 'Pendamping 2',
+                    TamuUndanganService::TYPE => 'Tamu Undangan',
                     default => 'Peserta'
                 };
                 $message = 'Absensi tercatat';
@@ -627,6 +647,13 @@ class Scanner extends Component
                 'ERROR_EVENT_NOT_ACTIVE' => 'Event wisuda tidak aktif',
                 'ERROR_INVALID_EVENT' => 'Event tidak sesuai',
                 'ERROR_SYSTEM' => 'Terjadi kesalahan sistem',
+
+                // Tamu undangan (from TamuUndanganService)
+                TamuUndanganService::ERROR_NOT_FOUND,
+                TamuUndanganService::ERROR_INVALID_EVENT,
+                TamuUndanganService::ERROR_EVENT_NOT_ACTIVE,
+                TamuUndanganService::ERROR_DUPLICATE,
+                TamuUndanganService::ERROR_NO_KONSUMSI => TamuUndanganService::MESSAGES[$reason],
 
                 // Fallback cases
                 'unknown' => 'Kesalahan tidak diketahui',

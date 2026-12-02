@@ -426,6 +426,9 @@
                                     @case('pendamping2')
                                         Pendamping 2
                                         @break
+                                    @case('tamu')
+                                        Tamu Undangan{{ !empty($scanResult['keterangan']) ? ' - ' . $scanResult['keterangan'] : '' }}
+                                        @break
                                     @default
                                         Peserta
                                 @endswitch

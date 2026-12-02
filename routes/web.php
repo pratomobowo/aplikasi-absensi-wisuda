@@ -31,6 +31,12 @@ Route::middleware(['throttle:invitation'])->group(function () {
         ->name('invitation.show');
     Route::get('/invitation/{token}/download', [InvitationController::class, 'downloadPDF'])
         ->name('invitation.download');
+
+    // Undangan tamu resmi (pejabat, senat, mitra): terpisah dari undangan wisudawan
+    Route::get('/undangan-tamu/{token}', [\App\Http\Controllers\TamuInvitationController::class, 'show'])
+        ->name('tamu-invitation.show');
+    Route::get('/undangan-tamu/{token}/download', [\App\Http\Controllers\TamuInvitationController::class, 'downloadPDF'])
+        ->name('tamu-invitation.download');
 });
 
 // Scanner route - protected with authentication and rate limiting (30 requests per minute per user)
@@ -153,6 +159,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/activity-logs/{activity_log}', [ActivityLogController::class, 'show'])->name('activity-logs.show');
 
         // Siakad Sync
+        // Tamu undangan
+        Route::get('/tamu-undangan/template', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'template'])->name('tamu-undangan.template');
+        Route::get('/tamu-undangan/export', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'export'])->name('tamu-undangan.export');
+        Route::post('/tamu-undangan/import', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'import'])->name('tamu-undangan.import');
+        Route::post('/tamu-undangan/{tamu}/hadir', [\App\Http\Controllers\Admin\TamuUndanganController::class, 'hadir'])->name('tamu-undangan.hadir');
+        Route::resource('tamu-undangan', \App\Http\Controllers\Admin\TamuUndanganController::class)
+            ->except('show')
+            ->parameters(['tamu-undangan' => 'tamu']);
+
         Route::get('/siakad-sync', [SiakadSyncController::class, 'index'])->name('siakad-sync.index');
         Route::post('/siakad-sync/preview', [SiakadSyncController::class, 'preview'])->name('siakad-sync.preview');
         Route::post('/siakad-sync/sync', [SiakadSyncController::class, 'sync'])->name('siakad-sync.sync');
