@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Undangan Wisuda - {{ $mahasiswa->nama }}</title>
 
-    <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
-    <!-- Open Graph Meta Tags for Social Media -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Undangan Wisuda - {{ $mahasiswa->nama }}">
     <meta property="og:description" content="Undangan {{ $event->name }} untuk {{ $mahasiswa->nama }} ({{ $mahasiswa->npm }})">
@@ -20,7 +18,6 @@
     <meta property="og:image:height" content="675">
     @endif
 
-    <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Undangan Wisuda - {{ $mahasiswa->nama }}">
     <meta name="twitter:description" content="Undangan Wisuda {{ $event->name }} untuk {{ $mahasiswa->nama }} ({{ $mahasiswa->npm }})">
@@ -30,265 +27,122 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <style>
-        :root {
-            --primary-color: #B43237;
-            --primary-dark: #8B251D;
-            --primary-light: #E8595C;
-        }
-
-        * {
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #f5f5f5 0%, #e9e9e9 100%);
-        }
-
-        .primary-bg {
-            background-color: var(--primary-color);
-        }
-
-        .primary-text {
-            color: var(--primary-color);
-        }
-
-        .card-hover {
-            transition: all 0.3s ease;
-        }
-
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 24px rgba(180, 50, 55, 0.15);
-        }
-
-        .icon-circle {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background-color: rgba(180, 50, 55, 0.1);
-            color: var(--primary-color);
-        }
-
-        /* Reduce bold font weights */
-        h1, h2, h3 {
-            font-weight: 600;
-        }
-
-        .font-bold {
-            font-weight: 600;
-        }
-
-        .font-semibold {
-            font-weight: 500;
-        }
-    </style>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Halaman undangan memakai CSS sendiri (bukan Tailwind) supaya tampil sama di mana pun dibuka. --}}
+    @include('invitation.partials.gaya-undangan')
 </head>
-<body class="min-h-screen">
-    <div class="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <!-- Main Title Card with Logo -->
-        <div class="primary-bg text-white rounded-xl shadow-lg p-8 sm:p-10 mb-8">
-            <div class="flex flex-col sm:flex-row items-center gap-6">
-                <!-- Logo -->
-                <div class="flex-shrink-0">
-                    <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="Logo E-Wisuda" class="h-40 w-auto object-contain">
-                </div>
-
-                <!-- Header Text -->
-                <div class="flex-1 text-center sm:text-left">
-                    <p class="text-sm sm:text-base font-semibold text-red-100 mb-2 uppercase tracking-wide">Undangan Wisuda</p>
-                    <h2 class="text-2xl sm:text-3xl font-bold mb-3">{{ $event->name }}</h2>
-                    <p class="text-red-100 text-sm">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
-                </div>
+<body>
+    <main class="lembar">
+        <div class="kop">
+            <div class="logo">
+                <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="E-Wisuda Universitas Sangga Buana YPKP">
             </div>
         </div>
 
-        <!-- Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <!-- Student Information Card -->
-            <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6 sm:p-8 card-hover">
-                <div class="mb-6">
-                    <h3 class="text-xl font-bold primary-text mb-6 flex items-center gap-2">
-                        <span class="icon-circle">
-                            <i class="fas fa-user-circle text-lg"></i>
-                        </span>
-                        Informasi Mahasiswa
-                    </h3>
-                </div>
+        <header class="judul">
+            <p class="label">Undangan Wisuda</p>
+            <h1 class="serif">{{ $event->name }}</h1>
+            <p class="tanggal">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
+        </header>
 
-                <div class="flex items-start gap-6 mb-8">
-                    <!-- Foto Mahasiswa -->
-                    @if($mahasiswa->foto_wisuda && \Illuminate\Support\Facades\Storage::disk('public')->exists('graduation-photos/' . $mahasiswa->foto_wisuda))
-                        <img src="{{ $mahasiswa->foto_wisuda_url }}" alt="Foto {{ $mahasiswa->nama }}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl object-cover shadow-md">
-                    @else
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl bg-gray-100 flex items-center justify-center shadow-md">
-                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                        </div>
-                    @endif
-
-                    <div class="flex-1 space-y-5">
-                        <!-- Nama -->
-                        <div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nama Mahasiswa</p>
-                            <p class="text-lg font-bold text-gray-900 mt-1">{{ $mahasiswa->nama }}</p>
-                        </div>
-
-                        <!-- NPM -->
-                        <div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nomor Pokok Mahasiswa</p>
-                            <p class="text-lg font-bold text-gray-900 mt-1">{{ $mahasiswa->npm }}</p>
-                        </div>
-
-                        <!-- Program Studi -->
-                        <div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Program Studi</p>
-                            <p class="text-lg font-bold text-gray-900 mt-1">{{ $mahasiswa->program_studi }}</p>
-                        </div>
-
-                        <!-- Nomor Kursi -->
-                        <div>
-                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nomor Kursi</p>
-                            <p class="text-lg font-bold text-gray-900 mt-1">{{ $mahasiswa->nomor_kursi ?? 'Belum ditentukan' }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Event Date & Time Card -->
-            <div class="bg-white rounded-xl shadow-lg p-6 sm:p-8 card-hover">
-                <h3 class="text-xl font-bold primary-text mb-6 flex items-center gap-2">
-                    <span class="icon-circle">
-                        <i class="fas fa-calendar-alt text-lg"></i>
-                    </span>
-                </h3>
-
-                <div class="space-y-6">
-                    <!-- Tanggal -->
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Tanggal</p>
-                        <p class="text-base font-bold text-gray-900">{{ $event->date->locale('id')->isoFormat('D MMMM YYYY') }}</p>
-                        <p class="text-sm text-gray-600">{{ $event->date->locale('id')->isoFormat('dddd') }}</p>
-                    </div>
-
-                    <!-- Waktu -->
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Waktu</p>
-                        <p class="text-base font-bold text-gray-900">{{ \Carbon\Carbon::parse($event->time)->format('H:i') }} WIB</p>
-                    </div>
-
-                    <!-- Divider -->
-                    <div class="border-t border-gray-200"></div>
-
-                    <!-- Lokasi -->
-                    <div>
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Lokasi</p>
-                        <p class="text-base font-bold text-gray-900 mb-1">{{ $event->location_name }}</p>
-                        <p class="text-sm text-gray-600">{{ $event->location_address }}</p>
-                    </div>
-
-                    <!-- Maps Button -->
-                    @if($event->maps_url)
-                    <a href="{{ $event->maps_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="flex items-center justify-center gap-2 w-full primary-bg text-white font-semibold py-3 px-4 rounded-lg hover:brightness-110 transition duration-150">
-                        <i class="fas fa-map-location-dot"></i>
-                        Buka di Maps
-                    </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-
-        <!-- Google Maps -->
-        @if($event->location_lat && $event->location_lng)
-        <div class="bg-white rounded-xl shadow-lg p-6 sm:p-8 mb-8 card-hover">
-            <h3 class="text-xl font-bold primary-text mb-4 flex items-center gap-2">
-                <span class="icon-circle">
-                    <i class="fas fa-map text-lg"></i>
-                </span>
-                Peta Lokasi
-            </h3>
-            <div class="rounded-lg overflow-hidden shadow-md">
-                <iframe
-                    width="100%"
-                    height="350"
-                    frameborder="0"
-                    style="border:0"
-                    src="https://www.google.com/maps/embed/v1/place?key={{ config('services.google_maps.api_key') }}&q={{ $event->location_lat }},{{ $event->location_lng }}&zoom=15"
-                    allowfullscreen>
-                </iframe>
-            </div>
-        </div>
-        @endif
-
-        <!-- QR Code Section -->
-        <div class="bg-white rounded-xl shadow-lg p-6 sm:p-8 mb-8 card-hover">
-            <h2 class="text-2xl font-bold primary-text mb-2 flex items-center gap-3">
-                <span class="icon-circle" style="width: 56px; height: 56px;">
-                    <i class="fas fa-qrcode text-xl"></i>
-                </span>
-                QR Code Absensi & Konsumsi
-            </h2>
-            <p class="text-gray-600 mb-8 ml-20">Tunjukkan QR Code ini kepada panitia saat absensi pagi dan pengambilan konsumsi sore</p>
-
-            <div class="flex justify-center">
-                <!-- QR Code Mahasiswa -->
-                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-8 text-center card-hover max-w-sm w-full">
-                    <div class="bg-white rounded-lg p-6 mb-4 inline-block shadow-lg">
-                        <img src="{{ $qrCodes['mahasiswa'] }}" alt="QR Code Mahasiswa" class="w-48 h-48">
-                    </div>
-                    <div class="primary-bg text-white rounded-lg py-3 px-4">
-                        <p class="font-bold">Wisudawan</p>
-                        <p class="text-xs text-red-100">Absensi & Konsumsi</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Download PDF -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-            <a href="{{ route('invitation.download', ['token' => $token]) }}"
-               class="flex items-center justify-center gap-3 primary-bg text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:brightness-110 transition duration-150">
-                <i class="fas fa-download"></i>
-                Unduh Undangan PDF
-            </a>
-        </div>
-
-        <!-- Important Note -->
-        <div class="bg-amber-50 border-l-4 border-amber-400 rounded-lg p-6 mb-8">
-            <div class="flex gap-4">
-                <svg class="w-6 h-6 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                </svg>
+        <div class="isi">
+            <div class="penerima">
+                @if($mahasiswa->hasFotoWisuda())
+                    <img class="foto" src="{{ $mahasiswa->foto_wisuda_url }}" alt="Foto {{ $mahasiswa->nama }}">
+                @endif
                 <div>
-                    <p class="font-bold text-amber-900 mb-2">Penting untuk Diperhatikan</p>
-                    <ul class="text-amber-800 text-sm space-y-1">
-                        <li>• Simpan halaman ini atau unduh PDF untuk dibawa saat acara wisuda</li>
-                        <li>• QR Code yang sama akan discan 2 kali: pagi untuk absensi, sore untuk konsumsi</li>
-                        <li>• Pastikan membawa undangan ini saat menghadiri acara</li>
-                    </ul>
+                    <p class="yth">Kepada Yth.</p>
+                    <p class="nama serif">{{ $mahasiswa->nama }}</p>
+                    <p class="jabatan">NPM {{ $mahasiswa->npm }}</p>
+                    <p class="instansi">{{ $mahasiswa->program_studi }}</p>
                 </div>
             </div>
-        </div>
 
-        <!-- Footer -->
-        <div class="text-center py-6 border-t border-gray-200">
-            <p class="text-gray-600 text-sm">
-                &copy; {{ date('Y') }} Sistem Absensi Wisuda Digital
+            <p class="pengantar">Dengan hormat,</p>
+            <p class="pengantar-isi">
+                Melalui surat ini Universitas Sangga Buana YPKP mengundang Saudara untuk mengikuti
+                <strong>{{ $event->name }}</strong>
+                yang diselenggarakan pada waktu dan tempat sebagaimana tercantum di bawah ini.
             </p>
-            <p class="text-gray-500 text-xs mt-2">
-                Universitas Sanggabuana YPKP
-            </p>
+
+            <dl class="rincian">
+                <div>
+                    <dt>Hari, tanggal</dt>
+                    <dd>{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</dd>
+                </div>
+                <div>
+                    <dt>Waktu</dt>
+                    <dd>{{ \Carbon\Carbon::parse($event->time)->format('H.i') }} WIB</dd>
+                </div>
+                <div>
+                    <dt>Tempat</dt>
+                    <dd>
+                        {{ $event->location_name }}
+                        @if($event->location_address && $event->location_address !== $event->location_name)
+                            <small>{{ $event->location_address }}</small>
+                        @endif
+                        @if($event->maps_url)
+                            <a href="{{ $event->maps_url }}" target="_blank" rel="noopener noreferrer">Lihat peta lokasi</a>
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt>Nomor kursi</dt>
+                    <dd>{{ $mahasiswa->nomor_kursi ?? 'Belum ditentukan' }}</dd>
+                </div>
+            </dl>
+
+            @if($event->location_lat && $event->location_lng)
+                <div class="peta">
+                    <p>Peta lokasi</p>
+                    <iframe
+                        title="Peta lokasi acara"
+                        loading="lazy"
+                        src="https://www.google.com/maps/embed/v1/place?key={{ config('services.google_maps.api_key') }}&q={{ $event->location_lat }},{{ $event->location_lng }}&zoom=15"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            @endif
+
+            <section class="kehadiran">
+                <h2>
+                    <span class="ikon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+                            <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17.5 20h3.5v-2.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    QR Code Absensi &amp; Konsumsi
+                </h2>
+                <p class="petunjuk">Tunjukkan QR Code ini kepada panitia saat absensi pagi dan pengambilan konsumsi sore.</p>
+
+                <div class="kotak">
+                    <div class="kode">
+                        <img src="{{ $qrCodes['mahasiswa'] }}" alt="QR Code absensi dan konsumsi untuk {{ $mahasiswa->nama }}">
+                    </div>
+                    <div class="label">
+                        <strong>Wisudawan</strong>
+                        <span>Absensi &amp; Konsumsi</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="aksi">
+                <a class="tombol" href="{{ route('invitation.download', ['token' => $token]) }}">Unduh undangan (PDF)</a>
+            </div>
+
+            <div class="catatan">
+                <p>Catatan</p>
+                <ul>
+                    <li>Simpan halaman ini atau unduh PDF untuk dibawa saat acara wisuda.</li>
+                    <li>QR Code yang sama dipindai dua kali: pagi untuk absensi, sore untuk konsumsi.</li>
+                    <li>Pastikan membawa undangan ini saat menghadiri acara.</li>
+                </ul>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <p class="kaki">Universitas Sangga Buana YPKP &middot; E-Wisuda</p>
 </body>
 </html>
