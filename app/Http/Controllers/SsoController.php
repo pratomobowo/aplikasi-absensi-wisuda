@@ -15,14 +15,17 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Login lewat SSO USB YPKP. Yang boleh masuk hanya wisudawan (ada di data wisudawan) dan
- * panitia acara yang belum selesai; selain itu ditolak.
+ * Login lewat SSO USB YPKP. Yang boleh masuk hanya wisudawan (ada di data wisudawan),
+ * panitia acara yang belum selesai, dan admin SSO (otomatis menjadi admin aplikasi ini);
+ * selain itu ditolak.
  */
 class SsoController extends Controller
 {
     private const SESI_TERTUNDA = 'sso.tertunda';
 
     private const SESI_ASAL = 'sso.asal';
+
+    public const SESI_ADMIN_SSO = 'sso.admin';
 
     public function __construct(private SsoService $sso)
     {
@@ -58,6 +61,8 @@ class SsoController extends Controller
             'sub' => $identitas['sub'],
             'jenis' => $identitas['jenis'],
             'klaim' => array_keys($hasil['klaim']),
+            'peran_sso' => $hasil['klaim']['peran_sso'] ?? null,
+            'admin_sso' => $identitas['admin_sso'],
             'ada' => array_map('count', $identitas['nomor']) + ['email' => (int) ($identitas['email'] !== null)],
         ]);
         $request->session()->put(SsoService::SESI_ID_TOKEN, $hasil['id_token']);
@@ -65,7 +70,9 @@ class SsoController extends Controller
         $mahasiswa = $this->wisudawan($identitas);
         $panitia = Panitia::aktif()->milik($identitas)->get();
 
-        if (! $mahasiswa && $panitia->isEmpty()) {
+        $bolehPanel = $panitia->isNotEmpty() || $identitas['admin_sso'];
+
+        if (! $mahasiswa && ! $bolehPanel) {
             Log::info('[SSO] ditolak: bukan wisudawan atau panitia', ['sub' => $identitas['sub']]);
 
             return response()->view('sso.ditolak', [
@@ -74,7 +81,7 @@ class SsoController extends Controller
             ], 403);
         }
 
-        if ($mahasiswa && $panitia->isNotEmpty()) {
+        if ($mahasiswa && $bolehPanel) {
             $request->session()->put(self::SESI_TERTUNDA, ['identitas' => $identitas, 'dibuat' => time()]);
 
             return view('sso.pilih', ['identitas' => $identitas, 'panitia' => $panitia]);
@@ -101,7 +108,7 @@ class SsoController extends Controller
         if ($request->input('sebagai') === 'panitia') {
             $panitia = Panitia::aktif()->milik($identitas)->get();
 
-            if ($panitia->isNotEmpty()) {
+            if ($panitia->isNotEmpty() || ($identitas['admin_sso'] ?? false)) {
                 return $this->masukPanitia($request, $panitia, $identitas);
             }
         } elseif ($mahasiswa = $this->wisudawan($identitas)) {
@@ -123,19 +130,31 @@ class SsoController extends Controller
     }
 
     /**
-     * @param  Collection<int, Panitia>  $panitia  baris panitia yang masih berlaku milik orang ini
-     * @param  array<string, ?string>  $identitas
+     * Masuk ke panel sebagai panitia atau sebagai admin SSO. Admin SSO selalu berperan admin,
+     * terdaftar sebagai panitia atau tidak.
+     *
+     * @param  Collection<int, Panitia>  $panitia  baris panitia yang masih berlaku milik orang ini (boleh kosong untuk admin SSO)
+     * @param  array<string, mixed>  $identitas
      */
     private function masukPanitia(Request $request, Collection $panitia, array $identitas)
     {
-        $peran = $panitia->contains('peran', 'admin') ? 'admin' : 'scanner';
-        $user = $this->akunPanitia($panitia, $identitas, $peran);
+        $adminSso = (bool) ($identitas['admin_sso'] ?? false);
+        $peran = $adminSso || $panitia->contains('peran', 'admin') ? 'admin' : 'scanner';
+        $user = $this->akunPanitia($panitia, $identitas, $peran, $adminSso);
 
-        Panitia::whereIn('id', $panitia->pluck('id'))->update(['user_id' => $user->id, 'terakhir_masuk_at' => now()]);
+        if ($panitia->isNotEmpty()) {
+            Panitia::whereIn('id', $panitia->pluck('id'))->update(['user_id' => $user->id, 'terakhir_masuk_at' => now()]);
+        }
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->put('sso.masuk', 'panitia');
+        // Hak admin dari SSO melekat pada sesi ini saja; login berikutnya dinilai ulang dari klaim SSO.
+        $request->session()->put(self::SESI_ADMIN_SSO, $adminSso);
+
+        if ($adminSso) {
+            Log::info('[SSO] admin SSO masuk sebagai admin aplikasi', ['sub' => $identitas['sub'], 'user_id' => $user->id]);
+        }
 
         ActivityLogService::logLogin($user->name);
 
@@ -143,13 +162,13 @@ class SsoController extends Controller
     }
 
     /**
-     * Akun (tabel users) untuk panitia: yang sudah terhubung dengan SSO ini, atau akun
-     * lama dengan email terverifikasi yang sama, atau akun baru khusus panitia.
+     * Akun (tabel users) untuk panitia atau admin SSO: yang sudah terhubung dengan SSO ini,
+     * atau akun lama dengan email terverifikasi yang sama, atau akun baru khusus SSO.
      *
      * @param  Collection<int, Panitia>  $panitia
-     * @param  array<string, ?string>  $identitas
+     * @param  array<string, mixed>  $identitas
      */
-    private function akunPanitia(Collection $panitia, array $identitas, string $peran): User
+    private function akunPanitia(Collection $panitia, array $identitas, string $peran, bool $adminSso = false): User
     {
         $user = User::where('sso_sub', $identitas['sub'])->first();
 
@@ -157,11 +176,21 @@ class SsoController extends Controller
             $user = User::whereRaw('lower(email) = ?', [$identitas['email']])->whereNull('sso_sub')->first();
         }
 
+        // Akun lama yang bukan admin (misalnya akun scanner bersama) tidak dinaikkan jadi admin:
+        // admin SSO memakai akun khusus SSO-nya sendiri.
+        if ($adminSso && $user && ! $user->khusus_panitia && $user->role !== 'admin') {
+            if ($user->sso_sub !== null) {
+                $user->forceFill(['sso_sub' => null])->save();
+            }
+
+            $user = null;
+        }
+
         if (! $user) {
             $emailDipakai = $identitas['email'] && ! User::whereRaw('lower(email) = ?', [$identitas['email']])->exists();
 
             return User::create([
-                'name' => $panitia->first()->nama ?: ($identitas['nama'] ?? 'Panitia'),
+                'name' => $panitia->first()?->nama ?: ($identitas['nama'] ?? ($adminSso ? 'Admin SSO' : 'Panitia')),
                 'email' => $emailDipakai ? $identitas['email'] : 'sso-' . md5($identitas['sub']) . '@panitia.invalid',
                 'password' => Str::random(48), // tidak dipakai: akun ini hanya masuk lewat SSO
                 'role' => $peran,
@@ -170,7 +199,7 @@ class SsoController extends Controller
             ]);
         }
 
-        // Akun khusus panitia mengikuti peran panitianya; akun lama (admin/scanner tetap) tidak diubah.
+        // Akun khusus SSO mengikuti peran saat ini; akun lama (admin/scanner tetap) tidak diubah.
         $user->forceFill(['sso_sub' => $identitas['sub']] + ($user->khusus_panitia ? ['role' => $peran] : []))->save();
 
         return $user;
@@ -198,7 +227,7 @@ class SsoController extends Controller
      * supaya ia dikenali lewat identitas mana pun yang terdaftar di sini.
      *
      * @param  array<string, mixed>  $klaim
-     * @return array{sub: string, nama: ?string, nim: ?string, nip: ?string, nidn: ?string, email: ?string, jenis: ?string, nomor: array{nim: list<string>, nip: list<string>, nidn: list<string>}}
+     * @return array{sub: string, nama: ?string, nim: ?string, nip: ?string, nidn: ?string, email: ?string, jenis: ?string, nomor: array{nim: list<string>, nip: list<string>, nidn: list<string>}, admin_sso: bool}
      */
     private function identitas(array $klaim): array
     {
@@ -239,7 +268,31 @@ class SsoController extends Controller
             'email' => ($klaim['email_verified'] ?? false) === true && $email ? mb_strtolower($email) : null,
             'jenis' => $utama('jenis'),
             'nomor' => ['nim' => $semua('nim'), 'nip' => $semua('nip'), 'nidn' => $semua('nidn')],
+            'admin_sso' => $this->adminSso($klaim),
         ];
+    }
+
+    /**
+     * Superadmin SSO otomatis menjadi admin aplikasi ini. Peran dibaca dari klaim "peran_sso"
+     * (satu teks: pengguna, admin, atau superadmin) dan harus persis sama dengan salah satu
+     * peran di konfigurasi services.sso.admin_roles.
+     *
+     * @param  array<string, mixed>  $klaim
+     */
+    private function adminSso(array $klaim): bool
+    {
+        $peranAdmin = array_filter(array_map(
+            fn ($p) => mb_strtolower(trim($p)),
+            explode(',', (string) config('services.sso.admin_roles'))
+        ));
+
+        foreach ((array) ($klaim['peran_sso'] ?? []) as $peran) {
+            if (is_string($peran) && in_array(mb_strtolower(trim($peran)), $peranAdmin, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function gagal(Request $request, string $pesan)

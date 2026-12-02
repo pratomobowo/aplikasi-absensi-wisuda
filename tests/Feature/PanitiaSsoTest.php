@@ -305,6 +305,127 @@ class PanitiaSsoTest extends TestCase
         $this->masukSso(['sub' => 'u-23', 'nim' => '9999', 'identitas' => 'mahasiswa'])->assertStatus(403);
     }
 
+    public function test_admin_sso_otomatis_menjadi_admin_walau_bukan_panitia(): void
+    {
+        $this->masukSso(['sub' => 'a-1', 'name' => 'Admin Kampus', 'jenis' => 'pegawai', 'nip' => '4242', 'peran_sso' => 'superadmin'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $user = auth('web')->user();
+        $this->assertSame('admin', $user->role);
+        $this->assertSame('Admin Kampus', $user->name);
+        $this->assertTrue($user->khusus_panitia);
+        $this->assertSame('a-1', $user->sso_sub);
+
+        // Tidak diusir walau tidak terdaftar sebagai panitia, selama sesinya dari login admin SSO.
+        $this->get(route('admin.panitia.index'))->assertOk();
+        $this->get(route('admin.dashboard'))->assertOk();
+    }
+
+    public function test_hanya_superadmin_sso_yang_otomatis_jadi_admin(): void
+    {
+        $this->masukSso(['sub' => 'a-2', 'peran_sso' => 'SuperAdmin'])->assertRedirect(route('admin.dashboard'));
+        auth('web')->logout();
+
+        // Admin SSO biasa, pengguna, peran mirip, bentuk tak dikenal, dan peran Sevima tidak ikut.
+        $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'admin'])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'pengguna'])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'superadmin_prodi'])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-4', 'peran_sso' => ['pengguna', ['superadmin']]])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-5', 'peran_sevima' => 'superadmin'])->assertStatus(403);
+        $this->assertGuest('web');
+    }
+
+    public function test_peran_admin_sso_bisa_diatur_atau_dimatikan(): void
+    {
+        config(['services.sso.admin_roles' => 'admin, superadmin']);
+        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'admin'])->assertRedirect(route('admin.dashboard'));
+        auth('web')->logout();
+        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'pengguna'])->assertStatus(403);
+
+        config(['services.sso.admin_roles' => '']);
+        $this->masukSso(['sub' => 'a-7', 'peran_sso' => ''])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-7', 'peran_sso' => 'superadmin'])->assertStatus(403);
+    }
+
+    public function test_admin_sso_yang_panitia_scanner_tetap_admin(): void
+    {
+        $panitia = $this->panitia('tendik', '4242');
+
+        $this->masukSso(['sub' => 'a-8', 'nip' => '4242', 'peran_sso' => 'superadmin'])->assertRedirect(route('admin.dashboard'));
+        $this->get(route('admin.panitia.index'))->assertOk();
+
+        $this->assertSame('admin', auth('web')->user()->fresh()->role);
+        $this->assertSame(auth('web')->id(), $panitia->fresh()->user_id);
+    }
+
+    public function test_hak_admin_sso_dinilai_ulang_tiap_login(): void
+    {
+        $this->panitia('tendik', '4242');
+
+        $this->masukSso(['sub' => 'a-9', 'nip' => '4242', 'peran_sso' => 'superadmin'])->assertRedirect(route('admin.dashboard'));
+        $idAkun = auth('web')->id();
+        auth('web')->logout();
+
+        // Sudah bukan admin SSO: kembali ke peran panitianya, memakai akun yang sama.
+        $this->masukSso(['sub' => 'a-9', 'nip' => '4242'])->assertRedirect(route('scanner'));
+        $this->assertSame($idAkun, auth('web')->id());
+        $this->get(route('admin.panitia.index'))->assertForbidden();
+        $this->assertSame('scanner', auth('web')->user()->fresh()->role);
+        auth('web')->logout();
+
+        // Bukan admin SSO dan bukan panitia lagi: ditolak.
+        Panitia::query()->delete();
+        $this->masukSso(['sub' => 'a-9', 'nip' => '4242'])->assertStatus(403);
+        $this->assertGuest('web');
+    }
+
+    public function test_akun_admin_sso_tanpa_sesi_admin_sso_tidak_berlaku(): void
+    {
+        $this->masukSso(['sub' => 'a-10', 'peran_sso' => 'superadmin'])->assertRedirect(route('admin.dashboard'));
+        $user = auth('web')->user();
+
+        // Sesi lain atas akun yang sama (bukan hasil login admin SSO) tidak mewarisi hak admin.
+        $this->flushSession();
+        $this->actingAs($user, 'web')->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+        $this->assertGuest('web');
+    }
+
+    public function test_admin_sso_yang_juga_wisudawan_memilih_peran(): void
+    {
+        $this->mahasiswa('2001', 'CITRA WISUDAWAN');
+
+        $this->masukSso(['sub' => 'a-11', 'name' => 'Citra', 'nim' => '2001', 'peran_sso' => 'superadmin'])
+            ->assertOk()
+            ->assertSee('Masuk sebagai apa?')
+            ->assertSee('admin SSO')
+            ->assertSee('Panel admin E-Wisuda');
+
+        $this->post(route('sso.pilih'), ['sebagai' => 'panitia'])->assertRedirect(route('admin.dashboard'));
+        $this->assertSame('admin', auth('web')->user()->role);
+    }
+
+    public function test_akun_lama_bukan_admin_tidak_dinaikkan_oleh_admin_sso(): void
+    {
+        $lama = User::create(['name' => 'Scanner Bersama', 'email' => 'petugas@usbypkp.ac.id', 'password' => 'rahasia-lama', 'role' => 'scanner']);
+
+        $this->masukSso(['sub' => 'a-12', 'email' => 'petugas@usbypkp.ac.id', 'email_verified' => true, 'peran_sso' => 'superadmin'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertFalse(auth('web')->user()->is($lama));
+        $this->assertTrue(auth('web')->user()->khusus_panitia);
+        $this->assertSame('scanner', $lama->fresh()->role);
+        $this->assertNull($lama->fresh()->sso_sub);
+    }
+
+    public function test_akun_admin_lama_dipakai_oleh_admin_sso_beremail_sama(): void
+    {
+        $this->masukSso(['sub' => 'a-13', 'email' => strtoupper($this->admin->email), 'email_verified' => true, 'peran_sso' => 'superadmin'])
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertTrue(auth('web')->user()->is($this->admin));
+        $this->assertFalse($this->admin->fresh()->khusus_panitia);
+    }
+
     public function test_nim_tidak_cocok_dengan_panitia_dosen_bernomor_sama(): void
     {
         $this->panitia('dosen', '12345');

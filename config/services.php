@@ -63,6 +63,9 @@ return [
         'logout_redirect' => env('SSO_LOGOUT_REDIRECT_URI'), // kosong: {APP_URL}
         'scopes' => env('SSO_SCOPES', 'openid profile email kampus'),
         'auth_method' => env('SSO_AUTH_METHOD', 'client_secret_basic'),
+        // Nilai klaim "peran_sso" (pengguna | admin | superadmin) yang otomatis jadi admin aplikasi ini.
+        // Bawaan hanya superadmin; pisahkan dengan koma untuk lebih dari satu, kosongkan untuk mematikan.
+        'admin_roles' => env('SSO_ADMIN_ROLES', 'superadmin'),
     ],
 
     'foto' => [
