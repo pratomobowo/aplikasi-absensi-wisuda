@@ -125,16 +125,21 @@ class BukuWisudaWebViewer extends Component
         }
 
         $searchLower = strtolower(trim($value));
-        foreach ($this->groupedMahasiswas as $prodi => $students) {
-            foreach ($students as $student) {
-                if (str_contains(strtolower($student->nama), $searchLower) || 
-                    str_contains(strtolower($student->npm), $searchLower)) {
-                    $this->highlightedNpm = $student->npm;
-                    $this->dispatch('scrollToStudent', ['npm' => $student->npm]);
-                    return;
+        // groupedMahasiswas is nested as [jenjang][prodi][] => Mahasiswa
+        foreach ($this->groupedMahasiswas as $prodis) {
+            foreach ($prodis as $students) {
+                foreach ($students as $student) {
+                    if (str_contains(strtolower($student->nama), $searchLower) ||
+                        str_contains(strtolower($student->npm), $searchLower)) {
+                        $this->highlightedNpm = $student->npm;
+                        $this->dispatch('scrollToStudent', ['npm' => $student->npm]);
+                        return;
+                    }
                 }
             }
         }
+
+        $this->highlightedNpm = '';
     }
 
     public function clearSearch()
