@@ -19,7 +19,7 @@
                 </h1>
                 @if($event)
                     <p class="text-lg text-brand-100">
-                        {{ $event->date->format('d F Y') }}
+                        {{ $event->date->locale('id')->isoFormat('D MMMM YYYY') }}
                     </p>
                 @endif
             </div>

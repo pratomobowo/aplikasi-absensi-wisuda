@@ -300,7 +300,7 @@
                 <div class="cover-subtitle">Universitas Sangga Buana YPKP</div>
                 <div class="cover-line"></div>
                 <div class="cover-event">{{ $event->name }}</div>
-                <div class="cover-info">{{ $event->date->format('l, d F Y') }}</div>
+                <div class="cover-info">{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</div>
                 <div class="cover-info">{{ $event->location_name }}</div>
                 <div class="cover-stats">Total Wisudawan: {{ $mahasiswa->count() }} Orang</div>
             </div>

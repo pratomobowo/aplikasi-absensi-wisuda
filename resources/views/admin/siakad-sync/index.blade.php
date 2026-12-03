@@ -171,7 +171,7 @@
                         <p class="text-sm text-gray-600 mt-1">
                             {{ $referensi['fakultas'] }} fakultas, {{ $referensi['program_studi'] }} program studi tersimpan.
                             @if($referensi['terakhir'])
-                                Terakhir diperbarui {{ \Illuminate\Support\Carbon::parse($referensi['terakhir'])->diffForHumans() }}.
+                                Terakhir diperbarui {{ \Illuminate\Support\Carbon::parse($referensi['terakhir'])->locale('id')->diffForHumans() }}.
                             @endif
                             Referensi juga diperbarui otomatis setiap kali sync massal dijalankan.
                         </p>

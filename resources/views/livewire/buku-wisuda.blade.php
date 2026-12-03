@@ -75,7 +75,7 @@
                             <!-- Header with Event Badge -->
                             <div class="bg-gradient-to-r from-brand-500 to-brand-600 p-4">
                                 <h3 class="text-lg font-bold text-white truncate">{{ $buku->graduationEvent->name }}</h3>
-                                <p class="text-brand-100 text-sm">{{ $buku->graduationEvent->date->format('d F Y') }}</p>
+                                <p class="text-brand-100 text-sm">{{ $buku->graduationEvent->date->locale('id')->isoFormat('D MMMM YYYY') }}</p>
                             </div>
 
                             <!-- Content -->
