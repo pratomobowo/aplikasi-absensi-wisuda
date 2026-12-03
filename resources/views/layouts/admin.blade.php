@@ -55,9 +55,9 @@
 <body class="bg-gray-50 font-sans text-gray-900 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-700 focus:shadow">Lewati ke konten</a>
 
-    <div class="min-h-screen xl:flex">
-        {{-- Sidebar layar lebar (laptop/desktop); tablet memakai bilah atas supaya tabel punya ruang --}}
-        <aside class="hidden border-r border-gray-200 bg-white xl:sticky xl:top-0 xl:flex xl:h-screen xl:w-64 xl:shrink-0 xl:flex-col">
+    <div class="min-h-screen lg:flex">
+        {{-- Sidebar mulai tablet mendatar (>= 1024px), sedikit lebih ramping sampai layar 1280px; tablet tegak dan HP memakai bilah atas --}}
+        <aside class="hidden border-r border-gray-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0 lg:flex-col xl:w-64">
             <div class="flex h-16 shrink-0 items-center border-b border-gray-200 px-5">
                 <a href="{{ route('admin.dashboard') }}">
                     <img src="{{ asset('logo-ewisuda.png') }}" alt="E-Wisuda, ke dashboard" class="h-11 w-auto">
@@ -73,7 +73,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col">
             {{-- Bilah atas layar sempit: menu dibuka lewat <details>, tanpa JavaScript --}}
-            <div class="relative z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 xl:hidden">
+            <div class="relative z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 lg:hidden">
                 <a href="{{ route('admin.dashboard') }}">
                     <img src="{{ asset('logo-ewisuda.png') }}" alt="E-Wisuda, ke dashboard" class="h-9 w-auto">
                 </a>
