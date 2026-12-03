@@ -100,7 +100,7 @@
 
             <!-- Tabel -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="overflow-x-auto">
+                <div class="relative overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-gray-50">
                             <tr>
@@ -109,8 +109,7 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kursi</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kehadiran</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Undangan</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -132,32 +131,34 @@
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Belum hadir</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap">
-                                        <a href="{{ $tamu->link }}" target="_blank" rel="noopener" class="text-primary-600 hover:text-primary-800">Lihat</a>
-                                        <button type="button" class="ml-3 text-primary-600 hover:text-primary-800" data-link="{{ $tamu->link }}"
-                                                onclick="navigator.clipboard.writeText(this.dataset.link).then(() => { this.textContent = 'Tersalin'; setTimeout(() => this.textContent = 'Salin link', 1500); })">Salin link</button>
-                                    </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap">
-                                        <form action="{{ route('admin.tamu-undangan.hadir', $tamu) }}" method="POST" class="inline">
-                                            @csrf
-                                            @if($tamu->sudahHadir())
-                                                <input type="hidden" name="batal" value="1">
-                                                <button type="submit" class="text-yellow-700 hover:text-yellow-900" onclick="return confirm('Batalkan kehadiran {{ addslashes($tamu->nama) }}?')">Batal hadir</button>
-                                            @else
-                                                <button type="submit" class="text-green-700 hover:text-green-900">Tandai hadir</button>
-                                            @endif
-                                        </form>
-                                        <a href="{{ route('admin.tamu-undangan.edit', $tamu) }}" class="ml-3 text-primary-700 hover:text-primary-900">Ubah</a>
-                                        <form action="{{ route('admin.tamu-undangan.destroy', $tamu) }}" method="POST" class="inline ml-3">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus {{ addslashes($tamu->nama) }}? Link dan QR undangannya tidak akan berlaku lagi.')">Hapus</button>
-                                        </form>
+                                    <td class="px-6 py-4 text-right">
+                                        <x-menu-aksi :untuk="$tamu->nama">
+                                            <form action="{{ route('admin.tamu-undangan.hadir', $tamu) }}" method="POST">
+                                                @csrf
+                                                @if($tamu->sudahHadir())
+                                                    <input type="hidden" name="batal" value="1">
+                                                    <x-menu-aksi.item onclick="return confirm('Batalkan kehadiran {{ addslashes($tamu->nama) }}?')">Batalkan kehadiran</x-menu-aksi.item>
+                                                @else
+                                                    <x-menu-aksi.item>Tandai hadir</x-menu-aksi.item>
+                                                @endif
+                                            </form>
+                                            <x-menu-aksi.pemisah />
+                                            <x-menu-aksi.item :href="$tamu->link" target="_blank" rel="noopener">Lihat undangan (tab baru)</x-menu-aksi.item>
+                                            <x-menu-aksi.item type="button" data-link="{{ $tamu->link }}"
+                                                onclick="navigator.clipboard.writeText(this.dataset.link).then(() => { this.textContent = 'Link tersalin'; setTimeout(() => this.textContent = 'Salin link undangan', 1500); })">Salin link undangan</x-menu-aksi.item>
+                                            <x-menu-aksi.item :href="route('admin.tamu-undangan.edit', $tamu)">Ubah data tamu</x-menu-aksi.item>
+                                            <x-menu-aksi.pemisah />
+                                            <form action="{{ route('admin.tamu-undangan.destroy', $tamu) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-menu-aksi.item bahaya onclick="return confirm('Hapus {{ addslashes($tamu->nama) }}? Link dan QR undangannya tidak akan berlaku lagi.')">Hapus tamu</x-menu-aksi.item>
+                                            </form>
+                                        </x-menu-aksi>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-gray-500">
+                                    <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
                                         Belum ada tamu undangan untuk acara ini. Tambahkan satu per satu atau import dari Excel.
                                     </td>
                                 </tr>

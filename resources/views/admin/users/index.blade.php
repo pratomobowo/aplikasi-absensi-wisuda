@@ -34,7 +34,7 @@
 
         <!-- Table -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
@@ -42,7 +42,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -56,14 +56,17 @@
                                         {{ ucfirst($user->role) }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm space-x-2">
-                                    <a href="{{ route('admin.users.show', $user) }}" class="text-primary-600 hover:text-primary-800">View</a>
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="text-primary-600 hover:text-primary-800">Ubah</a>
-                                    <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus user ini?')">Hapus</button>
-                                    </form>
+                                <td class="px-6 py-4 text-right">
+                                    <x-menu-aksi :untuk="$user->name">
+                                        <x-menu-aksi.item :href="route('admin.users.show', $user)">Lihat detail</x-menu-aksi.item>
+                                        <x-menu-aksi.item :href="route('admin.users.edit', $user)">Ubah</x-menu-aksi.item>
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-menu-aksi.item bahaya onclick="return confirm('Hapus pengguna {{ addslashes($user->name) }}?')">Hapus pengguna</x-menu-aksi.item>
+                                        </form>
+                                    </x-menu-aksi>
                                 </td>
                             </tr>
                         @empty

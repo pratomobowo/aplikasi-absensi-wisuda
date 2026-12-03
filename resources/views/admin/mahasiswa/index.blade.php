@@ -98,72 +98,83 @@
 
         <!-- Table -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase w-10"></th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">NPM</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Program Studi</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">IPK</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Yudisium</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acara Wisuda</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Foto</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            <th class="w-10 py-3 pl-4 pr-2 text-left text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Pilih</span></th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Wisudawan</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Program Studi</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">IPK</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acara Wisuda</th>
+                            <th class="py-3 pl-3 pr-4 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse($mahasiswas as $mahasiswa)
                             <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4">
-                                    <input type="checkbox" name="ids[]" value="{{ $mahasiswa->id }}" class="row-checkbox h-4 w-4 text-primary-600 border-gray-300 rounded" form="bulk-form">
+                                <td class="py-3 pl-4 pr-2">
+                                    <input type="checkbox" name="ids[]" value="{{ $mahasiswa->id }}" aria-label="Pilih {{ $mahasiswa->nama }}" class="row-checkbox h-4 w-4 text-primary-600 border-gray-300 rounded" form="bulk-form">
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-900">{{ $mahasiswa->npm }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-900">{{ $mahasiswa->nama }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $mahasiswa->program_studi }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-900">{{ number_format($mahasiswa->ipk, 2) }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $mahasiswa->yudisium ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">
+                                <td class="px-3 py-3 min-w-56">
+                                    <div class="flex items-center gap-3">
+                                        @if($mahasiswa->foto_wisuda && \Illuminate\Support\Facades\Storage::disk('public')->exists('graduation-photos/' . $mahasiswa->foto_wisuda))
+                                            <img src="{{ $mahasiswa->foto_wisuda_url }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10">
+                                        @else
+                                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-400" title="Belum ada foto">
+                                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0A17.9 17.9 0 0112 21.75c-2.68 0-5.22-.59-7.5-1.65z"/></svg>
+                                                <span class="sr-only">Belum ada foto</span>
+                                            </span>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-medium text-gray-900">{{ $mahasiswa->nama }}</p>
+                                            <p class="text-xs text-gray-500 tabular-nums">{{ $mahasiswa->npm }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-3 text-sm text-gray-600 min-w-36">{{ $mahasiswa->program_studi }}</td>
+                                <td class="px-3 py-3 text-sm text-gray-900 whitespace-nowrap">
+                                    <span class="tabular-nums">{{ number_format($mahasiswa->ipk, 2) }}</span>
+                                    @if($mahasiswa->yudisium)
+                                        <span class="block text-xs text-gray-500">{{ $mahasiswa->yudisium }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-3 text-sm text-gray-600 min-w-44">
                                     @php
                                         $acaraMahasiswa = $mahasiswa->graduationEvent
                                             ? collect([$mahasiswa->graduationEvent])
                                             : $mahasiswa->graduationTickets->pluck('graduationEvent')->filter()->unique('id');
                                     @endphp
                                     @forelse($acaraMahasiswa as $acara)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $acara->status === 'completed' ? 'bg-gray-100 text-gray-700' : 'bg-blue-100 text-blue-800' }} mb-1">
+                                        <span class="mb-1 inline-block rounded-md px-2 py-0.5 text-xs font-medium {{ $acara->status === 'completed' ? 'bg-gray-100 text-gray-700' : 'bg-blue-100 text-blue-800' }}">
                                             {{ $acara->name }}
                                         </span>
                                     @empty
-                                        <span class="text-xs text-gray-400">Belum masuk acara</span>
+                                        <span class="text-xs text-gray-500">Belum masuk acara</span>
                                     @endforelse
                                     @if($mahasiswa->graduationTickets->isEmpty())
-                                        <span class="block text-xs text-gray-400">Belum ada tiket</span>
+                                        <span class="block text-xs text-gray-500">Belum ada tiket</span>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4">
-                                    @if($mahasiswa->foto_wisuda && \Illuminate\Support\Facades\Storage::disk('public')->exists('graduation-photos/' . $mahasiswa->foto_wisuda))
-                                        <img src="{{ $mahasiswa->foto_wisuda_url }}" alt="Foto" class="w-10 h-10 rounded-full object-cover">
-                                    @else
-                                        <span class="text-xs text-gray-400">Belum upload</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 text-sm space-x-2">
-                                    <a href="{{ route('admin.mahasiswa.edit', $mahasiswa) }}" class="text-primary-600 hover:text-primary-800">Ubah</a>
-                                    <form action="{{ route('admin.mahasiswa.reset-password', $mahasiswa) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-primary-700 hover:text-primary-900" onclick="return confirm('Reset password ke NPM?')">Reset Password</button>
-                                    </form>
-                                    <form action="{{ route('admin.mahasiswa.destroy', $mahasiswa) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus mahasiswa ini?')">Hapus</button>
-                                    </form>
+                                <td class="py-3 pl-3 pr-4 text-right">
+                                    <x-menu-aksi :untuk="$mahasiswa->nama">
+                                        <x-menu-aksi.item :href="route('admin.mahasiswa.edit', $mahasiswa)">Ubah data</x-menu-aksi.item>
+                                        <form action="{{ route('admin.mahasiswa.reset-password', $mahasiswa) }}" method="POST">
+                                            @csrf
+                                            <x-menu-aksi.item onclick="return confirm('Reset password {{ addslashes($mahasiswa->nama) }} ke NPM?')">Reset password</x-menu-aksi.item>
+                                        </form>
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.mahasiswa.destroy', $mahasiswa) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-menu-aksi.item bahaya onclick="return confirm('Hapus {{ addslashes($mahasiswa->nama) }} dari daftar wisudawan?')">Hapus wisudawan</x-menu-aksi.item>
+                                        </form>
+                                    </x-menu-aksi>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data wisudawan untuk acara ini</td>
+                                <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data wisudawan untuk acara ini</td>
                             </tr>
                         @endforelse
                     </tbody>

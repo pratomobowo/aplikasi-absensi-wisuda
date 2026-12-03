@@ -54,7 +54,7 @@
 
         <!-- Table -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
@@ -63,7 +63,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ukuran</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Downloads</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -86,15 +86,18 @@
                                         {{ $buku->download_count }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm space-x-2">
-                                    <a href="{{ route('admin.buku-wisuda.preview', $buku->graduation_event_id) }}" class="text-primary-700 hover:text-primary-900">Pratinjau</a>
-                                    <a href="{{ route('buku-wisuda.admin-viewer', $buku->slug) }}" target="_blank" class="text-primary-600 hover:text-primary-800">Lihat</a>
-                                    <a href="{{ route('admin.buku-wisuda.edit', $buku) }}" class="text-primary-600 hover:text-primary-800">Ubah</a>
-                                    <form action="{{ route('admin.buku-wisuda.destroy', $buku) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus buku ini?')">Hapus</button>
-                                    </form>
+                                <td class="px-6 py-4 text-right">
+                                    <x-menu-aksi :untuk="$buku->graduationEvent->name ?? $buku->filename">
+                                        <x-menu-aksi.item :href="route('admin.buku-wisuda.preview', $buku->graduation_event_id)">Pratinjau</x-menu-aksi.item>
+                                        <x-menu-aksi.item :href="route('buku-wisuda.admin-viewer', $buku->slug)" target="_blank">Lihat buku (tab baru)</x-menu-aksi.item>
+                                        <x-menu-aksi.item :href="route('admin.buku-wisuda.edit', $buku)">Ubah</x-menu-aksi.item>
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.buku-wisuda.destroy', $buku) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-menu-aksi.item bahaya onclick="return confirm('Hapus buku ini?')">Hapus buku</x-menu-aksi.item>
+                                        </form>
+                                    </x-menu-aksi>
                                 </td>
                             </tr>
                         @empty

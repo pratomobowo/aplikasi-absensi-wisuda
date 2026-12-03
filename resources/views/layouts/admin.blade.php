@@ -55,9 +55,9 @@
 <body class="bg-gray-50 font-sans text-gray-900 antialiased">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-700 focus:shadow">Lewati ke konten</a>
 
-    <div class="min-h-screen lg:flex">
-        {{-- Sidebar layar lebar --}}
-        <aside class="hidden border-r border-gray-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
+    <div class="min-h-screen xl:flex">
+        {{-- Sidebar layar lebar (laptop/desktop); tablet memakai bilah atas supaya tabel punya ruang --}}
+        <aside class="hidden border-r border-gray-200 bg-white xl:sticky xl:top-0 xl:flex xl:h-screen xl:w-64 xl:shrink-0 xl:flex-col">
             <div class="flex h-16 shrink-0 items-center border-b border-gray-200 px-5">
                 <a href="{{ route('admin.dashboard') }}">
                     <img src="{{ asset('logo-ewisuda.png') }}" alt="E-Wisuda, ke dashboard" class="h-11 w-auto">
@@ -73,7 +73,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col">
             {{-- Bilah atas layar sempit: menu dibuka lewat <details>, tanpa JavaScript --}}
-            <div class="relative z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 lg:hidden">
+            <div class="relative z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 xl:hidden">
                 <a href="{{ route('admin.dashboard') }}">
                     <img src="{{ asset('logo-ewisuda.png') }}" alt="E-Wisuda, ke dashboard" class="h-9 w-auto">
                 </a>
@@ -83,7 +83,7 @@
                         <svg class="hidden h-5 w-5 group-open:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
                         Menu
                     </summary>
-                    <div class="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-gray-200 bg-white shadow-lg">
+                    <div class="absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-gray-200 bg-white shadow-lg sm:left-auto sm:right-4 sm:w-80 sm:rounded-b-xl sm:border-x">
                         <nav aria-label="Menu admin" class="px-3 py-3">
                             @include('layouts.partials.menu-admin', ['menuAdmin' => $menuAdmin])
                         </nav>
@@ -94,7 +94,7 @@
                 </details>
             </div>
 
-            <main id="konten" tabindex="-1" class="flex-1 p-4 focus:outline-none sm:p-6 lg:p-8">
+            <main id="konten" tabindex="-1" class="flex-1 p-4 focus:outline-none sm:p-6 xl:p-8">
                 @if(session('success'))
                     <div role="status" class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
                         <p class="text-sm text-green-800">{{ session('success') }}</p>

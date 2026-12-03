@@ -45,17 +45,16 @@
 
         <!-- Table -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Acara</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tiket</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Acara</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jadwal</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lokasi</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Tiket</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -72,42 +71,47 @@
                                     'completed' => 'Selesai',
                                 ];
                             @endphp
-                            <tr class="hover:bg-gray-50 {{ $event->status === 'completed' ? 'opacity-60' : '' }}">
-                                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $event->name }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $event->date->locale('id')->isoFormat('D MMM YYYY') }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $event->time->format('H:i') }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $event->location_name }}</td>
-                                <td class="px-6 py-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColors[$event->status] ?? 'bg-gray-100 text-gray-800' }}">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-4 text-sm font-medium {{ $event->status === 'completed' ? 'text-gray-500' : 'text-gray-900' }}">{{ $event->name }}</td>
+                                <td class="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">
+                                    {{ $event->date->locale('id')->isoFormat('D MMM YYYY') }}
+                                    <span class="block text-xs text-gray-500 tabular-nums">Pukul {{ $event->time->format('H.i') }}</span>
+                                </td>
+                                <td class="px-4 py-4 text-sm text-gray-600 min-w-40">{{ $event->location_name }}</td>
+                                <td class="px-4 py-4">
+                                    <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColors[$event->status] ?? 'bg-gray-100 text-gray-800' }}">
                                         {{ $statusLabels[$event->status] ?? $event->status }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-600">{{ $event->graduation_tickets_count }}</td>
-                                <td class="px-6 py-4 text-sm space-x-2">
-                                    @if($event->status !== 'active')
-                                        <form action="{{ route('admin.graduation-events.set-active', $event) }}" method="POST" class="inline">
+                                <td class="px-4 py-4 text-right text-sm text-gray-600 tabular-nums">{{ number_format($event->graduation_tickets_count, 0, ',', '.') }}</td>
+                                <td class="px-4 py-4 text-right">
+                                    <x-menu-aksi :untuk="$event->name">
+                                        <x-menu-aksi.item :href="route('admin.graduation-events.edit', $event)">Ubah acara</x-menu-aksi.item>
+                                        <x-menu-aksi.item :href="route('admin.graduation-events.konten', $event)">Konten publik</x-menu-aksi.item>
+                                        @if($event->status !== 'active')
+                                            <form action="{{ route('admin.graduation-events.set-active', $event) }}" method="POST">
+                                                @csrf
+                                                <x-menu-aksi.item>Jadikan acara aktif</x-menu-aksi.item>
+                                            </form>
+                                        @endif
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.graduation-events.generate-tickets', $event) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="text-primary-700 hover:text-primary-900">Set Aktif</button>
+                                            <x-menu-aksi.item>Buat tiket</x-menu-aksi.item>
                                         </form>
-                                    @endif
-                                    
-                                    <form action="{{ route('admin.graduation-events.generate-tickets', $event) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="text-primary-700 hover:text-primary-900">Generate Tiket</button>
-                                    </form>
-                                    <a href="{{ route('admin.graduation-events.export-tickets', $event) }}" class="text-primary-700 hover:text-primary-900">Ekspor</a>
-                                    <a href="{{ route('admin.graduation-events.edit', $event) }}" class="text-primary-600 hover:text-primary-800">Ubah</a>
-                                    <a href="{{ route('admin.graduation-events.konten', $event) }}" class="text-primary-600 hover:text-primary-800">Konten publik</a>
-                                    <form action="{{ route('admin.graduation-events.destroy', $event) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus acara ini?')">Hapus</button>
-                                    </form>
+                                        <x-menu-aksi.item :href="route('admin.graduation-events.export-tickets', $event)">Ekspor tiket</x-menu-aksi.item>
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.graduation-events.destroy', $event) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-menu-aksi.item bahaya onclick="return confirm('Hapus acara {{ addslashes($event->name) }}?')">Hapus acara</x-menu-aksi.item>
+                                        </form>
+                                    </x-menu-aksi>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data acara</td>
+                                <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data acara</td>
                             </tr>
                         @endforelse
                     </tbody>

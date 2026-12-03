@@ -76,7 +76,7 @@
         </div>
 
         <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>

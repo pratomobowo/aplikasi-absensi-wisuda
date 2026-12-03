@@ -52,7 +52,7 @@
 
         <!-- Table -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
@@ -61,7 +61,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acara</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Terdistribusi</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kehadiran</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"><span class="sr-only">Aksi</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -86,14 +86,17 @@
                                         {{ $isAttended ? 'Hadir' : 'Belum Hadir' }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm space-x-2">
-                                    <a href="{{ route('admin.graduation-tickets.show', $ticket) }}" class="text-primary-600 hover:text-primary-800">Detail</a>
-                                    <a href="{{ route('invitation.show', $ticket->magic_link_token) }}" target="_blank" class="text-primary-700 hover:text-primary-900">Lihat</a>
-                                    <form action="{{ route('admin.graduation-tickets.destroy', $ticket) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800" onclick="return confirm('Hapus tiket ini?')">Hapus</button>
-                                    </form>
+                                <td class="px-6 py-4 text-right">
+                                    <x-menu-aksi :untuk="$ticket->mahasiswa->nama ?? null">
+                                        <x-menu-aksi.item :href="route('admin.graduation-tickets.show', $ticket)">Detail tiket</x-menu-aksi.item>
+                                        <x-menu-aksi.item :href="route('invitation.show', $ticket->magic_link_token)" target="_blank">Lihat undangan (tab baru)</x-menu-aksi.item>
+                                        <x-menu-aksi.pemisah />
+                                        <form action="{{ route('admin.graduation-tickets.destroy', $ticket) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-menu-aksi.item bahaya onclick="return confirm('Hapus tiket ini?')">Hapus tiket</x-menu-aksi.item>
+                                        </form>
+                                    </x-menu-aksi>
                                 </td>
                             </tr>
                         @empty
