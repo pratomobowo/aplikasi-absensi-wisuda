@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Tiket Wisuda</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tiket Wisuda</h1>
             <a href="{{ route('admin.graduation-tickets.create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                 + Tambah Tiket
             </a>
@@ -87,7 +87,7 @@
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
                                 <a href="{{ route('admin.graduation-tickets.show', $ticket) }}" class="text-primary-600 hover:text-primary-800">Detail</a>
-                                <a href="{{ route('invitation.show', $ticket->magic_link_token) }}" target="_blank" class="text-blue-600 hover:text-blue-800">Lihat</a>
+                                <a href="{{ route('invitation.show', $ticket->magic_link_token) }}" target="_blank" class="text-primary-700 hover:text-primary-900">Lihat</a>
                                 <form action="{{ route('admin.graduation-tickets.destroy', $ticket) }}" method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')

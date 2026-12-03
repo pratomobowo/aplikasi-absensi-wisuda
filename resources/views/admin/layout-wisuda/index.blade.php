@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Layout Wisuda</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Layout Wisuda</h1>
             <p class="text-sm text-gray-600 mt-1">Satu PDF per acara. Halaman publik Layout Wisuda menampilkan PDF milik acara terdekat.</p>
         </div>
 

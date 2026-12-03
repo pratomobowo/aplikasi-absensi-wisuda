@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'Sync SIAKAD')
+@section('title', 'Sinkron SIAKAD')
 
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Sync Data SIAKAD</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Sinkron Data SIAKAD</h1>
         </div>
 
         <!-- Stats Cards -->

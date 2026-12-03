@@ -23,6 +23,10 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+        ], [
+            'email.required' => 'Isi email akun Anda.',
+            'email.email' => 'Tulis email lengkap, misalnya nama@usbypkp.ac.id.',
+            'password.required' => 'Isi password akun Anda.',
         ]);
 
         $remember = $request->boolean('remember');
@@ -35,7 +39,7 @@ class AuthController extends Controller
             if (!in_array($user->role, ['admin', 'scanner'])) {
                 Auth::logout();
                 return back()->withErrors([
-                    'email' => 'You do not have access to the admin panel.',
+                    'email' => 'Akun ini tidak punya akses ke panel admin. Hubungi admin E-Wisuda bila Anda panitia.',
                 ]);
             }
 
@@ -47,7 +51,7 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Email atau password salah. Periksa lagi lalu coba masuk kembali.',
         ])->onlyInput('email');
     }
 

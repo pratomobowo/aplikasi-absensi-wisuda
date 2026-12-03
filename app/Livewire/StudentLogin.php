@@ -19,13 +19,6 @@ class StudentLogin extends Component
 
     public bool $remember = false;
 
-    public bool $showPassword = false;
-
-    public function togglePasswordVisibility()
-    {
-        $this->showPassword = !$this->showPassword;
-    }
-
     public function login()
     {
         $this->validate();
@@ -72,6 +65,6 @@ class StudentLogin extends Component
     #[Layout('layouts.student')]
     public function render()
     {
-        return view('livewire.student-login')->title('Login Mahasiswa');
+        return view('livewire.student-login')->title('Masuk Wisudawan - E-Wisuda');
     }
 }

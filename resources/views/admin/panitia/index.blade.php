@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Panitia</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Panitia</h1>
             <p class="text-sm text-gray-600 mt-1">Panitia ditentukan per acara dan dipilih dari SIAKAD. Mereka masuk lewat SSO; aksesnya berakhir saat dihapus atau acaranya selesai.</p>
         </div>
 

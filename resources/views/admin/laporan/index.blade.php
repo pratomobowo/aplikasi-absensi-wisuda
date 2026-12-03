@@ -11,7 +11,7 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Laporan Acara</h1>
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Laporan Acara</h1>
                 <p class="text-sm text-gray-600 mt-1">Kehadiran wisudawan, tamu undangan, dan konsumsi satu acara di satu halaman.</p>
             </div>
             @if($event)

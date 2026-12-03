@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'Activity Logs')
+@section('title', 'Log Aktivitas')
 
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Activity Logs</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Log Aktivitas</h1>
         </div>
 
         <!-- Filters -->

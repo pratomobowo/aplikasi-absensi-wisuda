@@ -6,7 +6,7 @@
     <div class="max-w-4xl mx-auto">
         <div class="flex items-center mb-6">
             <a href="{{ route('admin.graduation-tickets.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-            <h1 class="text-2xl font-bold text-gray-900">Detail Tiket</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Detail Tiket</h1>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -89,7 +89,7 @@
                     Kirim WhatsApp
                 </a>
                 <a href="{{ route('invitation.show', $graduationTicket->magic_link_token) }}" target="_blank"
-                   class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                   class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                     Lihat Undangan
                 </a>
             </div>

@@ -6,7 +6,7 @@
     <div class="max-w-2xl mx-auto">
         <div class="flex items-center mb-6">
             <a href="{{ route('admin.graduation-events.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-            <h1 class="text-2xl font-bold text-gray-900">Tambah Acara Wisuda</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tambah Acara Wisuda</h1>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

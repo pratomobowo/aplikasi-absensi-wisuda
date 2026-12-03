@@ -6,7 +6,7 @@
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Tamu Undangan</h1>
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tamu Undangan</h1>
                 <p class="text-sm text-gray-600 mt-1">Undangan resmi untuk pejabat, senat, dan mitra. Satu tamu satu QR, hanya untuk kehadiran.</p>
             </div>
             @if($event)
@@ -147,7 +147,7 @@
                                                 <button type="submit" class="text-green-700 hover:text-green-900">Tandai hadir</button>
                                             @endif
                                         </form>
-                                        <a href="{{ route('admin.tamu-undangan.edit', $tamu) }}" class="ml-3 text-blue-600 hover:text-blue-800">Edit</a>
+                                        <a href="{{ route('admin.tamu-undangan.edit', $tamu) }}" class="ml-3 text-primary-700 hover:text-primary-900">Edit</a>
                                         <form action="{{ route('admin.tamu-undangan.destroy', $tamu) }}" method="POST" class="inline ml-3">
                                             @csrf
                                             @method('DELETE')

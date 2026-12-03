@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Buku Wisuda</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Buku Wisuda</h1>
             <a href="{{ route('admin.buku-wisuda.create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                 + Upload Buku
             </a>
@@ -86,7 +86,7 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm space-x-2">
-                                <a href="{{ route('admin.buku-wisuda.preview', $buku->graduation_event_id) }}" class="text-blue-600 hover:text-blue-800">Preview</a>
+                                <a href="{{ route('admin.buku-wisuda.preview', $buku->graduation_event_id) }}" class="text-primary-700 hover:text-primary-900">Preview</a>
                                 <a href="{{ route('buku-wisuda.admin-viewer', $buku->slug) }}" target="_blank" class="text-primary-600 hover:text-primary-800">Lihat</a>
                                 <a href="{{ route('admin.buku-wisuda.edit', $buku) }}" class="text-primary-600 hover:text-primary-800">Edit</a>
                                 <form action="{{ route('admin.buku-wisuda.destroy', $buku) }}" method="POST" class="inline">

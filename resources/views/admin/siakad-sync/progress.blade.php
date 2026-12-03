@@ -5,7 +5,7 @@
 @section('content')
     <div class="max-w-2xl mx-auto space-y-6">
         <div class="text-center">
-            <h1 class="text-2xl font-bold text-gray-900">Sinkronisasi Data</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Sinkronisasi Data</h1>
             <p class="text-gray-600 mt-2">Proses berjalan di background. Anda dapat menutup halaman ini.</p>
         </div>
 

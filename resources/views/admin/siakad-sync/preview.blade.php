@@ -7,7 +7,7 @@
         <div class="flex items-center justify-between">
             <div class="flex items-center">
                 <a href="{{ route('admin.siakad-sync.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-                <h1 class="text-2xl font-bold text-gray-900">Preview Data SIAKAD</h1>
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Preview Data SIAKAD</h1>
             </div>
         </div>
 

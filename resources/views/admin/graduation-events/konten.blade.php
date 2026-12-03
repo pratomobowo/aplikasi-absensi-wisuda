@@ -6,7 +6,7 @@
     <div class="max-w-5xl mx-auto space-y-6">
         <div>
             <a href="{{ route('admin.graduation-events.index') }}" class="text-sm text-gray-600 hover:text-gray-900">&larr; Kembali ke daftar acara</a>
-            <h1 class="text-2xl font-bold text-gray-900 mt-2">Konten publik</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900 mt-2">Konten publik</h1>
             <p class="text-sm text-gray-600 mt-1">
                 {{ $graduationEvent->name }} · {{ $graduationEvent->date->locale('id')->isoFormat('D MMMM YYYY') }}
             </p>

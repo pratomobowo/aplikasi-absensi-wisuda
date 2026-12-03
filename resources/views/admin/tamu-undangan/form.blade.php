@@ -6,7 +6,7 @@
     <div class="max-w-3xl space-y-6">
         <div class="flex items-center">
             <a href="{{ route('admin.tamu-undangan.index', ['graduation_event_id' => $tamu->graduation_event_id]) }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-            <h1 class="text-2xl font-bold text-gray-900">{{ $tamu->exists ? 'Edit Tamu Undangan' : 'Tambah Tamu Undangan' }}</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">{{ $tamu->exists ? 'Edit Tamu Undangan' : 'Tambah Tamu Undangan' }}</h1>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

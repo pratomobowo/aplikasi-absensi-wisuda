@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Konsumsi')
+@section('title', 'Konsumsi')
 
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Data Konsumsi</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Konsumsi</h1>
         </div>
 
         <!-- Search Only -->

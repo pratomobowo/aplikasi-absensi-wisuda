@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'User Management')
+@section('title', 'Pengguna')
 
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">User Management</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Pengguna</h1>
             <a href="{{ route('admin.users.create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                 + Tambah User
             </a>

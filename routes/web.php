@@ -74,9 +74,9 @@ Route::prefix('sso')->name('sso.')->middleware('throttle:30,1')->group(function 
 Route::prefix('student')->name('student.')->group(function () {
     // Guest routes (not authenticated)
     Route::middleware('guest:mahasiswa')->group(function () {
-        Route::get('/login', App\Livewire\StudentLogin::class)
-            ->middleware('throttle:student-login')
-            ->name('login');
+        // Tanpa throttle di sini: percobaan login sudah dibatasi per NPM di StudentLogin::login(),
+        // dan wisudawan yang berbagi wifi kampus tidak boleh terblokir hanya karena membuka halaman.
+        Route::get('/login', App\Livewire\StudentLogin::class)->name('login');
     });
 
     // Protected routes (authenticated students only)
