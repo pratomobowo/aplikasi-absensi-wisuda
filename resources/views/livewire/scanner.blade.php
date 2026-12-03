@@ -1,490 +1,294 @@
-<!-- Scanner Component - Simplified Version -->
-<div class="min-h-screen bg-gray-50">
-    <!-- Reset Feedback Toast (Bottom) -->
-    <div id="reset-toast" wire:ignore class="hidden fixed bottom-4 left-4 right-4 md:left-4 md:right-auto md:w-96 z-50 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-4 rounded-lg shadow-2xl animate-slide-in-up border-l-4 border-blue-400">
-        <div class="flex items-start space-x-3">
-            <div class="flex-shrink-0 mt-0.5">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6-4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
-                </svg>
+{{-- Scanner hari-H. Id elemen dan wire:ignore di bawah dipakai skrip kamera, jangan diganti. --}}
+@php
+    $adalahAdmin = auth()->user()?->role === 'admin';
+    $kehadiran = $scanMode === 'kehadiran';
+    $warnaMode = $kehadiran ? 'border-primary-700' : 'border-green-700';
+    $tombolCobaLagi = 'flex items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 font-semibold text-white hover:bg-accent-strong';
+    $tautanPanel = 'text-sm font-semibold text-ink-muted underline underline-offset-4 hover:text-ink';
+@endphp
+<div class="flex min-h-screen flex-col bg-surface text-ink">
+    <!-- Pemberitahuan atur ulang (bawah) -->
+    <div id="reset-toast" wire:ignore role="status" class="hidden fixed bottom-4 left-4 right-4 z-50 rounded-xl bg-gray-900 px-5 py-4 text-white shadow-2xl animate-slide-in-up md:right-auto md:w-96">
+        <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold">Scanner diatur ulang</p>
+                <p class="mt-1 text-sm text-white/90">Riwayat dikosongkan. Siap memindai lagi.</p>
             </div>
-            <div class="flex-1">
-                <p class="font-bold">Scanner Direset Manual</p>
-                <p class="text-sm text-blue-100 mt-1">Semua state dibersihkan, siap memindai kembali</p>
-            </div>
-            <button onclick="document.getElementById('reset-toast').classList.add('hidden')" class="text-blue-200 hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
+            <button type="button" aria-label="Tutup pemberitahuan" onclick="document.getElementById('reset-toast').classList.add('hidden')" class="-m-2 rounded-md p-2 text-white/80 hover:text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
     </div>
 
-    <!-- Success Notification Toast (Bottom) -->
-    <div id="success-toast" wire:ignore class="hidden fixed bottom-4 left-4 right-4 md:left-4 md:right-auto md:w-96 z-50 bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-4 rounded-lg shadow-2xl animate-slide-in-up border-l-4 border-green-400">
-        <div class="flex items-start space-x-3">
-            <div class="flex-shrink-0 mt-0.5">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                </svg>
+    <!-- Pemberitahuan berhasil (bawah) -->
+    <div id="success-toast" wire:ignore role="status" class="hidden fixed bottom-4 left-4 right-4 z-50 rounded-xl bg-green-700 px-5 py-4 text-white shadow-2xl animate-slide-in-up md:right-auto md:w-96">
+        <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold">Berhasil</p>
+                <p id="success-message" class="mt-1 text-sm text-white/90"></p>
             </div>
-            <div class="flex-1">
-                <p class="font-bold">Berhasil!</p>
-                <p id="success-message" class="text-sm text-green-100 mt-1"></p>
-            </div>
-            <button onclick="document.getElementById('success-toast').classList.add('hidden')" class="text-green-200 hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
+            <button type="button" aria-label="Tutup pemberitahuan" onclick="document.getElementById('success-toast').classList.add('hidden')" class="-m-2 rounded-md p-2 text-white/80 hover:text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
     </div>
 
-    <!-- Error Notification Toast (Bottom) -->
-    <div id="error-toast" wire:ignore class="hidden fixed bottom-4 left-4 right-4 md:left-4 md:right-auto md:w-96 z-50 bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-4 rounded-lg shadow-2xl animate-slide-in-up border-l-4 border-red-400">
-        <div class="flex items-start space-x-3">
-            <div class="flex-shrink-0 mt-0.5">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
-                </svg>
+    <!-- Pemberitahuan gagal (bawah) -->
+    <div id="error-toast" wire:ignore role="alert" class="hidden fixed bottom-4 left-4 right-4 z-50 rounded-xl bg-red-700 px-5 py-4 text-white shadow-2xl animate-slide-in-up md:right-auto md:w-96">
+        <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold">Gagal</p>
+                <p id="error-message" class="mt-1 text-sm text-white/90"></p>
             </div>
-            <div class="flex-1">
-                <p class="font-bold">Error</p>
-                <p id="error-message" class="text-sm text-red-100 mt-1"></p>
-            </div>
-            <button onclick="document.getElementById('error-toast').classList.add('hidden')" class="text-red-200 hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
+            <button type="button" aria-label="Tutup pemberitahuan" onclick="document.getElementById('error-toast').classList.add('hidden')" class="-m-2 rounded-md p-2 text-white/80 hover:text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
     </div>
+
+    <!-- Kepala halaman: sama untuk semua keadaan -->
+    <header class="border-b border-line bg-white">
+        <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+            <div class="flex items-center gap-3">
+                <img src="{{ asset('logo-ewisuda.png') }}" alt="" class="hidden h-9 w-auto sm:block">
+                <h1 class="font-serif text-lg font-semibold sm:text-xl leading-tight tracking-[-0.01em] text-ink">Scanner absensi</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                @if ($adalahAdmin)
+                    <a href="{{ route('admin.dashboard') }}" class="{{ $tautanPanel }}">Panel admin</a>
+                @endif
+                <form method="POST" action="{{ route('admin.logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-surface">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
 
     @if($status === 'ready' || $status === 'scanning')
-        <!-- Camera Scanner View -->
-        <div class="min-h-screen flex flex-col">
-            <!-- Header bar -->
-            <div class="bg-white shadow-sm border-b border-gray-200">
-                <div class="px-4 md:px-6 py-4">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h1 class="text-xl md:text-2xl font-bold text-gray-900">Scanner Absensi</h1>
-                            <p class="text-xs md:text-sm text-gray-600 mt-1">
-                                Mode:
-                                <span class="{{ $scanMode === 'kehadiran' ? 'text-blue-600 font-semibold' : 'text-gray-700' }}">
-                                    Kehadiran
-                                </span>
-                                <span class="text-gray-400 mx-1">|</span>
-                                <span class="{{ $scanMode === 'konsumsi' ? 'text-green-600 font-semibold' : 'text-gray-700' }}">
-                                    Konsumsi
-                                </span>
-                            </p>
-                        </div>
-
-                        <form method="POST" action="{{ route('admin.logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 shadow-sm hover:shadow-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                                </svg>
-                                <span>Logout</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Scanner Mode Selector -->
-                    <div class="flex items-center space-x-2 border-t pt-4">
-                        <span class="text-sm font-medium text-gray-700">Mode Scanner:</span>
-                        <div class="flex space-x-2">
-                            <button
-                                wire:click="toggleScanMode('kehadiran')"
-                                class="px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 {{ $scanMode === 'kehadiran' ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}"
-                            >
-                                <div class="flex items-center space-x-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                                    </svg>
-                                    <span>Kehadiran</span>
-                                </div>
-                            </button>
-
-                            <button
-                                wire:click="toggleScanMode('konsumsi')"
-                                class="px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 {{ $scanMode === 'konsumsi' ? 'bg-green-600 text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}"
-                            >
-                                <div class="flex items-center space-x-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                    </svg>
-                                    <span>Konsumsi</span>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
+        <!-- Tampilan kamera -->
+        <main class="mx-auto w-full max-w-2xl p-4 md:p-6">
+            <!-- Pilihan mode -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p id="label-mode" class="text-sm font-semibold text-ink">Mode pindai</p>
+                <div role="group" aria-labelledby="label-mode" class="grid flex-1 grid-cols-2 gap-1 rounded-xl border border-line bg-white p-1 sm:flex-none">
+                    <button type="button" wire:click="toggleScanMode('kehadiran')" aria-pressed="{{ $kehadiran ? 'true' : 'false' }}"
+                            class="flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold {{ $kehadiran ? 'bg-primary-700 text-white' : 'text-ink hover:bg-gray-100' }}">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        Kehadiran
+                    </button>
+                    <button type="button" wire:click="toggleScanMode('konsumsi')" aria-pressed="{{ $kehadiran ? 'false' : 'true' }}"
+                            class="flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold {{ $kehadiran ? 'text-ink hover:bg-gray-100' : 'bg-green-700 text-white' }}">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11h18M5 11a7 7 0 0014 0M12 4v3M8 5l1 2M16 5l-1 2"/></svg>
+                        Konsumsi
+                    </button>
                 </div>
             </div>
+            <p class="mt-3 text-sm text-ink-muted">
+                @if ($kehadiran)
+                    Pindai QR Code di undangan untuk mencatat kehadiran wisudawan, pendamping, atau tamu.
+                @else
+                    Pindai QR Code di undangan untuk mencatat pengambilan konsumsi.
+                @endif
+            </p>
 
-            <!-- Main Content Area -->
-            <div class="flex-1 p-4 md:p-6">
-                <div class="w-full max-w-2xl mx-auto">
-                    <!-- Camera container -->
-                    <div class="relative aspect-square bg-black rounded-2xl border-4 border-blue-600 shadow-2xl overflow-hidden">
-                        <div id="qr-reader" class="w-full h-full"></div>
-                        
-                        <!-- Scanning overlay -->
-                        @if($status === 'scanning')
-                        <div class="absolute inset-0 bg-black bg-opacity-50 flex flex-col items-center justify-center z-10">
-                            <div class="text-center">
-                                <div class="relative inline-block">
-                                    <div class="animate-ping absolute inline-flex h-20 w-20 rounded-full bg-blue-500 opacity-75"></div>
-                                    <div class="relative inline-flex rounded-full h-20 w-20 bg-blue-600 items-center justify-center">
-                                        <svg class="w-10 h-10 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <p class="text-white font-semibold mt-4 text-lg">Memproses...</p>
-                            </div>
+            <!-- Wadah kamera; warna bingkai mengikuti mode -->
+            <div class="relative mt-4 aspect-square overflow-hidden rounded-2xl border-4 {{ $warnaMode }} bg-black shadow-lg">
+                <div id="qr-reader" class="h-full w-full"></div>
+
+                @if($status === 'scanning')
+                <div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60" role="status">
+                    <div class="relative inline-flex h-20 w-20">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/40" aria-hidden="true"></span>
+                        <span class="relative inline-flex h-20 w-20 items-center justify-center rounded-full bg-accent">
+                            <svg class="h-10 w-10 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                        </span>
+                    </div>
+                    <p class="mt-4 text-lg font-semibold text-white">Memproses…</p>
+                </div>
+                @endif
+
+                <!-- Galat kamera: izin ditolak -->
+                <div id="camera-permission-denied" class="hidden absolute inset-0 z-20 flex overflow-y-auto overscroll-contain bg-gray-900 p-3 sm:p-4">
+                    <div class="m-auto max-w-md rounded-xl bg-white p-5 text-center sm:p-6">
+                        <svg class="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-red-700" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <h2 class="mt-2 font-serif text-lg font-semibold leading-tight text-ink sm:text-xl">Akses kamera ditolak</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">Scanner butuh kamera untuk membaca QR Code. Izinkan kamera untuk situs ini, lalu coba lagi.</p>
+                        <div class="mt-4 flex flex-col items-center gap-3">
+                            <button type="button" onclick="location.reload()" class="w-full {{ $tombolCobaLagi }}">Coba lagi</button>
+                            @if ($adalahAdmin)<a href="{{ route('admin.dashboard') }}" class="{{ $tautanPanel }}">Kembali ke panel admin</a>@endif
                         </div>
+                        <ol class="mt-4 list-decimal space-y-1 rounded-lg bg-surface py-3 pl-9 pr-4 text-left text-sm text-ink">
+                            <li>Ketuk ikon gembok atau info di bilah alamat.</li>
+                            <li>Ubah izin Kamera menjadi “Izinkan”.</li>
+                            <li>Ketuk “Coba lagi” di atas.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Galat kamera: tidak ditemukan atau sedang dipakai -->
+                <div id="camera-not-found" class="hidden absolute inset-0 z-20 flex overflow-y-auto overscroll-contain bg-gray-900 p-3 sm:p-4">
+                    <div class="m-auto max-w-md rounded-xl bg-white p-5 text-center sm:p-6">
+                        <svg class="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-amber-700" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2zM3 3l18 18"/></svg>
+                        <h2 class="mt-2 font-serif text-lg font-semibold leading-tight text-ink sm:text-xl">Kamera tidak bisa dipakai</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">Kamera tidak ditemukan, atau sedang dipakai aplikasi lain.</p>
+                        <div class="mt-4 flex flex-col items-center gap-3">
+                            <button type="button" onclick="location.reload()" class="w-full {{ $tombolCobaLagi }}">Coba lagi</button>
+                            @if ($adalahAdmin)<a href="{{ route('admin.dashboard') }}" class="{{ $tautanPanel }}">Kembali ke panel admin</a>@endif
+                        </div>
+                        <ul class="mt-4 list-disc space-y-1 rounded-lg bg-surface py-3 pl-9 pr-4 text-left text-sm text-ink">
+                            <li>Tutup aplikasi lain yang memakai kamera.</li>
+                            <li>Coba buka di browser lain.</li>
+                            <li>Mulai ulang perangkat.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Galat kamera: browser tidak mendukung -->
+                <div id="camera-not-supported" class="hidden absolute inset-0 z-20 flex overflow-y-auto overscroll-contain bg-gray-900 p-3 sm:p-4">
+                    <div class="m-auto max-w-md rounded-xl bg-white p-5 text-center sm:p-6">
+                        <svg class="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-red-700" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                        <h2 class="mt-2 font-serif text-lg font-semibold leading-tight text-ink sm:text-xl">Browser tidak mendukung kamera</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">Buka halaman ini di versi terbaru Chrome, Safari, Firefox, atau Edge.</p>
+                        @if ($adalahAdmin)
+                            <a href="{{ route('admin.dashboard') }}" class="mt-5 inline-block {{ $tautanPanel }}">Kembali ke panel admin</a>
                         @endif
-                        
-                        <!-- Camera Error Messages -->
-                        <!-- Permission Denied -->
-                        <div id="camera-permission-denied" class="hidden absolute inset-0 bg-gray-900 flex items-center justify-center p-6 z-20">
-                            <div class="bg-white rounded-xl p-6 md:p-8 text-center max-w-md shadow-2xl">
-                                <div class="flex justify-center mb-4">
-                                    <div class="bg-red-100 rounded-full p-4">
-                                        <svg class="w-16 h-16 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Akses Kamera Ditolak</h3>
-                                <p class="text-gray-700 mb-4 leading-relaxed">Scanner memerlukan akses kamera untuk memindai QR Code. Silakan izinkan akses kamera di browser Anda.</p>
-                                
-                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 text-left">
-                                    <p class="text-sm font-semibold text-blue-900 mb-2">Cara mengizinkan akses kamera:</p>
-                                    <ol class="text-sm text-blue-800 space-y-1 list-decimal list-inside">
-                                        <li>Klik ikon kunci/info di address bar</li>
-                                        <li>Pilih "Izinkan" untuk kamera</li>
-                                        <li>Klik tombol "Coba Lagi" di bawah</li>
-                                    </ol>
-                                </div>
-                                
-                                <div class="flex flex-col space-y-3">
-                                    <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center space-x-2">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                        </svg>
-                                        <span>Coba Lagi</span>
-                                    </button>
-                                    <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 text-sm font-medium transition-colors">
-                                        Kembali ke Dashboard
-                                    </a>
-                                </div>
-                            </div>
+                    </div>
+                </div>
+
+                <!-- Galat kamera: lainnya -->
+                <div id="camera-generic-error" class="hidden absolute inset-0 z-20 flex overflow-y-auto overscroll-contain bg-gray-900 p-3 sm:p-4">
+                    <div class="m-auto max-w-md rounded-xl bg-white p-5 text-center sm:p-6">
+                        <svg class="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-amber-700" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <h2 class="mt-2 font-serif text-lg font-semibold leading-tight text-ink sm:text-xl">Kamera gagal dibuka</h2>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-muted">Coba lagi. Bila tetap gagal, laporkan pesan di bawah ini ke admin.</p>
+                        <div id="error-details" class="mt-4 hidden rounded-lg bg-surface p-3 text-left">
+                            <p class="text-xs font-semibold text-ink">Pesan dari browser:</p>
+                            <p class="mt-1 break-all font-mono text-xs text-ink-muted" id="error-message-text"></p>
                         </div>
-                        
-                        <!-- Camera Not Found -->
-                        <div id="camera-not-found" class="hidden absolute inset-0 bg-gray-900 flex items-center justify-center p-6 z-20">
-                            <div class="bg-white rounded-xl p-6 md:p-8 text-center max-w-md shadow-2xl">
-                                <div class="flex justify-center mb-4">
-                                    <div class="bg-yellow-100 rounded-full p-4">
-                                        <svg class="w-16 h-16 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                            <line x1="1" y1="1" x2="23" y2="23" stroke-linecap="round" stroke-width="2"></line>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Kamera Tidak Ditemukan</h3>
-                                <p class="text-gray-700 mb-4 leading-relaxed">Tidak dapat menemukan kamera pada perangkat Anda. Pastikan kamera terpasang dan tidak digunakan aplikasi lain.</p>
-                                
-                                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 text-left">
-                                    <p class="text-sm font-semibold text-yellow-900 mb-2">Solusi yang dapat dicoba:</p>
-                                    <ul class="text-sm text-yellow-800 space-y-1 list-disc list-inside">
-                                        <li>Pastikan kamera tidak digunakan aplikasi lain</li>
-                                        <li>Coba gunakan browser berbeda</li>
-                                        <li>Restart perangkat Anda</li>
-                                        <li>Gunakan perangkat dengan kamera</li>
-                                    </ul>
-                                </div>
-                                
-                                <div class="flex flex-col space-y-3">
-                                    <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center space-x-2">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                        </svg>
-                                        <span>Coba Lagi</span>
-                                    </button>
-                                    <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 text-sm font-medium transition-colors">
-                                        Kembali ke Dashboard
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Camera Not Supported -->
-                        <div id="camera-not-supported" class="hidden absolute inset-0 bg-gray-900 flex items-center justify-center p-6 z-20">
-                            <div class="bg-white rounded-xl p-6 md:p-8 text-center max-w-md shadow-2xl">
-                                <div class="flex justify-center mb-4">
-                                    <div class="bg-red-100 rounded-full p-4">
-                                        <svg class="w-16 h-16 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Browser Tidak Didukung</h3>
-                                <p class="text-gray-700 mb-4 leading-relaxed">Browser Anda tidak mendukung akses kamera. Silakan gunakan browser modern seperti Chrome, Firefox, atau Safari.</p>
-                                
-                                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 text-left">
-                                    <p class="text-sm font-semibold text-red-900 mb-2">Browser yang didukung:</p>
-                                    <ul class="text-sm text-red-800 space-y-1 list-disc list-inside">
-                                        <li>Google Chrome (versi terbaru)</li>
-                                        <li>Mozilla Firefox (versi terbaru)</li>
-                                        <li>Safari (iOS 11+ / macOS)</li>
-                                        <li>Microsoft Edge (versi terbaru)</li>
-                                    </ul>
-                                </div>
-                                
-                                <div class="flex flex-col space-y-3">
-                                    <a href="{{ route('admin.dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg inline-block">
-                                        Kembali ke Dashboard
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Generic Camera Error -->
-                        <div id="camera-generic-error" class="hidden absolute inset-0 bg-gray-900 flex items-center justify-center p-6 z-20">
-                            <div class="bg-white rounded-xl p-6 md:p-8 text-center max-w-md shadow-2xl">
-                                <div class="flex justify-center mb-4">
-                                    <div class="bg-orange-100 rounded-full p-4">
-                                        <svg class="w-16 h-16 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <h3 class="text-2xl font-bold text-gray-900 mb-3">Gagal Mengakses Kamera</h3>
-                                <p class="text-gray-700 mb-4 leading-relaxed">Terjadi kesalahan saat mengakses kamera. Silakan coba lagi atau hubungi administrator jika masalah berlanjut.</p>
-                                
-                                <div id="error-details" class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 text-left hidden">
-                                    <p class="text-xs font-semibold text-gray-700 mb-1">Detail Error:</p>
-                                    <p class="text-xs text-gray-600 font-mono break-all" id="error-message-text"></p>
-                                </div>
-                                
-                                <div class="flex flex-col space-y-3">
-                                    <button onclick="location.reload()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center space-x-2">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                        </svg>
-                                        <span>Coba Lagi</span>
-                                    </button>
-                                    <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 text-sm font-medium transition-colors">
-                                        Kembali ke Dashboard
-                                    </a>
-                                </div>
-                            </div>
+                        <div class="mt-5 flex flex-col items-center gap-3">
+                            <button type="button" onclick="location.reload()" class="w-full {{ $tombolCobaLagi }}">Coba lagi</button>
+                            @if ($adalahAdmin)<a href="{{ route('admin.dashboard') }}" class="{{ $tautanPanel }}">Kembali ke panel admin</a>@endif
                         </div>
                     </div>
-
-                    <!-- Last Scanned History Log -->
-                    <div class="mt-6 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
-                        <!-- Header -->
-                        <div class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 px-6 py-4 flex items-center">
-                            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <h3 class="text-lg font-semibold text-gray-900 ml-3">Last Scanned</h3>
-                        </div>
-
-                        <!-- Scrollable History List -->
-                        <div class="max-h-96 overflow-y-auto">
-                            @if(count($scanHistory) > 0)
-                                <div class="divide-y divide-gray-100">
-                                    @foreach(array_reverse($scanHistory) as $scan)
-                                        <div class="px-6 py-3 {{ $scan['success'] ? 'bg-green-50 border-l-4 border-green-500' : 'bg-red-50 border-l-4 border-red-500' }} hover:bg-opacity-75 transition-colors">
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex items-start space-x-3 flex-1">
-                                                    <!-- Status Icon -->
-                                                    <div class="flex-shrink-0 mt-1">
-                                                        @if($scan['success'])
-                                                            <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-                                                            </svg>
-                                                        @else
-                                                            <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
-                                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
-                                                            </svg>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Scan Details -->
-                                                    <div class="flex-1 min-w-0">
-                                                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                                                            <p class="text-sm font-semibold {{ $scan['success'] ? 'text-green-900' : 'text-red-900' }}">
-                                                                {{ $scan['mahasiswa_name'] ?? 'Unknown' }}
-                                                            </p>
-                                                            <span class="text-xs {{ $scan['success'] ? 'text-green-700 bg-green-200' : 'text-red-700 bg-red-200' }} px-2 py-1 rounded">
-                                                                {{ $scan['timestamp'] ?? '-' }}
-                                                            </span>
-                                                        </div>
-                                                        <p class="text-xs {{ $scan['success'] ? 'text-green-700' : 'text-red-700' }} mt-1">
-                                                            {{ $scan['role_label'] ?? 'Role' }} • {{ $scan['message'] }}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <!-- Empty State -->
-                                <div class="px-6 py-12 text-center">
-                                    <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                    </svg>
-                                    <p class="text-sm text-gray-600">Belum ada scan</p>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- Info Footer -->
-                        <div class="bg-gray-50 border-t border-gray-200 px-6 py-3 text-xs text-gray-600 flex items-center justify-between">
-                            <span>Total Scan: {{ count($scanHistory) }}</span>
-                            <button
-                                wire:click="forceReset"
-                                onclick="@this.set('scanHistory', []); @this.call('forceReset')"
-                                class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded text-xs font-semibold transition-all duration-200 flex items-center space-x-1"
-                            >
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                </svg>
-                                <span>Reset Scanner & Clear</span>
-                            </button>
-                        </div>
-                    </div>
-
                 </div>
             </div>
-        </div>
+
+            <!-- Riwayat pindaian -->
+            <section class="mt-6 overflow-hidden rounded-2xl border border-line bg-white" aria-labelledby="judul-riwayat">
+                <div class="flex items-center gap-2 border-b border-line px-5 py-3">
+                    <svg class="h-5 w-5 text-ink-muted" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <h2 id="judul-riwayat" class="font-semibold">Pindaian terakhir</h2>
+                </div>
+
+                <div class="max-h-96 overflow-y-auto overscroll-contain">
+                    @if(count($scanHistory) > 0)
+                        <ul class="divide-y divide-line">
+                            @foreach(array_reverse($scanHistory) as $scan)
+                                @php
+                                    $nama = $scan['mahasiswa_name'] ?? null;
+                                    $nama = ($nama === null || $nama === 'Unknown') ? 'Tanpa nama' : $nama;
+                                @endphp
+                                <li class="flex items-start gap-3 border-l-4 px-5 py-3 {{ $scan['success'] ? 'border-green-600 bg-green-50' : 'border-red-600 bg-red-50' }}">
+                                    @if($scan['success'])
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-700" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    @else
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-700" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                    @endif
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                                            <p class="break-words text-sm font-semibold {{ $scan['success'] ? 'text-green-900' : 'text-red-900' }}">{{ $nama }}</p>
+                                            <span class="text-xs tabular-nums {{ $scan['success'] ? 'text-green-800' : 'text-red-800' }}">{{ $scan['timestamp'] ?? '-' }}</span>
+                                        </div>
+                                        <p class="mt-0.5 text-xs {{ $scan['success'] ? 'text-green-800' : 'text-red-800' }}">
+                                            {{ $scan['role_label'] ?? 'Peserta' }} <span aria-hidden="true">·</span> {{ $scan['message'] }}
+                                        </p>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="px-5 py-10 text-center">
+                            <p class="text-sm font-semibold">Belum ada pindaian</p>
+                            <p class="mt-1 text-sm text-ink-muted">Hasil setiap pindaian tampil di sini, yang terbaru paling atas.</p>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-3 text-sm text-ink-muted">
+                    <span class="tabular-nums">{{ count($scanHistory) }} pindaian terakhir</span>
+                    <button
+                        type="button"
+                        wire:click="forceReset"
+                        onclick="@this.set('scanHistory', []); @this.call('forceReset')"
+                        class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-ink hover:bg-gray-100"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Kosongkan &amp; atur ulang
+                    </button>
+                </div>
+            </section>
+        </main>
 
     @elseif($status === 'success')
-        <!-- Success Screen -->
-        <div class="min-h-screen flex flex-col">
-            <!-- Header bar -->
-            <div class="bg-white shadow-sm border-b border-gray-200">
-                <div class="px-4 md:px-6 py-4">
-                    <div class="flex items-center justify-between">
-                        <h1 class="text-xl md:text-2xl font-bold text-gray-900">Scanner Absensi</h1>
-                        <form method="POST" action="{{ route('admin.logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 shadow-sm hover:shadow-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                                </svg>
-                                <span>Logout</span>
-                            </button>
-                        </form>
-                    </div>
+        <!-- Layar berhasil -->
+        <main class="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center p-4 md:p-6">
+            <div role="status" class="w-full rounded-2xl border-4 border-green-600 bg-green-50 p-6 text-center shadow-lg animate-scale-in md:p-8">
+                <div class="animate-bounce-once">
+                    <svg class="mx-auto h-16 w-16 text-green-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
-            </div>
+                <h2 class="mt-3 font-serif text-2xl font-semibold text-green-900">
+                    {{ $kehadiran ? 'Kehadiran tercatat' : 'Konsumsi tercatat' }}
+                </h2>
 
-            <!-- Success Content -->
-            <div class="flex-1 p-4 md:p-6 flex items-center justify-center">
-                <div class="w-full max-w-2xl">
-                    <div class="bg-green-50 border-l-4 border-green-500 rounded-xl p-6 md:p-8 shadow-2xl animate-scale-in">
-                        <!-- Success Icon -->
-                        <div class="flex justify-center mb-4">
-                            <div class="animate-bounce-once">
-                                <svg class="w-16 h-16 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <h2 class="text-2xl font-bold text-green-900 text-center">
-                            @if($scanMode === 'kehadiran')
-                                Absensi Berhasil!
-                            @else
-                                Konsumsi Tercatat!
-                            @endif
-                        </h2>
-
-                        @if($scanResult)
-                        <p class="text-center text-gray-700 mt-2 font-semibold">
-                            {{ $scanResult['mahasiswa_name'] ?? $scanResult['mahasiswa_nama'] ?? 'Mahasiswa' }}
-                        </p>
-                        <p class="text-center text-sm text-gray-600 mt-1">
-                            @if($scanMode === 'kehadiran')
-                                @switch($scanResult['role'] ?? 'mahasiswa')
-                                    @case('mahasiswa')
-                                        Mahasiswa
-                                        @break
-                                    @case('pendamping1')
-                                        Pendamping 1
-                                        @break
-                                    @case('pendamping2')
-                                        Pendamping 2
-                                        @break
-                                    @case('tamu')
-                                        Tamu Undangan{{ !empty($scanResult['keterangan']) ? ' - ' . $scanResult['keterangan'] : '' }}
-                                        @break
-                                    @default
-                                        Peserta
-                                @endswitch
-                            @else
-                                Konsumsi
-                            @endif
-                        </p>
+                @if($scanResult)
+                    <p class="mt-3 break-words text-lg font-semibold text-ink">
+                        {{ $scanResult['mahasiswa_name'] ?? $scanResult['mahasiswa_nama'] ?? 'Wisudawan' }}
+                    </p>
+                    <p class="mt-1 text-sm text-ink-muted">
+                        @if($kehadiran)
+                            @switch($scanResult['role'] ?? 'mahasiswa')
+                                @case('mahasiswa')
+                                    Wisudawan
+                                    @break
+                                @case('pendamping1')
+                                    Pendamping 1
+                                    @break
+                                @case('pendamping2')
+                                    Pendamping 2
+                                    @break
+                                @case('tamu')
+                                    Tamu Undangan{{ !empty($scanResult['keterangan']) ? ' · ' . $scanResult['keterangan'] : '' }}
+                                    @break
+                                @default
+                                    Peserta
+                            @endswitch
+                        @else
+                            Konsumsi
                         @endif
+                    </p>
+                @endif
 
-                        <p class="text-sm text-green-700 text-center mt-3">Kembali ke scanner dalam 3 detik...</p>
-                    </div>
-                </div>
+                <p class="mt-4 text-sm text-green-800">Scanner siap lagi dalam 3 detik…</p>
             </div>
-        </div>
+        </main>
 
     @elseif($status === 'error')
-        <!-- Error Screen -->
-        <div class="min-h-screen flex flex-col">
-            <!-- Header bar -->
-            <div class="bg-white shadow-sm border-b border-gray-200">
-                <div class="px-4 md:px-6 py-4">
-                    <div class="flex items-center justify-between">
-                        <h1 class="text-xl md:text-2xl font-bold text-gray-900">Scanner Absensi</h1>
-                        <form method="POST" action="{{ route('admin.logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center space-x-2 shadow-sm hover:shadow-md">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                                </svg>
-                                <span>Logout</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
+        <!-- Layar gagal -->
+        <main class="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center p-4 md:p-6">
+            <div role="alert" class="w-full rounded-2xl border-4 border-red-600 bg-red-50 p-6 text-center shadow-lg animate-shake md:p-8">
+                <svg class="mx-auto h-16 w-16 text-red-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <h2 class="mt-3 font-serif text-2xl font-semibold text-red-900">Tidak tercatat</h2>
+                <p class="mt-2 text-base leading-relaxed text-ink">{{ $errorMessage }}</p>
+                <p class="mt-4 text-sm text-red-800">Scanner siap lagi dalam 3 detik…</p>
             </div>
-
-            <!-- Error Content -->
-            <div class="flex-1 p-4 md:p-6 flex items-center justify-center">
-                <div class="w-full max-w-2xl">
-                    <div class="bg-red-50 border-l-4 border-red-500 rounded-xl p-6 md:p-8 shadow-2xl animate-shake">
-                        <!-- Error Icon -->
-                        <div class="flex justify-center mb-4">
-                            <svg class="w-16 h-16 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-
-                        <h2 class="text-2xl font-bold text-red-900 text-center mb-2">Gagal!</h2>
-
-                        <p class="text-center text-gray-700 text-sm leading-relaxed">{{ $errorMessage }}</p>
-
-                        <p class="text-sm text-red-700 text-center mt-3">Kembali ke scanner dalam 3 detik...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </main>
     @endif
 </div>
 

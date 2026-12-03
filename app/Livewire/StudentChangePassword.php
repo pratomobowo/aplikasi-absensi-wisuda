@@ -27,12 +27,12 @@ class StudentChangePassword extends Component
     public function messages()
     {
         return [
-            'current_password.required' => 'Password saat ini wajib diisi',
-            'new_password.required' => 'Password baru wajib diisi',
-            'new_password.min' => 'Password baru minimal 8 karakter',
-            'new_password.different' => 'Password baru harus berbeda dari password saat ini',
-            'confirm_password.required' => 'Konfirmasi password wajib diisi',
-            'confirm_password.same' => 'Konfirmasi password tidak cocok dengan password baru',
+            'current_password.required' => 'Isi password yang Anda pakai untuk masuk tadi',
+            'new_password.required' => 'Isi password baru, minimal 8 karakter',
+            'new_password.min' => 'Password baru minimal 8 karakter. Tambahkan beberapa karakter lagi',
+            'new_password.different' => 'Pilih password baru yang berbeda dari password saat ini',
+            'confirm_password.required' => 'Ulangi password baru di sini',
+            'confirm_password.same' => 'Belum sama dengan password baru. Ketik ulang password baru yang sama',
         ];
     }
 
@@ -43,9 +43,9 @@ class StudentChangePassword extends Component
         $mahasiswa = auth('mahasiswa')->user();
 
         // Verify current password
+        // Galat ditautkan ke isiannya, supaya fokus dan pembaca layar langsung menunjuk kolom yang salah.
         if (!Hash::check($this->current_password, $mahasiswa->password)) {
-            $this->message = 'Password saat ini tidak benar';
-            $this->message_type = 'error';
+            $this->addError('current_password', 'Password saat ini salah. Periksa lagi, atau hubungi panitia bila lupa.');
             return;
         }
 
@@ -60,7 +60,7 @@ class StudentChangePassword extends Component
             "Changed password for mahasiswa: {$mahasiswa->nama} (NPM: {$mahasiswa->npm})"
         );
 
-        $this->message = 'Password berhasil diubah! Anda akan diarahkan ke dashboard...';
+        $this->message = 'Password baru tersimpan. Membuka dashboard…';
         $this->message_type = 'success';
 
         // Redirect to dashboard using Livewire redirect
@@ -70,6 +70,7 @@ class StudentChangePassword extends Component
     public function render()
     {
         return view('livewire.student-change-password')
-            ->layout('layouts.student');
+            ->layout('layouts.student')
+            ->title('Ubah Password - E-Wisuda');
     }
 }

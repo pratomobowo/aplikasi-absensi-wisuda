@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\GraduationEvent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -37,7 +38,9 @@ class StudentDashboard extends Component
 
     public function setActiveMenu($menu)
     {
-        $this->activeMenu = $menu;
+        if (in_array($menu, ['informasi', 'undangan', 'buku-wisuda', 'keamanan'], true)) {
+            $this->activeMenu = $menu;
+        }
     }
 
     public function uploadFoto()
@@ -100,6 +103,15 @@ class StudentDashboard extends Component
     #[Layout('layouts.student')]
     public function render()
     {
-        return view('livewire.student-dashboard')->title('Dashboard Mahasiswa');
+        // Acara milik wisudawan ini; bila belum terhubung ke acara mana pun, pakai acara yang sedang aktif.
+        $acara = $this->undanganWisuda?->graduationEvent
+            ?? $this->mahasiswa->graduationEvent
+            ?? GraduationEvent::where('status', 'active')->first();
+
+        return view('livewire.student-dashboard', [
+            'acara' => $acara,
+            'bukuWisuda' => $acara?->bukuWisuda()->first(),
+            'masukLewatSso' => session('sso.masuk') === 'wisudawan',
+        ])->title('Dashboard Wisudawan - E-Wisuda');
     }
 }

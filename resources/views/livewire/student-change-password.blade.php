@@ -1,117 +1,91 @@
-<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 py-12">
-    <!-- Modal Container -->
+@php
+    $wajibGanti = ! auth('mahasiswa')->user()?->hasChangedPassword();
+    $kolom = [
+        ['current_password', 'Password saat ini', 'current-password', null],
+        ['new_password', 'Password baru', 'new-password', 'Minimal 8 karakter dan berbeda dari password saat ini.'],
+        ['confirm_password', 'Ulangi password baru', 'new-password', null],
+    ];
+@endphp
+<main class="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-10">
     <div class="w-full max-w-md">
-        <!-- Card -->
-        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
-            <!-- Header -->
-            <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-8 py-8">
-                <div class="flex items-center justify-center mb-4">
-                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                    </svg>
-                </div>
-                <h1 class="text-2xl font-bold text-white text-center mb-2">Ubah Password</h1>
-                <p class="text-blue-100 text-center text-sm">Login pertama Anda. Silakan ubah password untuk keamanan</p>
+        @unless ($wajibGanti)
+            <a href="{{ route('student.dashboard') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-ink-muted hover:text-ink">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                Kembali ke dashboard
+            </a>
+        @endunless
+
+        <div class="mt-4 overflow-hidden rounded-2xl border border-line bg-white">
+            <div class="bg-accent px-6 py-5">
+                <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="E-Wisuda {{ config('kampus.nama') }}" class="mx-auto h-14 w-auto">
             </div>
 
-            <!-- Form Content -->
-            <div class="px-8 py-8">
-                <!-- Info Alert -->
-                <div class="mb-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
-                    <p class="text-sm text-blue-800">
-                        <strong>Penting:</strong> Gunakan password yang kuat dan mudah Anda ingat. Password harus minimal 8 karakter.
-                    </p>
-                </div>
+            <div class="px-6 py-7 sm:px-8">
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-ink">Ubah password</h1>
+                <p class="mt-1 text-sm leading-relaxed text-ink-muted">
+                    @if ($wajibGanti)
+                        Ini pertama kali Anda masuk. Ganti password awal dari panitia dengan password milik Anda sendiri sebelum melanjutkan.
+                    @else
+                        Ganti password akun E-Wisuda Anda. Setelah disimpan, gunakan password baru saat masuk berikutnya.
+                    @endif
+                </p>
 
-                <form wire:submit.prevent="changePassword" class="space-y-5">
-                    <!-- Current Password -->
-                    <div>
-                        <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">
-                            Password Saat Ini
-                        </label>
-                        <input
-                            type="password"
-                            id="current_password"
-                            wire:model="current_password"
-                            placeholder="Masukkan password Anda saat ini"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 @error('current_password') border-red-500 @enderror"
-                        />
-                        @error('current_password')
-                            <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- New Password -->
-                    <div>
-                        <label for="new_password" class="block text-sm font-medium text-gray-700 mb-2">
-                            Password Baru
-                        </label>
-                        <input
-                            type="password"
-                            id="new_password"
-                            wire:model="new_password"
-                            placeholder="Masukkan password baru (minimal 8 karakter)"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 @error('new_password') border-red-500 @enderror"
-                        />
-                        @error('new_password')
-                            <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Confirm Password -->
-                    <div>
-                        <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-2">
-                            Konfirmasi Password
-                        </label>
-                        <input
-                            type="password"
-                            id="confirm_password"
-                            wire:model="confirm_password"
-                            placeholder="Konfirmasi password baru Anda"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 @error('confirm_password') border-red-500 @enderror"
-                        />
-                        @error('confirm_password')
-                            <p class="text-red-500 text-sm mt-2">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Message Display -->
-                    @if($message)
-                        <div class="p-4 rounded-lg @if($message_type === 'success') bg-green-50 border border-green-200 @else bg-red-50 border border-red-200 @endif">
-                            <p class="text-sm @if($message_type === 'success') text-green-800 @else text-red-800 @endif">
-                                {{ $message }}
-                            </p>
-                        </div>
+                <form wire:submit="changePassword" class="mt-6 space-y-5">
+                    @if ($errors->any())
+                        {{-- Setiap kali galat muncul, pindahkan fokus ke isian pertama yang salah. --}}
+                        <span hidden wire:key="fokus-galat-{{ microtime(true) }}"
+                              x-data x-init="$nextTick(() => $el.closest('form').querySelector('[aria-invalid=true]')?.focus())"></span>
                     @endif
 
-                    <!-- Submit Button -->
-                    <button
-                        type="submit"
-                        wire:loading.attr="disabled"
-                        class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-3 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed mt-6"
-                    >
-                        <span wire:loading.remove>
-                            Ubah Password
-                        </span>
-                        <span wire:loading>
-                            <svg class="animate-spin h-5 w-5 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    @foreach ($kolom as [$nama, $label, $isiOtomatis, $petunjuk])
+                        @php
+                            $galat = $errors->has($nama);
+                            $keterangan = trim(($petunjuk ? $nama.'-petunjuk ' : '').($galat ? $nama.'-galat' : ''));
+                        @endphp
+                        <div>
+                            <label for="{{ $nama }}" class="block text-sm font-semibold text-ink">{{ $label }}</label>
+                            <input type="password" id="{{ $nama }}" wire:model="{{ $nama }}" autocomplete="{{ $isiOtomatis }}"
+                                   @if ($loop->first && ! $errors->any()) autofocus @endif
+                                   @if ($galat) aria-invalid="true" @endif
+                                   @if ($keterangan) aria-describedby="{{ $keterangan }}" @endif
+                                   class="mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink {{ $galat ? 'border-red-600' : 'border-gray-300' }}">
+                            @if ($petunjuk)
+                                <p id="{{ $nama }}-petunjuk" class="mt-1.5 text-sm text-ink-muted">{{ $petunjuk }}</p>
+                            @endif
+                            @error($nama)
+                                <p id="{{ $nama }}-galat" class="mt-1.5 text-sm text-red-700">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    @endforeach
+
+                    <div role="status">
+                        @if ($message)
+                            <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ $message }}</p>
+                        @endif
+                    </div>
+
+                    <button type="submit" wire:loading.attr="disabled" wire:target="changePassword"
+                            class="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3 font-semibold text-white hover:bg-accent-strong disabled:opacity-70">
+                        <span wire:loading.remove wire:target="changePassword">Simpan password baru</span>
+                        <span wire:loading wire:target="changePassword" class="inline-flex items-center gap-2">
+                            <svg class="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                             </svg>
+                            Menyimpan…
                         </span>
                     </button>
                 </form>
-                <!-- Logout Button -->
-                <form action="{{ route('student.logout') }}" method="POST" class="mt-6">
+
+                <form action="{{ route('student.logout') }}" method="POST" class="mt-6 border-t border-line pt-5">
                     @csrf
-                    <button
-                        type="submit"
-                        class="w-full px-4 py-2 text-gray-600 text-sm font-medium border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition duration-200"
-                    >
-                        Keluar / Logout
+                    <button type="submit" class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface">
+                        Keluar
                     </button>
                 </form>
             </div>
         </div>
+
+        <p class="mt-6 text-center text-xs text-ink-muted">&copy; {{ date('Y') }} {{ config('kampus.nama') }}</p>
     </div>
-</div>
+</main>

@@ -591,7 +591,7 @@ class Scanner extends Component
             if ($this->scanMode === 'kehadiran') {
                 $role = $data['role'] ?? 'mahasiswa';
                 $roleLabel = match($role) {
-                    'mahasiswa' => 'Mahasiswa',
+                    'mahasiswa' => 'Wisudawan',
                     'pendamping1' => 'Pendamping 1',
                     'pendamping2' => 'Pendamping 2',
                     TamuUndanganService::TYPE => 'Tamu Undangan',

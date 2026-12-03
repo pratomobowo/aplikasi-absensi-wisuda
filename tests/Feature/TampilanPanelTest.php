@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\StudentChangePassword;
+use App\Livewire\StudentDashboard;
 use App\Livewire\StudentLogin;
 use App\Models\GraduationEvent;
 use App\Models\Mahasiswa;
@@ -85,5 +87,59 @@ class TampilanPanelTest extends TestCase
             ->assertSee('aria-current="page"', false)
             ->assertSee('Lewati ke konten')
             ->assertDontSee('Logout');
+    }
+
+    private function wisudawan(array $lain = []): Mahasiswa
+    {
+        return Mahasiswa::create(array_merge([
+            'npm' => '2001', 'nama' => 'Sari Wulandari', 'program_studi' => 'Informatika', 'jenjang' => 'S1',
+            'ipk' => 3.75, 'password' => 'rahasia-lama', 'password_changed_at' => now(),
+        ], $lain));
+    }
+
+    public function test_password_lama_salah_ditautkan_ke_kolomnya(): void
+    {
+        Livewire::actingAs($this->wisudawan(), 'mahasiswa')
+            ->test(StudentChangePassword::class)
+            ->assertSee('Kembali ke dashboard')
+            ->assertSeeHtml('aria-describedby="new_password-petunjuk"')
+            ->set('current_password', 'bukan-ini')
+            ->set('new_password', 'password-baru-123')
+            ->set('confirm_password', 'password-baru-123')
+            ->call('changePassword')
+            ->assertHasErrors(['current_password'])
+            ->assertSeeHtml('aria-invalid="true"')
+            ->assertSeeHtml('aria-describedby="current_password-galat"')
+            ->assertSee('Password saat ini salah.');
+    }
+
+    public function test_dashboard_wisudawan_bergaya_brand_dan_menu_terjaga(): void
+    {
+        $mahasiswa = $this->wisudawan();
+
+        $this->actingAs($mahasiswa, 'mahasiswa')->get(route('student.dashboard'))->assertOk()
+            ->assertSee('Halo, Sari Wulandari')
+            ->assertSee('aria-current="true"', false)
+            ->assertSee('Keluar')
+            ->assertDontSee('Logout');
+
+        Livewire::actingAs($mahasiswa, 'mahasiswa')
+            ->test(StudentDashboard::class)
+            ->call('setActiveMenu', 'undangan')
+            ->assertSee('Undangan belum tersedia')
+            ->call('setActiveMenu', 'tidak-ada')
+            ->assertSet('activeMenu', 'undangan');
+    }
+
+    public function test_scanner_panitia_berbahasa_indonesia_dan_bisa_diperbesar(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'scanner']))
+            ->get(route('scanner'))->assertOk()
+            ->assertSee('Mode pindai')
+            ->assertSee('aria-pressed="true"', false)
+            ->assertSee('Pindaian terakhir')
+            ->assertDontSee('user-scalable=no', false)
+            ->assertDontSee('Panel admin')
+            ->assertDontSee('Last Scanned');
     }
 }
