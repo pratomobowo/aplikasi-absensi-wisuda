@@ -6,6 +6,12 @@
     <title>{{ $title ?? 'Portal Mahasiswa - E-Wisuda Universitas Sangga Buana' }}</title>
     <meta name="description" content="Portal Mahasiswa E-Wisuda Universitas Sangga Buana">
     <meta name="author" content="Universitas Sangga Buana">
+    @include('partials.meta-sosial', [
+        'judulSosial' => 'Masuk Wisudawan - E-Wisuda '.config('kampus.nama'),
+        'deskripsiSosial' => 'Masuk dengan akun SSO kampus untuk melihat undangan, QR Code kehadiran, dan buku wisuda.',
+        'urlSosial' => route('student.login'),
+        'acaraSosial' => false,
+    ])
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">

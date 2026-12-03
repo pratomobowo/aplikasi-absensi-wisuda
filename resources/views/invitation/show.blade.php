@@ -8,22 +8,17 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Undangan Wisuda - {{ $mahasiswa->nama }}">
-    <meta property="og:description" content="Undangan {{ $event->name }} untuk {{ $mahasiswa->nama }} ({{ $mahasiswa->npm }})">
-    <meta property="og:url" content="{{ request()->url() }}">
-    @if($event->feature_image)
-    <meta property="og:image" content="{{ asset('storage/' . $event->feature_image) }}">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="675">
-    @endif
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Undangan Wisuda - {{ $mahasiswa->nama }}">
-    <meta name="twitter:description" content="Undangan Wisuda {{ $event->name }} untuk {{ $mahasiswa->nama }} ({{ $mahasiswa->npm }})">
-    @if($event->feature_image)
-    <meta name="twitter:image" content="{{ asset('storage/' . $event->feature_image) }}">
-    @endif
+    @include('partials.meta-sosial', [
+        'judulSosial' => 'Undangan '.$event->name.' - '.$mahasiswa->nama,
+        'deskripsiSosial' => collect([
+            'Undangan resmi wisudawan '.config('kampus.nama'),
+            $event->date?->locale('id')->isoFormat('dddd, D MMMM YYYY'),
+            $event->location_name,
+        ])->filter()->implode(' · '),
+        'urlSosial' => request()->url(),
+        'acaraSosial' => $event,
+        'undanganSosial' => true,
+    ])
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

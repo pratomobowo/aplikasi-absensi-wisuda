@@ -37,7 +37,14 @@ class BukuWisudaViewer extends Component
 
     public function render()
     {
+        $acara = $this->bukuWisuda?->graduationEvent;
+
         return view('livewire.buku-wisuda-viewer')
-            ->layout('layouts.flipbook');
+            ->layout('layouts.flipbook')
+            ->title('Buku Wisuda - '.($acara->name ?? 'Digital'))
+            ->layoutData([
+                'acaraSosial' => $acara ?? false,
+                'deskripsiSosial' => 'Buku wisuda digital: daftar wisudawan per program studi.',
+            ]);
     }
 }

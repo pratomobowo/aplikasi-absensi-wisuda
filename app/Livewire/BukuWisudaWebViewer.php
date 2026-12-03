@@ -189,6 +189,10 @@ class BukuWisudaWebViewer extends Component
             'prodiList' => $this->prodiList,
             'jenjangList' => $this->jenjangList,
             'totalPages' => $this->totalPages,
-        ])->layout('layouts.buku-wisuda')->title('Buku Wisuda - ' . ($this->event->name ?? 'Digital'));
+        ])->layout('layouts.buku-wisuda')->title('Buku Wisuda - ' . ($this->event->name ?? 'Digital'))
+            ->layoutData([
+                'acaraSosial' => $this->event ?? false,
+                'deskripsiSosial' => 'Buku wisuda digital: daftar wisudawan per program studi.',
+            ]);
     }
 }

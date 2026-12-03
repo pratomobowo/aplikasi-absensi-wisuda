@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\MahasiswaController;
 use App\Http\Controllers\Admin\SiakadSyncController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BukuWisudaController as PublicBukuWisudaController;
+use App\Http\Controllers\GambarSosialController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StudentAuthController;
@@ -19,6 +20,12 @@ use App\Livewire\Scanner;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'welcome'])->name('welcome');
+
+// Gambar pratinjau tautan (Open Graph) untuk WhatsApp dan media sosial.
+// Tanpa ekstensi .jpg: nginx menyajikan URL .jpg sebagai berkas statis dan membalas 404.
+Route::get('/gambar-sosial/{acara}/{versi}', GambarSosialController::class)
+    ->where(['acara' => 'umum|[0-9]+(-undangan)?', 'versi' => '[a-f0-9]{12}'])
+    ->name('gambar-sosial');
 
 // Public pages
 Route::get('/data-wisudawan', App\Livewire\DataWisudawan::class)->name('data-wisudawan');

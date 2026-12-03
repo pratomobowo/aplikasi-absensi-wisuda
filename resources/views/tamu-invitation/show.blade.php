@@ -9,13 +9,17 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Undangan {{ $event->name }}">
-    <meta property="og:description" content="Undangan resmi untuk {{ $tamu->nama }}">
-    <meta property="og:url" content="{{ request()->url() }}">
-    @if($event->feature_image)
-    <meta property="og:image" content="{{ asset('storage/' . $event->feature_image) }}">
-    @endif
+    @include('partials.meta-sosial', [
+        'judulSosial' => 'Undangan '.$event->name,
+        'deskripsiSosial' => collect([
+            'Undangan resmi untuk '.$tamu->nama,
+            $event->date?->locale('id')->isoFormat('dddd, D MMMM YYYY'),
+            $event->location_name,
+        ])->filter()->implode(' · '),
+        'urlSosial' => request()->url(),
+        'acaraSosial' => $event,
+        'undanganSosial' => true,
+    ])
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

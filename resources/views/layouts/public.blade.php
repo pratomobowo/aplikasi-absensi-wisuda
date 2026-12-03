@@ -19,13 +19,9 @@
     <meta name="description" content="Portal wisuda Universitas Sangga Buana YPKP: jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
     <meta name="author" content="Universitas Sangga Buana YPKP">
 
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="E-Wisuda Universitas Sangga Buana YPKP">
-    <meta property="og:description" content="Jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="E-Wisuda Universitas Sangga Buana YPKP">
-    <meta name="twitter:description" content="Jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
+    @include('partials.meta-sosial', [
+        'judulSosial' => trim($__env->yieldContent('title')) ?: ($title ?? 'E-Wisuda '.$kampus['nama']),
+    ])
 
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
