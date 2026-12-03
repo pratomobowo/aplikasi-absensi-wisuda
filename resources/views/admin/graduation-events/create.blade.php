@@ -15,72 +15,72 @@
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Acara *</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required
+                        <label for="f-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Acara *</label>
+                        <input id="f-name" type="text" name="name" value="{{ old('name') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
-                            <input type="date" name="date" value="{{ old('date') }}" required
+                            <label for="f-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
+                            <input id="f-date" type="date" name="date" value="{{ old('date') }}" required
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             @error('date') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Waktu *</label>
-                            <input type="time" name="time" value="{{ old('time') }}" required
+                            <label for="f-time" class="block text-sm font-medium text-gray-700 mb-1">Waktu *</label>
+                            <input id="f-time" type="time" name="time" value="{{ old('time') }}" required
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             @error('time') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lokasi *</label>
-                        <input type="text" name="location_name" value="{{ old('location_name') }}" required
+                        <label for="f-location-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lokasi *</label>
+                        <input id="f-location-name" type="text" name="location_name" value="{{ old('location_name') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('location_name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Alamat Lokasi *</label>
-                        <textarea name="location_address" rows="3" required
+                        <label for="f-location-address" class="block text-sm font-medium text-gray-700 mb-1">Alamat Lokasi *</label>
+                        <textarea id="f-location-address" name="location_address" rows="3" required
                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">{{ old('location_address') }}</textarea>
                         @error('location_address') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
-                            <input type="number" name="location_lat" value="{{ old('location_lat') }}" step="0.00000001"
+                            <label for="f-location-lat" class="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
+                            <input id="f-location-lat" type="number" name="location_lat" value="{{ old('location_lat') }}" step="0.00000001"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
-                            <input type="number" name="location_lng" value="{{ old('location_lng') }}" step="0.00000001"
+                            <label for="f-location-lng" class="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
+                            <input id="f-location-lng" type="number" name="location_lng" value="{{ old('location_lng') }}" step="0.00000001"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">URL Maps</label>
-                        <input type="url" name="maps_url" value="{{ old('maps_url') }}" placeholder="https://maps.google.com/..."
+                        <label for="f-maps-url" class="block text-sm font-medium text-gray-700 mb-1">URL Maps</label>
+                        <input id="f-maps-url" type="url" name="maps_url" value="{{ old('maps_url') }}" placeholder="https://maps.google.com/..."
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('maps_url') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Gambar Unggulan</label>
-                        <input type="file" name="feature_image" accept="image/*"
+                        <label for="f-feature-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar Unggulan</label>
+                        <input id="f-feature-image" type="file" name="feature_image" accept="image/*"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Ukuran: 1200x675px (16:9). Max: 2MB</p>
                         @error('feature_image') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
-                        <select name="status" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-status" class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
+                        <select id="f-status" name="status" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="upcoming" {{ old('status', 'upcoming') == 'upcoming' ? 'selected' : '' }}>Akan Datang</option>
                             <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>Aktif</option>
                             <option value="completed" {{ old('status') == 'completed' ? 'selected' : '' }}>Selesai (Arsip)</option>

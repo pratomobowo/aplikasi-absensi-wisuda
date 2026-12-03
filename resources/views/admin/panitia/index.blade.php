@@ -18,10 +18,10 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <form method="GET" class="flex flex-col md:flex-row md:items-end gap-4">
                     <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
-                        <select name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-graduation-event-id" class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
+                        <select id="f-graduation-event-id" name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             @foreach($events as $item)
-                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->format('d M Y') }})</option>
+                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->locale('id')->isoFormat('D MMM YYYY') }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -85,7 +85,7 @@
                                         </form>
                                     </td>
                                     <td class="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">
-                                        {{ $item->terakhir_masuk_at ? $item->terakhir_masuk_at->format('d M Y H:i') : 'Belum pernah' }}
+                                        {{ $item->terakhir_masuk_at ? $item->terakhir_masuk_at->locale('id')->isoFormat('D MMM YYYY HH.mm') : 'Belum pernah' }}
                                     </td>
                                     <td class="px-4 py-4 text-sm whitespace-nowrap">
                                         <form action="{{ route('admin.panitia.destroy', $item) }}" method="POST" class="inline">

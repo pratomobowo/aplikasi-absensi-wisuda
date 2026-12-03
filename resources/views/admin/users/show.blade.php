@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail User')
+@section('title', 'Detail Pengguna')
 
 @section('content')
     <div class="max-w-2xl mx-auto">
         <div class="flex items-center mb-6">
             <a href="{{ route('admin.users.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Detail User</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Detail Pengguna</h1>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -31,16 +31,16 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-sm text-gray-600">Dibuat</span>
-                    <span class="text-sm font-medium text-gray-900">{{ $user->created_at->format('d M Y, H:i') }}</span>
+                    <span class="text-sm font-medium text-gray-900">{{ $user->created_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-sm text-gray-600">Diperbarui</span>
-                    <span class="text-sm font-medium text-gray-900">{{ $user->updated_at->format('d M Y, H:i') }}</span>
+                    <span class="text-sm font-medium text-gray-900">{{ $user->updated_at->locale('id')->isoFormat('D MMM YYYY, HH.mm') }}</span>
                 </div>
             </div>
 
             <div class="mt-6 flex items-center space-x-3">
-                <a href="{{ route('admin.users.edit', $user) }}" class="px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700">Edit</a>
+                <a href="{{ route('admin.users.edit', $user) }}" class="px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700">Ubah</a>
                 <a href="{{ route('admin.users.index') }}" class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50">Kembali</a>
             </div>
         </div>

@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Preview Data SIAKAD')
+@section('title', 'Pratinjau Data SIAKAD')
 
 @section('content')
     <div class="space-y-6">
         <div class="flex items-center justify-between">
             <div class="flex items-center">
                 <a href="{{ route('admin.siakad-sync.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Preview Data SIAKAD</h1>
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Pratinjau Data SIAKAD</h1>
             </div>
         </div>
 
@@ -39,11 +39,11 @@
                 </div>
                 <div class="text-center">
                     <p class="text-sm text-gray-600">Sudah Ada (diperbarui)</p>
-                    <p class="text-2xl font-bold text-yellow-600">{{ $summary['existing'] }}</p>
+                    <p class="text-2xl font-bold text-amber-700">{{ $summary['existing'] }}</p>
                 </div>
                 <div class="text-center">
                     <p class="text-sm text-gray-600">Baru</p>
-                    <p class="text-2xl font-bold text-green-600">{{ $summary['new'] }}</p>
+                    <p class="text-2xl font-bold text-green-700">{{ $summary['new'] }}</p>
                 </div>
             </div>
         </div>
@@ -200,11 +200,11 @@
                         </label>
                         <label class="flex items-center">
                             <input type="checkbox" name="download_photo" value="1" checked class="h-4 w-4 text-primary-600 border-gray-300 rounded">
-                            <span class="ml-2 text-sm text-gray-700">Download foto untuk mahasiswa yang belum punya foto</span>
+                            <span class="ml-2 text-sm text-gray-700">Unduh foto untuk wisudawan yang belum punya foto</span>
                         </label>
                         <label class="flex items-center">
                             <input type="checkbox" name="overwrite_photo" value="1" class="h-4 w-4 text-primary-600 border-gray-300 rounded">
-                            <span class="ml-2 text-sm text-gray-700">Download ulang juga foto yang sudah ada (menimpa foto lama, proses lebih lama)</span>
+                            <span class="ml-2 text-sm text-gray-700">Unduh ulang juga foto yang sudah ada (menimpa foto lama, proses lebih lama)</span>
                         </label>
                     </div>
 

@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Tambah Mahasiswa')
+@section('title', 'Tambah Wisudawan')
 
 @section('content')
     <div class="max-w-2xl mx-auto">
         <div class="flex items-center mb-6">
             <a href="{{ route('admin.mahasiswa.index') }}" class="text-sm text-gray-600 hover:text-gray-900 mr-4">&larr; Kembali</a>
-            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tambah Mahasiswa</h1>
+            <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tambah Wisudawan</h1>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -26,44 +26,44 @@
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">NPM *</label>
-                        <input type="text" name="npm" value="{{ old('npm') }}" required
+                        <label for="f-npm" class="block text-sm font-medium text-gray-700 mb-1">NPM *</label>
+                        <input id="f-npm" type="text" name="npm" value="{{ old('npm') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Hanya huruf kapital dan angka (contoh: 1112197004)</p>
                         @error('npm') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama *</label>
-                        <input type="text" name="nama" value="{{ old('nama') }}" required
+                        <label for="f-nama" class="block text-sm font-medium text-gray-700 mb-1">Nama *</label>
+                        <input id="f-nama" type="text" name="nama" value="{{ old('nama') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('nama') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Program Studi *</label>
-                        <input type="text" name="program_studi" value="{{ old('program_studi') }}" required
+                        <label for="f-program-studi" class="block text-sm font-medium text-gray-700 mb-1">Program Studi *</label>
+                        <input id="f-program-studi" type="text" name="program_studi" value="{{ old('program_studi') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('program_studi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Fakultas *</label>
-                        <input type="text" name="fakultas" value="{{ old('fakultas') }}" required
+                        <label for="f-fakultas" class="block text-sm font-medium text-gray-700 mb-1">Fakultas *</label>
+                        <input id="f-fakultas" type="text" name="fakultas" value="{{ old('fakultas') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('fakultas') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">IPK *</label>
-                        <input type="number" name="ipk" value="{{ old('ipk') }}" step="0.01" min="0" max="4" required
+                        <label for="f-ipk" class="block text-sm font-medium text-gray-700 mb-1">IPK *</label>
+                        <input id="f-ipk" type="number" name="ipk" value="{{ old('ipk') }}" step="0.01" min="0" max="4" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('ipk') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Yudisium</label>
-                        <select name="yudisium" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-yudisium" class="block text-sm font-medium text-gray-700 mb-1">Yudisium</label>
+                        <select id="f-yudisium" name="yudisium" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Pilih Yudisium</option>
                             <option value="Cum Laude" {{ old('yudisium') == 'Cum Laude' ? 'selected' : '' }}>Cum Laude (Dengan Pujian)</option>
                             <option value="Sangat Memuaskan" {{ old('yudisium') == 'Sangat Memuaskan' ? 'selected' : '' }}>Sangat Memuaskan</option>
@@ -73,55 +73,55 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input type="email" name="email" value="{{ old('email') }}"
+                        <label for="f-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input id="f-email" type="email" name="email" value="{{ old('email') }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Telepon</label>
-                        <input type="tel" name="phone" value="{{ old('phone') }}"
+                        <label for="f-phone" class="block text-sm font-medium text-gray-700 mb-1">Telepon</label>
+                        <input id="f-phone" type="tel" name="phone" value="{{ old('phone') }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('phone') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
-                        <select name="graduation_event_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-graduation-event-id" class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
+                        <select id="f-graduation-event-id" name="graduation_event_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Belum ditentukan</option>
                             @foreach($events as $event)
-                                <option value="{{ $event->id }}" @selected((string) old('graduation_event_id', '') === (string) $event->id)>{{ $event->name }} ({{ $event->date->format('d M Y') }})</option>
+                                <option value="{{ $event->id }}" @selected((string) old('graduation_event_id', '') === (string) $event->id)>{{ $event->name }} ({{ $event->date->locale('id')->isoFormat('D MMM YYYY') }})</option>
                             @endforeach
                         </select>
                         @error('graduation_event_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Kursi</label>
-                        <input type="text" name="nomor_kursi" value="{{ old('nomor_kursi') }}"
+                        <label for="f-nomor-kursi" class="block text-sm font-medium text-gray-700 mb-1">Nomor Kursi</label>
+                        <input id="f-nomor-kursi" type="text" name="nomor_kursi" value="{{ old('nomor_kursi') }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('nomor_kursi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Judul Skripsi</label>
-                        <textarea name="judul_skripsi" rows="3"
+                        <label for="f-judul-skripsi" class="block text-sm font-medium text-gray-700 mb-1">Judul Skripsi</label>
+                        <textarea id="f-judul-skripsi" name="judul_skripsi" rows="3"
                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">{{ old('judul_skripsi') }}</textarea>
                         @error('judul_skripsi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
-                        <input type="password" name="password" required
+                        <label for="f-password" class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+                        <input id="f-password" type="password" name="password" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Default: sama dengan NPM jika dikosongkan</p>
                         @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Foto Wisuda</label>
-                        <input type="file" name="foto_wisuda" accept="image/*"
+                        <label for="f-foto-wisuda" class="block text-sm font-medium text-gray-700 mb-1">Foto Wisuda</label>
+                        <input id="f-foto-wisuda" type="file" name="foto_wisuda" accept="image/*"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG. Max: 2MB</p>
                         @error('foto_wisuda') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror

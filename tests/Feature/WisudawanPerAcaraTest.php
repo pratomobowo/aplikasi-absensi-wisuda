@@ -111,7 +111,7 @@ class WisudawanPerAcaraTest extends TestCase
         $this->actingAs($admin)->get(route('admin.mahasiswa.index'))
             ->assertOk()
             ->assertSee('ANDI LAMA')->assertSee('CITRA BARU')->assertSee('FAJAR TANPA JADWAL')
-            ->assertSee('Wisuda XXII (' . $this->lama->date->format('d M Y') . ') - 2 wisudawan');
+            ->assertSee('Wisuda XXII (' . $this->lama->date->locale('id')->isoFormat('D MMM YYYY') . ') - 2 wisudawan');
 
         $this->actingAs($admin)->get(route('admin.mahasiswa.index', ['graduation_event_id' => $this->lama->id]))
             ->assertOk()

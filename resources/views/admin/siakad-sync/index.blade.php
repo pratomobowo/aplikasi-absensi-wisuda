@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Sinkron Data SIAKAD</h1>
         </div>
 
@@ -28,10 +28,10 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-600">Dengan Foto</p>
-                        <p class="text-3xl font-bold text-green-600 mt-1">{{ number_format($stats['with_photo']) }}</p>
+                        <p class="text-3xl font-bold text-green-700 mt-1">{{ number_format($stats['with_photo']) }}</p>
                     </div>
                     <div class="p-3 bg-green-50 rounded-lg">
-                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                     </div>
@@ -95,7 +95,7 @@
                         </div>
                         <div>
                             <button type="submit" class="w-full md:w-auto px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700">
-                                Preview Data
+                                Pratinjau Data
                             </button>
                         </div>
                     </div>
@@ -112,8 +112,8 @@
                     @csrf
                     <div class="flex flex-col md:flex-row gap-4 items-start md:items-end">
                         <div class="w-full md:w-80">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">NPM / NIM *</label>
-                            <input type="text" name="nim" required 
+                            <label for="f-nim" class="block text-sm font-medium text-gray-700 mb-1">NPM / NIM *</label>
+                            <input id="f-nim" type="text" name="nim" required 
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                                    placeholder="Contoh: 2112217019">
                             <p class="text-xs text-gray-500 mt-1">Masukkan NPM mahasiswa yang ingin di-sync</p>
@@ -122,7 +122,7 @@
                             <label class="flex items-center">
                                 <input type="checkbox" name="download_photo" value="1" checked
                                        class="h-4 w-4 text-primary-600 border-gray-300 rounded">
-                                <span class="ml-2 text-sm text-gray-700">Download foto</span>
+                                <span class="ml-2 text-sm text-gray-700">Unduh foto</span>
                             </label>
                             <label class="flex items-center">
                                 <input type="checkbox" name="create_event" value="1" checked
@@ -192,32 +192,34 @@
             <div class="px-6 py-4 border-b border-gray-100">
                 <h2 class="text-lg font-semibold text-gray-900">Distribusi per Program Studi</h2>
             </div>
-            <table class="w-full">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Program Studi</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Jumlah</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase w-1/2">Distribusi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse($stats['by_prodi'] as $prodi)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $prodi->program_studi }}</td>
-                            <td class="px-6 py-4 text-sm text-gray-600 text-right">{{ $prodi->total }}</td>
-                            <td class="px-6 py-4">
-                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                    <div class="bg-primary-600 h-2 rounded-full" style="width: {{ $stats['total_mahasiswa'] > 0 ? ($prodi->total / $stats['total_mahasiswa'] * 100) : 0 }}%"></div>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
                         <tr>
-                            <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">Belum ada data wisudawan</td>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Program Studi</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Jumlah</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase w-1/2">Distribusi</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        @forelse($stats['by_prodi'] as $prodi)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $prodi->program_studi }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600 text-right">{{ $prodi->total }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-primary-600 h-2 rounded-full" style="width: {{ $stats['total_mahasiswa'] > 0 ? ($prodi->total / $stats['total_mahasiswa'] * 100) : 0 }}%"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">Belum ada data wisudawan</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Info Card -->

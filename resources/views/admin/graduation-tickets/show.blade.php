@@ -48,7 +48,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-sm text-gray-600">Tanggal</span>
-                        <span class="text-sm font-medium text-gray-900">{{ $graduationTicket->graduationEvent->date->format('d M Y') }}</span>
+                        <span class="text-sm font-medium text-gray-900">{{ $graduationTicket->graduationEvent->date->locale('id')->isoFormat('D MMM YYYY') }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-sm text-gray-600">Waktu</span>
@@ -85,7 +85,7 @@
                 </button>
                 <a href="https://wa.me/?text={{ urlencode('Halo ' . $graduationTicket->mahasiswa->nama . "\n\nSelamat! Anda telah terdaftar untuk mengikuti " . $graduationTicket->graduationEvent->name . ".\n\nSilakan akses undangan digital Anda melalui link berikut:\n" . route('invitation.show', $graduationTicket->magic_link_token) . "\n\nTunjukkan QR code pada halaman undangan saat acara berlangsung.\n\nTerima kasih.") }}" 
                    target="_blank"
-                   class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                   class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800">
                     Kirim WhatsApp
                 </a>
                 <a href="{{ route('invitation.show', $graduationTicket->magic_link_token) }}" target="_blank"

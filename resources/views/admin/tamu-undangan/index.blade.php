@@ -4,19 +4,19 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Tamu Undangan</h1>
                 <p class="text-sm text-gray-600 mt-1">Undangan resmi untuk pejabat, senat, dan mitra. Satu tamu satu QR, hanya untuk kehadiran.</p>
             </div>
             @if($event)
-                <div class="flex items-center space-x-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('admin.tamu-undangan.create', ['graduation_event_id' => $event->id]) }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                         + Tambah Tamu
                     </a>
                     <a href="{{ route('admin.tamu-undangan.export', ['graduation_event_id' => $event->id] + request()->only(['kategori', 'status', 'search'])) }}"
-                       class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" title="Berisi tautan undangan tiap tamu untuk dibagikan">
-                        Export Excel + Link
+                       class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800" title="Berisi tautan undangan tiap tamu untuk dibagikan">
+                        Ekspor Excel + tautan
                     </a>
                 </div>
             @endif
@@ -35,11 +35,11 @@
                 </div>
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
                     <p class="text-sm text-gray-600">Sudah Hadir</p>
-                    <p class="text-2xl font-bold text-green-600">{{ $stats['hadir'] }}</p>
+                    <p class="text-2xl font-bold text-green-700">{{ $stats['hadir'] }}</p>
                 </div>
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
                     <p class="text-sm text-gray-600">Belum Hadir</p>
-                    <p class="text-2xl font-bold text-yellow-600">{{ $stats['belum'] }}</p>
+                    <p class="text-2xl font-bold text-amber-700">{{ $stats['belum'] }}</p>
                 </div>
             </div>
 
@@ -49,13 +49,13 @@
                     @csrf
                     <input type="hidden" name="graduation_event_id" value="{{ $event->id }}">
                     <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Import dari Excel ke acara: {{ $event->name }}</label>
-                        <input type="file" name="file" accept=".xlsx,.xls,.csv" required
+                        <label for="f-file" class="block text-sm font-medium text-gray-700 mb-1">Impor dari Excel ke acara: {{ $event->name }}</label>
+                        <input id="f-file" type="file" name="file" accept=".xlsx,.xls,.csv" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         @error('file') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Import</button>
-                    <a href="{{ route('admin.tamu-undangan.template') }}" class="px-4 py-2 text-primary-600 hover:text-primary-700">Download Template</a>
+                    <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Impor</button>
+                    <a href="{{ route('admin.tamu-undangan.template') }}" class="px-4 py-2 text-primary-600 hover:text-primary-700">Unduh template</a>
                 </form>
                 <p class="text-xs text-gray-500 mt-2">Tamu dengan nama dan instansi yang sama akan diperbarui, tidak digandakan, sehingga link dan QR yang sudah dibagikan tetap berlaku.</p>
             </div>
@@ -64,21 +64,21 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <form method="GET" class="flex flex-col md:flex-row md:items-end gap-4">
                     <div class="md:w-72">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
-                        <select name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-graduation-event-id" class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
+                        <select id="f-graduation-event-id" name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             @foreach($events as $item)
-                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->format('d M Y') }})</option>
+                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->locale('id')->isoFormat('D MMM YYYY') }})</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Cari</label>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama, jabatan, instansi"
+                        <label for="f-search" class="block text-sm font-medium text-gray-700 mb-1">Cari</label>
+                        <input id="f-search" type="text" name="search" value="{{ request('search') }}" placeholder="Nama, jabatan, instansi"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                     </div>
                     <div class="md:w-44">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
-                        <select name="kategori" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-kategori" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                        <select id="f-kategori" name="kategori" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Semua</option>
                             @foreach(\App\Models\TamuUndangan::KATEGORI as $kunci => $label)
                                 <option value="{{ $kunci }}" @selected(request('kategori') === $kunci)>{{ $label }} ({{ $stats['per_kategori'][$kunci]['total'] ?? 0 }})</option>
@@ -86,15 +86,15 @@
                         </select>
                     </div>
                     <div class="md:w-40">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Kehadiran</label>
-                        <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-status" class="block text-sm font-medium text-gray-700 mb-1">Kehadiran</label>
+                        <select id="f-status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Semua</option>
                             <option value="hadir" @selected(request('status') === 'hadir')>Sudah hadir</option>
                             <option value="belum" @selected(request('status') === 'belum')>Belum hadir</option>
                         </select>
                     </div>
-                    <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Filter</button>
-                    <a href="{{ route('admin.tamu-undangan.index', ['graduation_event_id' => $event->id]) }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Reset</a>
+                    <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Terapkan</button>
+                    <a href="{{ route('admin.tamu-undangan.index', ['graduation_event_id' => $event->id]) }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Atur ulang</a>
                 </form>
             </div>
 
@@ -147,7 +147,7 @@
                                                 <button type="submit" class="text-green-700 hover:text-green-900">Tandai hadir</button>
                                             @endif
                                         </form>
-                                        <a href="{{ route('admin.tamu-undangan.edit', $tamu) }}" class="ml-3 text-primary-700 hover:text-primary-900">Edit</a>
+                                        <a href="{{ route('admin.tamu-undangan.edit', $tamu) }}" class="ml-3 text-primary-700 hover:text-primary-900">Ubah</a>
                                         <form action="{{ route('admin.tamu-undangan.destroy', $tamu) }}" method="POST" class="inline ml-3">
                                             @csrf
                                             @method('DELETE')

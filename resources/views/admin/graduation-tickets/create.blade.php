@@ -15,8 +15,8 @@
 
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Mahasiswa *</label>
-                        <select name="mahasiswa_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-mahasiswa-id" class="block text-sm font-medium text-gray-700 mb-1">Mahasiswa *</label>
+                        <select id="f-mahasiswa-id" name="mahasiswa_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Pilih Mahasiswa</option>
                             @foreach(\App\Models\Mahasiswa::pluck('nama', 'id') as $id => $nama)
                                 <option value="{{ $id }}" {{ old('mahasiswa_id') == $id ? 'selected' : '' }}>{{ $nama }}</option>
@@ -26,8 +26,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda *</label>
-                        <select name="graduation_event_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-graduation-event-id" class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda *</label>
+                        <select id="f-graduation-event-id" name="graduation_event_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Pilih Acara</option>
                             @foreach(\App\Models\GraduationEvent::pluck('name', 'id') as $id => $name)
                                 <option value="{{ $id }}" {{ old('graduation_event_id') == $id ? 'selected' : '' }}>{{ $name }}</option>

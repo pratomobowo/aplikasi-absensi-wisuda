@@ -24,7 +24,7 @@
             <!-- Stats -->
             <div id="stats-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 hidden">
                 <div class="text-center p-4 bg-green-50 rounded-lg">
-                    <p class="text-2xl font-bold text-green-600" id="stat-created">0</p>
+                    <p class="text-2xl font-bold text-green-700" id="stat-created">0</p>
                     <p class="text-xs text-gray-600">Baru</p>
                 </div>
                 <div class="text-center p-4 bg-blue-50 rounded-lg">

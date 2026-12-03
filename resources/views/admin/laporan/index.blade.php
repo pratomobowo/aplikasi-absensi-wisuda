@@ -9,16 +9,16 @@
     @endphp
 
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Laporan Acara</h1>
                 <p class="text-sm text-gray-600 mt-1">Kehadiran wisudawan, tamu undangan, dan konsumsi satu acara di satu halaman.</p>
             </div>
             @if($event)
-                <div class="flex items-center space-x-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <a href="{{ route('admin.laporan.export', ['graduation_event_id' => $event->id]) }}"
-                       class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700" title="Satu berkas berisi lembar Rekap, Wisudawan, Tamu, dan Konsumsi">
-                        Export Excel
+                       class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800" title="Satu berkas berisi lembar Rekap, Wisudawan, Tamu, dan Konsumsi">
+                        Ekspor Excel
                     </a>
                     <a href="{{ route('admin.laporan.pdf', ['graduation_event_id' => $event->id]) }}"
                        class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700" title="Ringkasan, rekap program studi, dan daftar tamu">
@@ -41,10 +41,10 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <form method="GET" class="flex flex-col md:flex-row md:items-end gap-4">
                     <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
-                        <select name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-graduation-event-id" class="block text-sm font-medium text-gray-700 mb-1">Acara Wisuda</label>
+                        <select id="f-graduation-event-id" name="graduation_event_id" onchange="this.form.submit()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             @foreach($events as $item)
-                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->format('d M Y') }})</option>
+                                <option value="{{ $item->id }}" @selected($item->id === $event->id)>{{ $item->name }} ({{ $item->date->locale('id')->isoFormat('D MMM YYYY') }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -95,7 +95,7 @@
                     <p class="text-2xl font-bold text-gray-900">
                         {{ $ringkasan['konsumsi']['pagi'] }}
                         <span class="text-sm font-medium text-gray-500">pagi</span>
-                        <span class="text-gray-300">/</span>
+                        <span class="text-gray-500" aria-hidden="true">/</span>
                         {{ $ringkasan['konsumsi']['siang'] }}
                         <span class="text-sm font-medium text-gray-500">siang</span>
                     </p>
@@ -157,7 +157,7 @@
             </div>
 
             <!-- Daftar nama -->
-            <div id="daftar" class="flex items-center space-x-3">
+            <div id="daftar" class="flex flex-wrap items-center gap-3">
                 <a href="{{ route('admin.laporan.index', ['graduation_event_id' => $event->id]) }}#daftar"
                    class="px-4 py-2 rounded-lg {{ $tab === 'wisudawan' ? 'bg-primary-600 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50' }}">
                     Wisudawan ({{ $ringkasan['wisudawan']['total'] - $ringkasan['arsip']['total'] }})
@@ -175,14 +175,14 @@
                         <input type="hidden" name="tab" value="tamu">
                     @endif
                     <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Cari</label>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ $tab === 'tamu' ? 'Nama, jabatan, instansi' : 'Nama atau NPM' }}"
+                        <label for="f-search" class="block text-sm font-medium text-gray-700 mb-1">Cari</label>
+                        <input id="f-search" type="text" name="search" value="{{ request('search') }}" placeholder="{{ $tab === 'tamu' ? 'Nama, jabatan, instansi' : 'Nama atau NPM' }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                     </div>
                     @if($tab === 'wisudawan')
                         <div class="md:w-72">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Program Studi</label>
-                            <select name="prodi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                            <label for="f-prodi" class="block text-sm font-medium text-gray-700 mb-1">Program Studi</label>
+                            <select id="f-prodi" name="prodi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                                 <option value="">Semua</option>
                                 @foreach($ringkasan['prodi']->pluck('program_studi')->unique() as $nama)
                                     <option value="{{ $nama }}" @selected(request('prodi') === $nama)>{{ $nama }}</option>
@@ -191,15 +191,15 @@
                         </div>
                     @endif
                     <div class="md:w-40">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Kehadiran</label>
-                        <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <label for="f-status" class="block text-sm font-medium text-gray-700 mb-1">Kehadiran</label>
+                        <select id="f-status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Semua</option>
                             <option value="hadir" @selected(request('status') === 'hadir')>Sudah hadir</option>
                             <option value="belum" @selected(request('status') === 'belum')>Belum hadir</option>
                         </select>
                     </div>
-                    <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Filter</button>
-                    <a href="{{ route('admin.laporan.index', ['graduation_event_id' => $event->id] + ($tab === 'tamu' ? ['tab' => 'tamu'] : [])) }}#daftar" class="px-4 py-2 text-gray-600 hover:text-gray-800">Reset</a>
+                    <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Terapkan</button>
+                    <a href="{{ route('admin.laporan.index', ['graduation_event_id' => $event->id] + ($tab === 'tamu' ? ['tab' => 'tamu'] : [])) }}#daftar" class="px-4 py-2 text-gray-600 hover:text-gray-800">Atur ulang</a>
                 </form>
             </div>
 
@@ -246,47 +246,49 @@
                             </tbody>
                         </table>
                     @else
-                        <table class="w-full">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jabatan / Instansi</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kursi</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kehadiran</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dicatat Oleh</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-200">
-                                @forelse($tamu as $item)
-                                    <tr class="hover:bg-gray-50 align-top">
-                                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $item->nama }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-600">
-                                            {{ $item->jabatan ?? '-' }}
-                                            @if($item->instansi)<span class="block text-xs text-gray-500">{{ $item->instansi }}</span>@endif
-                                        </td>
-                                        <td class="px-6 py-4">
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">{{ $item->kategori_label }}</span>
-                                        </td>
-                                        <td class="px-6 py-4 text-sm text-gray-600">{{ $item->nomor_kursi ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm whitespace-nowrap">
-                                            @if($item->sudahHadir())
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Hadir {{ $item->hadir_at->format('H:i') }}</span>
-                                            @else
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Belum hadir</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-6 py-4 text-sm text-gray-600">{{ $item->sudahHadir() ? ($item->scanner->name ?? '-') : '-' }}</td>
-                                    </tr>
-                                @empty
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
                                     <tr>
-                                        <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
-                                            Tidak ada tamu yang cocok. Tamu undangan dikelola di menu Tamu Undangan.
-                                        </td>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jabatan / Instansi</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kursi</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kehadiran</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dicatat Oleh</th>
                                     </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    @forelse($tamu as $item)
+                                        <tr class="hover:bg-gray-50 align-top">
+                                            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $item->nama }}</td>
+                                            <td class="px-6 py-4 text-sm text-gray-600">
+                                                {{ $item->jabatan ?? '-' }}
+                                                @if($item->instansi)<span class="block text-xs text-gray-500">{{ $item->instansi }}</span>@endif
+                                            </td>
+                                            <td class="px-6 py-4">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">{{ $item->kategori_label }}</span>
+                                            </td>
+                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $item->nomor_kursi ?? '-' }}</td>
+                                            <td class="px-6 py-4 text-sm whitespace-nowrap">
+                                                @if($item->sudahHadir())
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Hadir {{ $item->hadir_at->format('H:i') }}</span>
+                                                @else
+                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Belum hadir</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $item->sudahHadir() ? ($item->scanner->name ?? '-') : '-' }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="px-6 py-10 text-center text-sm text-gray-500">
+                                                Tidak ada tamu yang cocok. Tamu undangan dikelola di menu Tamu Undangan.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
                     @endif
                 </div>
             </div>

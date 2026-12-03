@@ -4,10 +4,10 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Preview Buku Wisuda</h1>
-                <p class="text-sm text-gray-600 mt-1">{{ $event->name }} - {{ $event->date->format('d M Y') }}</p>
+                <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Pratinjau Buku Wisuda</h1>
+                <p class="text-sm text-gray-600 mt-1">{{ $event->name }} - {{ $event->date->locale('id')->isoFormat('D MMM YYYY') }}</p>
             </div>
             <div class="flex space-x-3">
                 <a href="{{ route('admin.buku-wisuda.index') }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">
@@ -17,7 +17,7 @@
                     <form action="{{ route('admin.buku-wisuda.publish', $bukuWisuda) }}" method="POST" class="inline">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <button type="submit" class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800">
                             Publish Buku
                         </button>
                     </form>
@@ -58,7 +58,7 @@
                             </span>
                         </p>
                         @if($bukuWisuda->generated_at)
-                            <p class="text-sm text-gray-600">Digenerate pada: {{ $bukuWisuda->generated_at->format('d M Y H:i') }}</p>
+                            <p class="text-sm text-gray-600">Digenerate pada: {{ $bukuWisuda->generated_at->locale('id')->isoFormat('D MMM YYYY HH.mm') }}</p>
                         @endif
                         @if($bukuWisuda->generated_by)
                             <p class="text-sm text-gray-600">Oleh: {{ $bukuWisuda->generated_by }}</p>
@@ -94,11 +94,11 @@
                     }
                 @endphp
                 <div class="bg-green-50 p-4 rounded-lg">
-                    <p class="text-sm text-green-600 font-medium">Dengan Foto</p>
+                    <p class="text-sm text-green-700 font-medium">Dengan Foto</p>
                     <p class="text-2xl font-bold text-green-900">{{ $withPhotoCount }}</p>
                 </div>
                 <div class="bg-yellow-50 p-4 rounded-lg">
-                    <p class="text-sm text-yellow-600 font-medium">Tanpa Foto</p>
+                    <p class="text-sm text-amber-700 font-medium">Tanpa Foto</p>
                     <p class="text-2xl font-bold text-yellow-900">{{ $withoutPhotoCount }}</p>
                 </div>
                 <div class="bg-blue-50 p-4 rounded-lg">
