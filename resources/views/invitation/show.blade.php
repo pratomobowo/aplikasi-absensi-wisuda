@@ -105,7 +105,9 @@
                 </div>
             @endif
 
-            <section class="kehadiran">
+            {{-- Dua sisi: penjelasan dan tombol unduh di kiri, QR di kanan (menumpuk di HP). --}}
+            <section class="kehadiran dua-sisi">
+                <div class="teks">
                 <h2>
                     <span class="ikon" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
@@ -116,21 +118,18 @@
                     QR Code Absensi &amp; Konsumsi
                 </h2>
                 <p class="petunjuk">Tunjukkan QR Code ini kepada panitia saat absensi pagi dan pengambilan konsumsi sore.</p>
+                <a class="tombol unduh" href="{{ route('invitation.download', ['token' => $token]) }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+                    Unduh undangan
+                </a>
+                </div>
 
                 <div class="kotak">
                     <div class="kode">
                         <img src="{{ $qrCodes['mahasiswa'] }}" alt="QR Code absensi dan konsumsi untuk {{ $mahasiswa->nama }}">
                     </div>
-                    <div class="label">
-                        <strong>Wisudawan</strong>
-                        <span>Absensi &amp; Konsumsi</span>
-                    </div>
                 </div>
             </section>
-
-            <div class="aksi">
-                <a class="tombol" href="{{ route('invitation.download', ['token' => $token]) }}">Unduh undangan (PDF)</a>
-            </div>
 
             <div class="catatan">
                 <p>Catatan</p>

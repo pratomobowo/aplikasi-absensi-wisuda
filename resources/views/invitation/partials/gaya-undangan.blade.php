@@ -122,6 +122,12 @@
         .kehadiran .label span { display: block; font-size: 12px; color: #fee2e2; }
         .kehadiran .tercatat { color: #15803d; font-weight: 500; font-size: 14px; margin-top: 16px; }
 
+        /* Varian dua sisi (undangan wisudawan): teks dan tombol unduh di kiri, kartu QR di kanan. */
+        .kehadiran.dua-sisi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center; }
+        .kehadiran.dua-sisi .kotak { margin: 0; }
+        .kehadiran.dua-sisi .kode { margin-bottom: 0; }
+        .kehadiran .tombol.unduh { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; }
+
         .peta { margin-top: 26px; }
         .peta p { font-size: 14px; color: var(--redup); margin-bottom: 8px; }
         .peta iframe { display: block; width: 100%; height: 300px; border: 1px solid var(--garis); }
@@ -162,6 +168,9 @@
             .rincian div { grid-template-columns: 104px 1fr; gap: 12px; }
             .kehadiran h2 { font-size: 18px; }
             .kehadiran .kode img { width: 208px; }
+            .kehadiran.dua-sisi { grid-template-columns: minmax(0, 1fr); gap: 0; }
+            .kehadiran.dua-sisi .kotak { margin: 20px auto 0; }
+            .kehadiran .tombol.unduh { display: flex; justify-content: center; }
             .penerima .foto { width: 90px; height: 110px; padding: 4px; }
             .tombol { display: block; text-align: center; padding: 13px 22px; }
         }
