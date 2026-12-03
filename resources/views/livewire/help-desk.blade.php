@@ -1,89 +1,50 @@
-<div>
-    <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute -top-40 -right-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-        </div>
-        <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div class="inline-flex items-center px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-white text-sm font-semibold mb-6 border border-white/20">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-                Panduan Resmi
-            </div>
-            <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4 leading-tight">
-                {{ $title }}
+@php
+    $tombolUtama = 'inline-flex h-12 items-center justify-center rounded-md bg-accent px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong';
+@endphp
+
+<main>
+    <section class="border-b border-line bg-surface pt-16 lg:pt-20">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+            <p class="text-sm font-semibold uppercase tracking-[0.05em] text-accent-strong">Layout wisuda</p>
+            <h1 class="mt-3 max-w-3xl text-balance font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.01em] text-ink sm:text-5xl">
+                {{ $layout?->title ?? ($acara ? 'Layout '.$acara->name : 'Layout wisuda') }}
             </h1>
-            <p class="text-lg sm:text-xl text-brand-50 max-w-2xl mx-auto leading-relaxed">
-                Panduan lengkap pelaksanaan wisuda
+            <p class="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-ink-muted">
+                @if ($acara)
+                    Denah dan panduan pelaksanaan {{ $acara->name }},
+                    {{ $acara->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }} di {{ $acara->location_name }}.
+                @else
+                    Denah dan panduan pelaksanaan wisuda diumumkan bersama jadwal acara berikutnya.
+                @endif
             </p>
-            @if($downloadUrl)
-            <div class="mt-6 flex items-center justify-center gap-4">
-                <a href="{{ $downloadUrl }}" download
-                   class="inline-flex items-center px-5 py-2.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white font-medium rounded-xl hover:bg-white/20 transition-all duration-200">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    Download PDF
-                </a>
-            </div>
+            @if ($layout)
+                <div class="mt-8">
+                    <a href="{{ $layout->url }}" download class="{{ $tombolUtama }}">Unduh PDF<span class="sr-only"> {{ $layout->title }}</span></a>
+                </div>
             @endif
         </div>
     </section>
 
-    @if($pdfUrl)
-    <!-- Flipbook Section -->
-    <section class="bg-gray-100 py-8">
-        <div class="max-w-6xl mx-auto px-4">
-            <!-- DearFlip Flipbook Container -->
-            <div id="flipbook-container" style="width: 100%; height: 75vh; background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
-                <div class="flex items-center justify-center h-full">
-                    <div class="text-center text-gray-500">
-                        <div class="animate-spin mb-4">
-                            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
-                            </svg>
-                        </div>
-                        <p>Memuat Flipbook...</p>
-                    </div>
+    @if ($layout)
+        <section aria-label="Pratinjau layout" class="bg-white">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+                <div id="flipbook-container" class="flex h-[75vh] w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-surface">
+                    <p class="text-ink-muted">Memuat layout…</p>
                 </div>
+                <p class="mt-4 text-center text-sm text-ink-muted">Geser atau klik tepi halaman untuk berpindah halaman. Gunakan tombol zoom untuk memperbesar.</p>
             </div>
-
-            <!-- Navigation Hint -->
-            <div class="mt-4 text-center text-sm text-gray-500">
-                <p>Klik atau swipe untuk navigasi halaman • Gunakan tombol zoom untuk memperbesar</p>
-            </div>
-        </div>
-    </section>
+        </section>
     @else
-    <!-- No Layout Uploaded -->
-    <section class="bg-gray-100 py-16">
-        <div class="max-w-4xl mx-auto px-4 text-center">
-            <div class="bg-white rounded-xl shadow-sm p-12">
-                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-                <h3 class="text-xl font-semibold text-gray-900 mb-2">Layout Wisuda Belum Tersedia</h3>
-                <p class="text-gray-600">Layout panduan wisuda akan segera tersedia.</p>
+        <section class="bg-white">
+            <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+                <h2 class="font-serif text-2xl font-semibold text-ink">Layout belum tersedia</h2>
+                <p class="mt-2 max-w-xl leading-relaxed text-ink-muted">
+                    {{ $acara ? 'Layout untuk '.$acara->name.' belum diunggah panitia. Silakan cek kembali menjelang hari acara.' : 'Layout akan diunggah panitia setelah jadwal wisuda berikutnya ditetapkan.' }}
+                </p>
             </div>
-        </div>
-    </section>
+        </section>
     @endif
-
-    <!-- Footer Banner -->
-    <section class="bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 py-8">
-        <div class="max-w-4xl mx-auto px-4 text-center text-white">
-            <div class="flex items-center justify-center gap-3 mb-4">
-                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-                <span class="text-xs font-bold tracking-widest uppercase">Universitas Sangga Buana YPKP</span>
-                <div class="w-2 h-2 rounded-full bg-amber-400"></div>
-            </div>
-            <h3 class="text-xl font-bold mb-2">Selamat kepada seluruh Wisudawan/Wisudawati!</h3>
-            <p class="text-brand-100 text-sm">Wisuda XXIII · Gelombang I · Tahun Akademik 2025/2026 · Bandung</p>
-        </div>
-    </section>
-</div>
+</main>
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('vendor/dflip/css/dflip.min.css') }}">
@@ -109,7 +70,7 @@
     });
 
     function initializeFlipbook() {
-        const pdfUrl = "{{ $pdfUrl }}";
+        const pdfUrl = @json($layout?->url);
         const container = document.getElementById('flipbook-container');
         
         if (!container) {

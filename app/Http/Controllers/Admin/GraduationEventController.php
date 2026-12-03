@@ -66,6 +66,17 @@ class GraduationEventController extends Controller
         return view('admin.graduation-events.edit', compact('graduationEvent'));
     }
 
+    /**
+     * Konten halaman publik acara: susunan acara, rundown, dan video dress code.
+     */
+    public function konten(GraduationEvent $graduationEvent)
+    {
+        return view('admin.graduation-events.konten', [
+            'graduationEvent' => $graduationEvent,
+            'publik' => GraduationEvent::publik(),
+        ]);
+    }
+
     public function update(UpdateGraduationEventRequest $request, GraduationEvent $graduationEvent)
     {
         $data = $request->validated();

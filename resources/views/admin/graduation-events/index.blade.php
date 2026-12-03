@@ -96,6 +96,7 @@
                                 </form>
                                 <a href="{{ route('admin.graduation-events.export-tickets', $event) }}" class="text-green-600 hover:text-green-800">Export</a>
                                 <a href="{{ route('admin.graduation-events.edit', $event) }}" class="text-primary-600 hover:text-primary-800">Edit</a>
+                                <a href="{{ route('admin.graduation-events.konten', $event) }}" class="text-primary-600 hover:text-primary-800">Konten publik</a>
                                 <form action="{{ route('admin.graduation-events.destroy', $event) }}" method="POST" class="inline">
                                     @csrf
                                     @method('DELETE')

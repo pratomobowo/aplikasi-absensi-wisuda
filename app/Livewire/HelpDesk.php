@@ -2,33 +2,30 @@
 
 namespace App\Livewire;
 
+use App\Models\GraduationEvent;
 use App\Models\LayoutWisuda;
 use Livewire\Component;
 
+/**
+ * Halaman publik Layout Wisuda: PDF layout milik acara terdekat.
+ */
 class HelpDesk extends Component
 {
-    public $pdfUrl;
-    public $downloadUrl;
-    public $title;
+    public ?GraduationEvent $acara = null;
 
-    public function mount()
+    public ?LayoutWisuda $layout = null;
+
+    public function mount(): void
     {
-        $layout = LayoutWisuda::first();
-        
-        if ($layout) {
-            $this->pdfUrl = $layout->url;
-            $this->downloadUrl = $layout->url;
-            $this->title = $layout->title;
-        } else {
-            $this->pdfUrl = null;
-            $this->downloadUrl = null;
-            $this->title = 'Layout Wisuda';
-        }
+        $this->acara = GraduationEvent::publik();
+        $this->layout = $this->acara?->layoutWisuda;
     }
 
     public function render()
     {
         return view('livewire.help-desk')
-            ->layout('layouts.public');
+            ->layout('layouts.public')
+            ->layoutData(['bodyClass' => 'bg-white', 'footerClass' => ''])
+            ->title('Layout Wisuda - E-Wisuda '.config('kampus.nama'));
     }
 }

@@ -125,6 +125,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/graduation-events/{graduation_event}/set-status', [GraduationEventController::class, 'setStatus'])->name('graduation-events.set-status');
         Route::post('/graduation-events/{graduation_event}/generate-tickets', [GraduationEventController::class, 'generateTickets'])->name('graduation-events.generate-tickets');
         Route::get('/graduation-events/{graduation_event}/export-tickets', [GraduationEventController::class, 'exportTickets'])->name('graduation-events.export-tickets');
+        Route::get('/graduation-events/{graduation_event}/konten', [GraduationEventController::class, 'konten'])->name('graduation-events.konten');
         Route::resource('graduation-events', GraduationEventController::class);
 
         // Graduation Tickets

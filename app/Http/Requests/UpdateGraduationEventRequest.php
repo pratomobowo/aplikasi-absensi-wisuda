@@ -29,6 +29,7 @@ class UpdateGraduationEventRequest extends FormRequest
             'location_address' => ['required', 'string'],
             'location_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'location_lng' => ['nullable', 'numeric', 'between:-180,180'],
+            'maps_url' => ['nullable', 'url', 'max:2048'],
             'is_active' => ['boolean'],
             'status' => ['required', 'in:upcoming,active,completed'],
         ];

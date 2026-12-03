@@ -3,16 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class LayoutWisuda extends Model
 {
     protected $fillable = [
+        'graduation_event_id',
         'title',
         'filename',
         'original_filename',
         'file_size',
     ];
+
+    public function acara(): BelongsTo
+    {
+        return $this->belongsTo(GraduationEvent::class, 'graduation_event_id');
+    }
 
     public function getUrlAttribute()
     {

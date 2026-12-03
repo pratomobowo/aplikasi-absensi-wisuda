@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'E-Wisuda Universitas Sangga Buana YPKP')
+@section('title', 'E-Wisuda '.config('kampus.nama'))
 @section('body_class', 'bg-white')
 @section('footer_class', '')
 
@@ -16,15 +16,18 @@
     $tombolUtama = 'inline-flex h-12 items-center justify-center rounded-md bg-accent px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-accent-strong';
     $tombolKedua = 'inline-flex h-12 items-center justify-center rounded-md border border-ink/25 px-6 text-base font-semibold text-ink transition-colors duration-150 hover:bg-ink/5';
 
-    $videoId = '1pk6rar3ifQ3Wvm8656RZILGwqjIZOMMp';
+    $video = $acara?->videoDresscode();
 
     $tautan = [
         ['url' => url('/data-wisudawan'), 'judul' => 'Daftar wisudawan', 'isi' => 'Cari nama, program studi, dan judul skripsi wisudawan.'],
         ['url' => url('/alur-wisuda'), 'judul' => 'Alur wisuda', 'isi' => 'Urutan acara resmi, dari pembukaan sampai selesai.'],
         ['url' => url('/buku-wisuda'), 'judul' => 'Buku wisuda', 'isi' => 'Unduh buku wisuda digital per periode.'],
         ['url' => url('/help-desk'), 'judul' => 'Layout wisuda', 'isi' => 'Panduan pelaksanaan dan denah, dibaca di layar atau diunduh.'],
-        ['url' => 'https://drive.google.com/file/d/1GJgvqFiFWBrjLsFdLLTkCXXjA4pm73gi/view?usp=sharing', 'judul' => 'Rundown acara', 'isi' => 'Susunan waktu acara. Dibuka di Google Drive.', 'luar' => true],
     ];
+
+    if ($acara?->rundown_url) {
+        $tautan[] = ['url' => $acara->rundown_url, 'judul' => 'Rundown acara', 'isi' => 'Susunan waktu acara dari panitia. Dibuka di tab baru.', 'luar' => true];
+    }
 @endphp
 
 @section('content')
@@ -35,7 +38,7 @@
             <div class="{{ $acara ? 'lg:col-span-7' : 'lg:col-span-9' }}">
                 <p class="text-sm font-semibold uppercase tracking-[0.05em] text-accent-strong">{{ $acara ? 'Wisuda berikutnya' : 'E-Wisuda' }}</p>
                 <h1 class="mt-3 text-balance font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.01em] text-ink sm:text-5xl">
-                    {{ $acara ? $acara->name : 'Wisuda Universitas Sangga Buana YPKP' }}
+                    {{ $acara ? $acara->name : 'Wisuda '.config('kampus.nama') }}
                 </h1>
                 <p class="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-ink-muted">
                     Wisudawan masuk untuk mengunduh undangan dan QR Code kehadiran. Daftar wisudawan, alur acara, dan buku wisuda terbuka untuk umum.
@@ -123,6 +126,7 @@
     </section>
 
     {{-- Tata cara dan dress code --}}
+    @if ($video)
     <section aria-labelledby="judul-dresscode" class="border-t border-line bg-surface">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
             <div class="lg:col-span-5">
@@ -130,22 +134,22 @@
                 <p class="mt-3 max-w-md text-pretty leading-relaxed text-ink-muted">
                     Wisudawan wajib mengikuti dress code yang ditetapkan universitas. Ketentuannya dijelaskan di video ini.
                 </p>
-                <a href="https://drive.google.com/file/d/{{ $videoId }}/view" target="_blank" rel="noopener" class="mt-4 inline-block font-semibold text-accent-strong underline underline-offset-4 hover:text-ink">
-                    Buka video di Google Drive<span class="sr-only"> (tab baru)</span>
+                <a href="{{ $video['url'] }}" target="_blank" rel="noopener" class="mt-4 inline-block font-semibold text-accent-strong underline underline-offset-4 hover:text-ink">
+                    Buka video di {{ $video['jenis'] === 'youtube' ? 'YouTube' : 'Google Drive' }}<span class="sr-only"> (tab baru)</span>
                 </a>
             </div>
 
-            {{-- Pemutar Google Drive baru dimuat setelah tombol ditekan. --}}
+            {{-- Pemutar video baru dimuat setelah tombol ditekan. --}}
             <div class="lg:col-span-7" x-data="{ putar: false }">
                 <div class="relative aspect-video overflow-hidden rounded-lg bg-ink outline-1 -outline-offset-1 outline-black/10">
                     <template x-if="putar">
                         <iframe x-init="$el.focus()" class="absolute inset-0 h-full w-full"
-                                src="https://drive.google.com/file/d/{{ $videoId }}/preview"
+                                src="{{ $video['embed'] }}"
                                 title="Video tata cara dan dress code wisuda" allow="autoplay; fullscreen" allowfullscreen></iframe>
                     </template>
 
                     <button x-show="! putar" type="button" @click="putar = true" class="group absolute inset-0 flex items-center justify-center">
-                        <img src="https://drive.google.com/thumbnail?id={{ $videoId }}&sz=w1280" alt="" loading="lazy" referrerpolicy="no-referrer"
+                        <img src="{{ $video['thumbnail'] }}" alt="" loading="lazy" referrerpolicy="no-referrer"
                              onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
                         <span class="absolute inset-0 bg-ink/40 transition-colors duration-150 group-hover:bg-ink/30"></span>
                         <span class="relative inline-flex items-center gap-2 rounded-full bg-white py-3 pl-4 pr-6 text-base font-semibold text-ink shadow-lg">
@@ -159,5 +163,6 @@
             </div>
         </div>
     </section>
+    @endif
 </main>
 @endsection

@@ -12,15 +12,8 @@ class PageController extends Controller
      */
     public function welcome(): View
     {
-        // Acara terdekat yang belum lewat dan belum ditutup; tanpa itu halaman depan tampil umum.
-        $acara = GraduationEvent::query()
-            ->notArchived()
-            ->whereDate('date', '>=', today())
-            ->orderBy('date')
-            ->orderBy('id')
-            ->first();
-
-        return view('welcome', ['acara' => $acara]);
+        // Tanpa acara publik halaman depan tampil umum.
+        return view('welcome', ['acara' => GraduationEvent::publik()]);
     }
 
     /**
@@ -28,7 +21,7 @@ class PageController extends Controller
      */
     public function alurWisuda(): View
     {
-        return view('alur-wisuda');
+        return view('alur-wisuda', ['acara' => GraduationEvent::publik()]);
     }
 
     /**

@@ -1,9 +1,21 @@
+@php
+    // Satu daftar menu untuk navbar, menu mobile, dan footer.
+    $menuPublik = [
+        ['/', 'Beranda'],
+        ['data-wisudawan', 'Data Wisudawan'],
+        ['alur-wisuda', 'Alur Wisuda'],
+        ['buku-wisuda', 'Buku Wisuda'],
+        ['help-desk', 'Layout Wisuda'],
+    ];
+    $menuAktif = fn (string $jalur) => request()->is($jalur) || ($jalur !== '/' && request()->is($jalur.'/*'));
+    $kampus = config('kampus');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'E-Wisuda Universitas Sangga Buana YPKP')</title>
+    <title>@hasSection('title')@yield('title')@else{{ $title ?? 'E-Wisuda '.$kampus['nama'] }}@endif</title>
     <meta name="description" content="Portal wisuda Universitas Sangga Buana YPKP: jadwal dan tempat acara, daftar wisudawan, alur acara, buku wisuda, dan undangan wisudawan.">
     <meta name="author" content="Universitas Sangga Buana YPKP">
 
@@ -32,7 +44,7 @@
 
     @stack('styles')
 </head>
-<body class="@yield('body_class', 'bg-gray-50') font-sans text-ink antialiased"
+<body class="@yield('body_class', $bodyClass ?? 'bg-gray-50') font-sans text-ink antialiased"
       x-data="{
           mobileMenuOpen: false,
           bukaMenu() { this.mobileMenuOpen = true; this.$nextTick(() => this.$refs.tombolTutup.focus()) },
@@ -54,11 +66,9 @@
                 </a>
 
                 <nav aria-label="Utama" class="hidden h-full items-stretch gap-1 lg:flex">
-                    <x-nav-link href="{{ url('/') }}" :active="request()->is('/')">Beranda</x-nav-link>
-                    <x-nav-link href="{{ url('/data-wisudawan') }}">Data Wisudawan</x-nav-link>
-                    <x-nav-link href="{{ url('/alur-wisuda') }}">Alur Wisuda</x-nav-link>
-                    <x-nav-link href="{{ url('/buku-wisuda') }}">Buku Wisuda</x-nav-link>
-                    <x-nav-link href="{{ url('/help-desk') }}">Layout Wisuda</x-nav-link>
+                    @foreach ($menuPublik as [$jalur, $label])
+                        <x-nav-link href="{{ url($jalur) }}" :active="$menuAktif($jalur)">{{ $label }}</x-nav-link>
+                    @endforeach
                 </nav>
 
                 <div class="hidden lg:block">
@@ -89,37 +99,35 @@
             @endif
         </div>
 
-        <footer class="@yield('footer_class', 'mt-16') bg-ink text-line">
+        <footer class="@yield('footer_class', $footerClass ?? 'mt-16') bg-ink text-line">
             <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <div class="grid gap-10 md:grid-cols-12">
                     <div class="md:col-span-5">
                         <img src="{{ asset('logo-ewisuda-putih.png') }}" alt="E-Wisuda Universitas Sangga Buana YPKP" width="2172" height="724" loading="lazy" class="-ml-5 h-16 w-auto">
                         <p class="mt-3 max-w-sm text-sm leading-relaxed">
-                            Jl. PH.H. Mustofa No.68, Cikutra, Kec. Cibeunying Kidul, Kota Bandung, Jawa Barat 40124
+                            {{ $kampus['alamat'] }}
                         </p>
                     </div>
 
                     <nav aria-label="Halaman" class="md:col-span-3">
                         <h2 class="text-sm font-semibold text-white">Halaman</h2>
                         <ul class="mt-3 text-sm">
-                            <li><a href="{{ url('/') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Beranda</a></li>
-                            <li><a href="{{ url('/data-wisudawan') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Data Wisudawan</a></li>
-                            <li><a href="{{ url('/alur-wisuda') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Alur Wisuda</a></li>
-                            <li><a href="{{ url('/buku-wisuda') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Buku Wisuda</a></li>
-                            <li><a href="{{ url('/help-desk') }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">Layout Wisuda</a></li>
+                            @foreach ($menuPublik as [$jalur, $label])
+                                <li><a href="{{ url($jalur) }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">{{ $label }}</a></li>
+                            @endforeach
                         </ul>
                     </nav>
 
                     <div class="md:col-span-4">
                         <h2 class="text-sm font-semibold text-white">Kontak</h2>
                         <ul class="mt-3 text-sm">
-                            <li><a href="mailto:wisuda@usbypkp.ac.id" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">wisuda@usbypkp.ac.id</a></li>
-                            <li><a href="tel:+62227275489" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">+62 22 7275489</a></li>
+                            <li><a href="mailto:{{ $kampus['email'] }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">{{ $kampus['email'] }}</a></li>
+                            <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $kampus['telepon']) }}" class="inline-block py-1.5 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline">{{ $kampus['telepon'] }}</a></li>
                         </ul>
                     </div>
                 </div>
 
-                <p class="mt-10 border-t border-white/15 pt-6 text-sm">&copy; {{ date('Y') }} Universitas Sangga Buana YPKP</p>
+                <p class="mt-10 border-t border-white/15 pt-6 text-sm">&copy; {{ date('Y') }} {{ $kampus['nama'] }}</p>
             </div>
         </footer>
     </div>
@@ -147,14 +155,8 @@
         </div>
 
         <nav aria-label="Menu mobile" class="flex flex-col gap-1 p-3">
-            @foreach ([
-                ['/', 'Beranda'],
-                ['data-wisudawan', 'Data Wisudawan'],
-                ['alur-wisuda', 'Alur Wisuda'],
-                ['buku-wisuda', 'Buku Wisuda'],
-                ['help-desk', 'Layout Wisuda'],
-            ] as [$jalur, $label])
-                @php($aktif = request()->is($jalur) || request()->is($jalur.'/*'))
+            @foreach ($menuPublik as [$jalur, $label])
+                @php($aktif = $menuAktif($jalur))
                 <a href="{{ url($jalur) }}" @if($aktif) aria-current="page" @endif
                    class="rounded-md px-3 py-3 text-base transition-colors duration-150 hover:bg-surface {{ $aktif ? 'bg-surface font-semibold text-ink' : 'text-ink' }}">{{ $label }}</a>
             @endforeach
