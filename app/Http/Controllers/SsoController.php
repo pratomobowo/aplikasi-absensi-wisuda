@@ -273,7 +273,7 @@ class SsoController extends Controller
     }
 
     /**
-     * Superadmin SSO otomatis menjadi admin aplikasi ini. Peran dibaca dari klaim "peran_sso"
+     * Admin dan superadmin SSO otomatis menjadi admin aplikasi ini. Peran dibaca dari klaim "peran_sso"
      * (satu teks: pengguna, admin, atau superadmin) dan harus persis sama dengan salah satu
      * peran di konfigurasi services.sso.admin_roles.
      *

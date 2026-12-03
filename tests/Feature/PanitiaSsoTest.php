@@ -321,14 +321,17 @@ class PanitiaSsoTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk();
     }
 
-    public function test_hanya_superadmin_sso_yang_otomatis_jadi_admin(): void
+    public function test_admin_dan_superadmin_sso_otomatis_jadi_admin(): void
     {
         $this->masukSso(['sub' => 'a-2', 'peran_sso' => 'SuperAdmin'])->assertRedirect(route('admin.dashboard'));
         auth('web')->logout();
+        $this->masukSso(['sub' => 'a-2b', 'peran_sso' => ' admin '])->assertRedirect(route('admin.dashboard'));
+        $this->assertSame('admin', auth('web')->user()->role);
+        auth('web')->logout();
 
-        // Admin SSO biasa, pengguna, peran mirip, bentuk tak dikenal, dan peran Sevima tidak ikut.
-        $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'admin'])->assertStatus(403);
+        // Pengguna biasa, peran mirip, bentuk tak dikenal, dan peran Sevima tidak ikut.
         $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'pengguna'])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'admin_prodi'])->assertStatus(403);
         $this->masukSso(['sub' => 'a-3', 'peran_sso' => 'superadmin_prodi'])->assertStatus(403);
         $this->masukSso(['sub' => 'a-4', 'peran_sso' => ['pengguna', ['superadmin']]])->assertStatus(403);
         $this->masukSso(['sub' => 'a-5', 'peran_sevima' => 'superadmin'])->assertStatus(403);
@@ -337,10 +340,10 @@ class PanitiaSsoTest extends TestCase
 
     public function test_peran_admin_sso_bisa_diatur_atau_dimatikan(): void
     {
-        config(['services.sso.admin_roles' => 'admin, superadmin']);
-        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'admin'])->assertRedirect(route('admin.dashboard'));
+        config(['services.sso.admin_roles' => 'superadmin']);
+        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'admin'])->assertStatus(403);
+        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'superadmin'])->assertRedirect(route('admin.dashboard'));
         auth('web')->logout();
-        $this->masukSso(['sub' => 'a-6', 'peran_sso' => 'pengguna'])->assertStatus(403);
 
         config(['services.sso.admin_roles' => '']);
         $this->masukSso(['sub' => 'a-7', 'peran_sso' => ''])->assertStatus(403);
