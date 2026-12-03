@@ -153,7 +153,9 @@ class MahasiswaController extends Controller
     {
         $fileName = 'Mahasiswa-' . now()->format('Y-m-d-His') . '.xlsx';
         // Export mengikuti filter yang sedang dipakai di halaman daftar (acara, prodi, pencarian).
-        return Excel::download(new MahasiswaExport($this->filtered($request)), $fileName);
+        $eventId = ctype_digit((string) $request->input('graduation_event_id')) ? (int) $request->input('graduation_event_id') : null;
+
+        return Excel::download(new MahasiswaExport($this->filtered($request), $eventId), $fileName);
     }
 
     public function downloadTemplate()

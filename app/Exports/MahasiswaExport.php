@@ -14,9 +14,25 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
 {
     /**
      * @param  \Illuminate\Database\Eloquent\Builder<Mahasiswa>|null  $query  query yang sudah difilter; null berarti semua mahasiswa
+     * @param  int|null  $eventId  acara yang sedang difilter; link undangan diambil dari tiket acara ini
      */
-    public function __construct(private $query = null)
+    public function __construct(private $query = null, private ?int $eventId = null)
     {
+    }
+
+    /**
+     * Link undangan lengkap: tiket acara yang difilter, lalu tiket acara wisudawan itu,
+     * lalu tiket terbaru. Kosong bila belum punya tiket.
+     */
+    private function linkUndangan(Mahasiswa $mahasiswa): string
+    {
+        $tiket = $mahasiswa->graduationTickets->filter(fn ($t) => ! empty($t->magic_link_token));
+        $acara = $this->eventId ?? $mahasiswa->graduation_event_id;
+
+        $pilihan = ($acara ? $tiket->firstWhere('graduation_event_id', $acara) : null)
+            ?? ($this->eventId ? null : $tiket->sortByDesc('id')->first());
+
+        return $pilihan ? route('invitation.show', ['token' => $pilihan->magic_link_token]) : '';
     }
 
     /**
@@ -27,6 +43,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
     public function collection()
     {
         return ($this->query ?? Mahasiswa::query())->orderBy('nama', 'asc')
+            ->with('graduationTickets:id,mahasiswa_id,graduation_event_id,magic_link_token')
             ->get()
             ->map(function ($mahasiswa) {
                 return [
@@ -39,6 +56,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
                     $mahasiswa->phone ?? '',
                     $mahasiswa->nomor_kursi ?? '',
                     $mahasiswa->judul_skripsi ?? '',
+                    $this->linkUndangan($mahasiswa),
                 ];
             });
     }
@@ -60,6 +78,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
             'phone',
             'nomor_kursi',
             'judul_skripsi',
+            'link_undangan',
         ];
     }
 
