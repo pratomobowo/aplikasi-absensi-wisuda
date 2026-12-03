@@ -125,6 +125,9 @@
         </div>
     </section>
 
+    {{-- Kado kebermanfaatan: hanya tampil bila diaktifkan admin --}}
+    <livewire:kado-kebermanfaatan />
+
     {{-- Tata cara dan dress code --}}
     @if ($video)
     <section aria-labelledby="judul-dresscode" class="border-t border-line bg-surface">

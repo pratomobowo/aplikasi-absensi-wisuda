@@ -16,6 +16,10 @@
             ['admin.buku-wisuda.index', 'admin.buku-wisuda.*', 'Buku Wisuda', 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
             ['admin.layout-wisuda.index', 'admin.layout-wisuda.*', 'Layout Wisuda', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
         ]],
+        ['Kado kebermanfaatan', [
+            ['admin.donasi.index', 'admin.donasi.*', 'Donasi Masuk', 'M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8M2 7h20v5H2zM12 22V7m0 0H7.5a2.5 2.5 0 112.5-2.5C10 6 12 7 12 7zm0 0h4.5A2.5 2.5 0 1014 4.5C14 6 12 7 12 7z'],
+            ['admin.program-donasi.index', 'admin.program-donasi.*', 'Program & Rekening', 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
+        ]],
         ['Hari-H', [
             ['admin.attendance.index', 'admin.attendance.*', 'Kehadiran', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
             ['admin.konsumsi.index', 'admin.konsumsi.*', 'Konsumsi', 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'],

@@ -65,7 +65,9 @@ return [
 
     'temporary_file_upload' => [
         'disk' => null,        // Example: 'local', 's3'              | Default: 'default'
-        'rules' => ['file', 'mimes:pdf,jpg,jpeg,png,xls,xlsx,csv', 'max:1000000'], // Allow PDF, images, and Excel files up to 1000MB
+        // Unggahan sementara dibatasi 12 MB: formulir kado kebermanfaatan di beranda terbuka untuk umum.
+        // Batas akhir tiap formulir tetap diperiksa di komponennya (bukti transfer 5 MB, foto 2 MB).
+        'rules' => ['file', 'mimes:pdf,jpg,jpeg,png,webp,xls,xlsx,csv', 'max:12288'],
         'directory' => null,   // Example: 'tmp'                      | Default: 'livewire-tmp'
         'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...

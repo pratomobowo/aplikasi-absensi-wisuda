@@ -189,6 +189,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->except('show')
             ->parameters(['tamu-undangan' => 'tamu']);
 
+        // Kado kebermanfaatan: donasi masuk, program, dan rekening
+        Route::get('/donasi', [\App\Http\Controllers\Admin\DonasiController::class, 'index'])->name('donasi.index');
+        Route::get('/donasi/{donasi}', [\App\Http\Controllers\Admin\DonasiController::class, 'show'])->name('donasi.show');
+        Route::get('/donasi/{donasi}/bukti', [\App\Http\Controllers\Admin\DonasiController::class, 'bukti'])->name('donasi.bukti');
+        Route::post('/donasi/{donasi}/status', [\App\Http\Controllers\Admin\DonasiController::class, 'status'])->name('donasi.status');
+        Route::post('/donasi/{donasi}/ucapan', [\App\Http\Controllers\Admin\DonasiController::class, 'ucapan'])->name('donasi.ucapan');
+        Route::put('/program-donasi/pengaturan', [\App\Http\Controllers\Admin\ProgramDonasiController::class, 'pengaturan'])->name('program-donasi.pengaturan');
+        Route::resource('program-donasi', \App\Http\Controllers\Admin\ProgramDonasiController::class)
+            ->only(['index', 'create', 'edit', 'destroy'])
+            ->parameters(['program-donasi' => 'program']);
+
         // Siakad Sync
         Route::get('/siakad-sync', [SiakadSyncController::class, 'index'])->name('siakad-sync.index');
         Route::post('/siakad-sync/preview', [SiakadSyncController::class, 'preview'])->name('siakad-sync.preview');
