@@ -43,7 +43,7 @@ class AttendanceService
         self::ERROR_INVALID_ROLE => 'QR Code tidak valid. Hanya QR Code wisudawan yang dapat digunakan',
         self::ERROR_TICKET_NOT_FOUND => 'Data tidak ditemukan di database',
         self::ERROR_TICKET_EXPIRED => 'Tiket sudah kadaluarsa',
-        self::ERROR_DUPLICATE => 'Sudah melakukan absensi sebelumnya',
+        self::ERROR_DUPLICATE => 'Sudah tercatat hadir sebelumnya',
         self::ERROR_DATABASE => 'Terjadi kesalahan database. Silakan coba lagi',
         self::ERROR_TRANSACTION_FAILED => 'Gagal menyimpan data. Silakan coba lagi',
         self::ERROR_SYSTEM => 'Terjadi kesalahan sistem. Silakan coba lagi',
@@ -482,11 +482,23 @@ class AttendanceService
                 'ticket_id' => $data['ticket_id'],
                 'role' => $data['role'],
             ]);
-            return $this->buildValidationError(
+            $error = $this->buildValidationError(
                 self::ERROR_DUPLICATE,
                 'duplicate_check',
                 ['ticket_id' => $data['ticket_id'], 'role' => $data['role']]
             );
+
+            // Sebut nama dan jam hadirnya, supaya petugas tahu orang ini sudah beres, bukan gagal.
+            $hadirPada = Attendance::where('graduation_ticket_id', $data['ticket_id'])
+                ->where('role', $data['role'])
+                ->value('scanned_at');
+
+            if ($hadirPada && $ticket->mahasiswa) {
+                $error['message'] = $ticket->mahasiswa->nama . ' sudah tercatat hadir pukul '
+                    . \Illuminate\Support\Carbon::parse($hadirPada)->format('H:i');
+            }
+
+            return $error;
         }
         
         Log::debug('AttendanceService: Validation Step 5 passed - No duplicate found');

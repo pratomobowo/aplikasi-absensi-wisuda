@@ -35,7 +35,8 @@ class ScannerAutoResetTest extends TestCase
             'name' => 'Test Graduation',
             'date' => now()->addDays(1),
             'time' => '10:00:00',
-            'location' => 'Test Location',
+            'location_name' => 'Test Location',
+            'location_address' => 'Test Address',
             'is_active' => true,
         ]);
 
@@ -45,14 +46,11 @@ class ScannerAutoResetTest extends TestCase
             'nama' => 'Test Student',
             'program_studi' => 'Test Program',
             'fakultas' => 'Test Faculty',
+            'ipk' => 3.5,
         ]);
 
         // Create ticket
-        $this->ticket = GraduationTicket::create([
-            'graduation_event_id' => $this->event->id,
-            'mahasiswa_id' => $this->mahasiswa->id,
-            'qr_code' => 'test_qr_code',
-        ]);
+        $this->ticket = app(\App\Services\TicketService::class)->createTicket($this->mahasiswa, $this->event);
     }
 
     /** @test */
@@ -140,8 +138,8 @@ class ScannerAutoResetTest extends TestCase
         // Verify status changed to success
         $component->assertSet('status', 'success');
 
-        // Verify auto-reset event was dispatched with 3 second delay
-        $component->assertDispatched('scanner-auto-reset', delay: 3000);
+        // Scanner kembali siap 300 ms setelah hasil tampil, supaya antrean scan cepat
+        $component->assertDispatched('scanner-auto-reset', delay: 300);
     }
 
     /** @test */
@@ -169,8 +167,8 @@ class ScannerAutoResetTest extends TestCase
         $component->assertSet('status', 'error');
         $component->assertSet('errorMessage', 'QR Code tidak valid');
 
-        // Verify auto-reset event was dispatched with 3 second delay
-        $component->assertDispatched('scanner-auto-reset', delay: 3000);
+        // Scanner kembali siap 300 ms setelah hasil tampil, supaya antrean scan cepat
+        $component->assertDispatched('scanner-auto-reset', delay: 300);
     }
 
     /** @test */

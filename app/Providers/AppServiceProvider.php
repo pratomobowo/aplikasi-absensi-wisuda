@@ -58,9 +58,14 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
-        // Rate limiter for magic link access (10 requests per minute per IP)
+        // Undangan dibuka dari WiFi gedung dan jaringan seluler yang berbagi satu IP, jadi
+        // batas per IP saja akan menolak tamu di gerbang. Token 64 karakter acak tidak bisa
+        // ditebak; batas per token dan batas IP yang longgar cukup untuk menahan bot.
         RateLimiter::for('invitation', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip());
+            return [
+                Limit::perMinute(30)->by('token:' . $request->route('token')),
+                Limit::perMinute(600)->by('ip:' . $request->ip()),
+            ];
         });
 
         // Rate limiter for scanner API (30 requests per minute per user)

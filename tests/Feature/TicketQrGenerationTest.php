@@ -14,7 +14,8 @@ class TicketQrGenerationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_generate_qr_tokens_returns_v2_tokens_for_all_roles(): void
+    /** Sejak pendamping dihapus, satu tiket hanya punya satu QR: milik wisudawan. */
+    public function test_generate_qr_tokens_returns_v2_token_for_mahasiswa_only(): void
     {
         $event = GraduationEvent::create([
             'name' => 'Wisuda Test',
@@ -45,16 +46,13 @@ class TicketQrGenerationTest extends TestCase
         ]);
 
         $tokens = app(TicketService::class)->generateQRTokens($ticket);
-        $qrCodeService = app(QRCodeService::class);
+        $data = app(QRCodeService::class)->decryptQRData($tokens['mahasiswa']);
 
-        foreach (['mahasiswa', 'pendamping1', 'pendamping2'] as $role) {
-            $data = $qrCodeService->decryptQRData($tokens[$role]);
-
-            $this->assertSame($ticket->id, $data['ticket_id']);
-            $this->assertSame($role, $data['role']);
-            $this->assertSame($event->id, $data['event_id']);
-            $this->assertSame(2, $data['version']);
-            $this->assertFalse($data['_legacy']);
-        }
+        $this->assertSame(['mahasiswa'], array_keys($tokens));
+        $this->assertSame($ticket->id, $data['ticket_id']);
+        $this->assertSame('mahasiswa', $data['role']);
+        $this->assertSame($event->id, $data['event_id']);
+        $this->assertSame(2, $data['version']);
+        $this->assertFalse($data['_legacy']);
     }
 }

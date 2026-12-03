@@ -13,6 +13,9 @@ use App\Models\User;
 
 class KonsumsiService
 {
+    public const ERROR_ALL_DONE = 'ERROR_KONSUMSI_ALL_DONE';
+    public const ERROR_TERLALU_CEPAT = 'ERROR_KONSUMSI_TERLALU_CEPAT';
+
     /**
      * Error code constants
      */
@@ -117,6 +120,22 @@ class KonsumsiService
                         'reason' => 'success',
                     ];
                 } elseif ($isSiangScan) {
+                    // Jatah siang baru bisa diambil setelah jeda, supaya QR yang tertahan
+                    // di depan kamera tidak menghabiskan dua jatah sekaligus.
+                    $bolehSiang = $ticket->konsumsi_pagi_at->copy()
+                        ->addMinutes((int) config('scanner.konsumsi_jeda_menit', 60));
+
+                    if (now()->lt($bolehSiang)) {
+                        return [
+                            'success' => false,
+                            'message' => ($ticket->mahasiswa->nama ?? 'Wisudawan') . ' sudah mengambil konsumsi pagi pukul '
+                                . $ticket->konsumsi_pagi_at->format('H:i') . '. Jatah siang mulai pukul '
+                                . $bolehSiang->format('H:i') . '.',
+                            'data' => null,
+                            'reason' => self::ERROR_TERLALU_CEPAT,
+                        ];
+                    }
+
                     // Second scan = siang
                     $ticket->update([
                         'konsumsi_siang_at' => now(),

@@ -49,6 +49,20 @@
         </div>
     </div>
 
+    <!-- Pemberitahuan sudah tercatat (bawah): bukan kegagalan, orangnya sudah beres -->
+    <div id="info-toast" wire:ignore role="status" class="hidden fixed bottom-4 left-4 right-4 z-50 rounded-xl bg-amber-800 px-5 py-4 text-white shadow-2xl animate-slide-in-up md:right-auto md:w-96">
+        <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold">Sudah tercatat</p>
+                <p id="info-message" class="mt-1 text-sm text-white/90"></p>
+            </div>
+            <button type="button" aria-label="Tutup pemberitahuan" onclick="document.getElementById('info-toast').classList.add('hidden')" class="-m-2 rounded-md p-2 text-white/80 hover:text-white">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
+
     <!-- Kepala halaman: sama untuk semua keadaan -->
     <header class="border-b border-line bg-white">
         <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
@@ -194,19 +208,27 @@
                                 @php
                                     $nama = $scan['mahasiswa_name'] ?? null;
                                     $nama = ($nama === null || $nama === 'Unknown') ? 'Tanpa nama' : $nama;
+                                    $jenis = $scan['success'] ? 'sukses' : (($scan['sudah_tercatat'] ?? false) ? 'sudah' : 'gagal');
+                                    $gaya = [
+                                        'sukses' => ['baris' => 'border-green-600 bg-green-50', 'ikon' => 'text-green-700', 'judul' => 'text-green-900', 'teks' => 'text-green-800'],
+                                        'sudah' => ['baris' => 'border-amber-500 bg-amber-50', 'ikon' => 'text-amber-800', 'judul' => 'text-amber-950', 'teks' => 'text-amber-900'],
+                                        'gagal' => ['baris' => 'border-red-600 bg-red-50', 'ikon' => 'text-red-700', 'judul' => 'text-red-900', 'teks' => 'text-red-800'],
+                                    ][$jenis];
                                 @endphp
-                                <li class="flex items-start gap-3 border-l-4 px-5 py-3 {{ $scan['success'] ? 'border-green-600 bg-green-50' : 'border-red-600 bg-red-50' }}">
-                                    @if($scan['success'])
-                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-green-700" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                <li class="flex items-start gap-3 border-l-4 px-5 py-3 {{ $gaya['baris'] }}">
+                                    @if($jenis === 'sukses')
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 {{ $gaya['ikon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                    @elseif($jenis === 'sudah')
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 {{ $gaya['ikon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
                                     @else
-                                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-700" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                                        <svg class="mt-0.5 h-5 w-5 shrink-0 {{ $gaya['ikon'] }}" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
                                     @endif
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                                            <p class="break-words text-sm font-semibold {{ $scan['success'] ? 'text-green-900' : 'text-red-900' }}">{{ $nama }}</p>
-                                            <span class="text-xs tabular-nums {{ $scan['success'] ? 'text-green-800' : 'text-red-800' }}">{{ $scan['timestamp'] ?? '-' }}</span>
+                                            <p class="break-words text-sm font-semibold {{ $gaya['judul'] }}">{{ $nama }}</p>
+                                            <span class="text-xs tabular-nums {{ $gaya['teks'] }}">{{ $scan['timestamp'] ?? '-' }}</span>
                                         </div>
-                                        <p class="mt-0.5 text-xs {{ $scan['success'] ? 'text-green-800' : 'text-red-800' }}">
+                                        <p class="mt-0.5 text-xs {{ $gaya['teks'] }}">
                                             {{ $scan['role_label'] ?? 'Peserta' }} <span aria-hidden="true">·</span> {{ $scan['message'] }}
                                         </p>
                                     </div>
@@ -279,6 +301,17 @@
             </div>
         </main>
 
+    @elseif($status === 'error' && $sudahTercatat)
+        <!-- Layar sudah tercatat: orangnya sudah beres, bukan kegagalan -->
+        <main class="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center p-4 md:p-6">
+            <div role="status" class="w-full rounded-2xl border-4 border-amber-500 bg-amber-50 p-6 text-center shadow-lg md:p-8">
+                <svg class="mx-auto h-16 w-16 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <h2 class="mt-3 font-serif text-2xl font-semibold text-amber-950">Sudah tercatat</h2>
+                <p class="mt-2 text-base leading-relaxed text-ink">{{ $errorMessage }}</p>
+                <p class="mt-4 text-sm text-amber-900">Scanner segera siap lagi…</p>
+            </div>
+        </main>
+
     @elseif($status === 'error')
         <!-- Layar gagal -->
         <main class="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center p-4 md:p-6">
@@ -286,7 +319,7 @@
                 <svg class="mx-auto h-16 w-16 text-red-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <h2 class="mt-3 font-serif text-2xl font-semibold text-red-900">Tidak tercatat</h2>
                 <p class="mt-2 text-base leading-relaxed text-ink">{{ $errorMessage }}</p>
-                <p class="mt-4 text-sm text-red-800">Scanner siap lagi dalam 3 detik…</p>
+                <p class="mt-4 text-sm text-red-800">Scanner segera siap lagi…</p>
             </div>
         </main>
     @endif
@@ -347,7 +380,8 @@
 @endpush
 
 @push('scripts')
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{{-- Disimpan di server sendiri supaya scanner tetap jalan walau CDN lambat atau diblokir WiFi gedung. --}}
+<script src="{{ asset('js/html5-qrcode-2.3.8.min.js') }}"></script>
 
 <script>
 document.addEventListener('livewire:initialized', () => {
@@ -355,10 +389,11 @@ document.addEventListener('livewire:initialized', () => {
     let isProcessing = false;
     let resetTimeout = null;
 
-    // Frontend duplicate prevention cache (5 second TTL)
-    // Prevents same QR code from being scanned twice within 5 seconds
-    const recentScans = new Map(); // Format: { qrData: timestamp }
-    const DUPLICATE_PREVENTION_TTL_MS = 5000; // 5 seconds
+    // QR yang sama di mode yang sama diabaikan selama 10 detik, supaya QR yang masih
+    // ditahan di depan kamera setelah berhasil tidak memunculkan pesan berulang.
+    // Kuncinya mode + QR, jadi pindah ke mode konsumsi tetap bisa langsung memindai.
+    const recentScans = new Map(); // Format: { 'mode|qrData': timestamp }
+    const DUPLICATE_PREVENTION_TTL_MS = 10000;
 
 
     /**
@@ -422,65 +457,36 @@ document.addEventListener('livewire:initialized', () => {
     setInterval(cleanupExpiredScans, DUPLICATE_PREVENTION_TTL_MS);
 
     /**
-     * Show success notification toast
-     * @param {string} message - Message to display
+     * Tampilkan satu toast dan sembunyikan toast hasil scan lain, supaya tidak bertumpuk.
+     * Timer lama dibatalkan agar toast baru tidak ikut tertutup lebih awal.
      */
-    function showSuccessToast(message) {
-        const toast = document.getElementById('success-toast');
-        const messageEl = document.getElementById('success-message');
+    const TOAST_HASIL = { success: ['success-toast', 'success-message'], info: ['info-toast', 'info-message'], error: ['error-toast', 'error-message'] };
 
-        if (toast && messageEl) {
-            messageEl.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.remove('animate-slide-out-up');
-            toast.classList.add('animate-slide-in-up');
+    function showToast(type, message) {
+        const [toastId, messageId] = TOAST_HASIL[type] || TOAST_HASIL.error;
 
-            console.log('[Toast] Success toast displayed with message:', message);
-
-            // Auto-hide after 4 seconds
-            const hideTimer = setTimeout(() => {
-                toast.classList.remove('animate-slide-in-up');
-                toast.classList.add('animate-slide-out-up');
-
-                setTimeout(() => {
-                    toast.classList.add('hidden');
-                }, 300);
-            }, 4000);
-
-            // Store timer ID in case we need to cancel it
-            toast.dataset.timeoutId = hideTimer;
+        for (const [id] of Object.values(TOAST_HASIL)) {
+            const lain = document.getElementById(id);
+            if (lain && id !== toastId) {
+                clearTimeout(Number(lain.dataset.timeoutId));
+                lain.classList.add('hidden');
+            }
         }
-    }
 
-    /**
-     * Show error notification toast
-     * @param {string} message - Message to display
-     */
-    function showErrorToast(message) {
-        const toast = document.getElementById('error-toast');
-        const messageEl = document.getElementById('error-message');
+        const toast = document.getElementById(toastId);
+        const messageEl = document.getElementById(messageId);
+        if (!toast || !messageEl) return;
 
-        if (toast && messageEl) {
-            messageEl.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.remove('animate-slide-out-up');
-            toast.classList.add('animate-slide-in-up');
+        clearTimeout(Number(toast.dataset.timeoutId));
+        messageEl.textContent = message;
+        toast.classList.remove('hidden', 'animate-slide-out-up');
+        toast.classList.add('animate-slide-in-up');
 
-            console.log('[Toast] Error toast displayed with message:', message);
-
-            // Auto-hide after 4 seconds
-            const hideTimer = setTimeout(() => {
-                toast.classList.remove('animate-slide-in-up');
-                toast.classList.add('animate-slide-out-up');
-
-                setTimeout(() => {
-                    toast.classList.add('hidden');
-                }, 300);
-            }, 4000);
-
-            // Store timer ID in case we need to cancel it
-            toast.dataset.timeoutId = hideTimer;
-        }
+        toast.dataset.timeoutId = setTimeout(() => {
+            toast.classList.remove('animate-slide-in-up');
+            toast.classList.add('animate-slide-out-up');
+            setTimeout(() => toast.classList.add('hidden'), 300);
+        }, 4000);
     }
 
     // Initialize scanner with comprehensive error handling
@@ -594,8 +600,9 @@ document.addEventListener('livewire:initialized', () => {
     }
     
     function onScanSuccess(decodedText) {
-        // Check for frontend duplicate scan (QR code scanned within last 5 seconds)
-        if (isDuplicateScan(decodedText)) {
+        // Abaikan QR yang sama di mode yang sama dalam 10 detik terakhir
+        const scanKey = @this.scanMode + '|' + decodedText;
+        if (isDuplicateScan(scanKey)) {
             console.log('Scanner: Ignoring duplicate scan detected by frontend cache', {
                 qr_length: decodedText.length,
             });
@@ -617,7 +624,7 @@ document.addEventListener('livewire:initialized', () => {
         console.log('Scanner: QR detected, length=' + decodedText.length);
 
         // Record this scan in the frontend cache
-        recordScan(decodedText);
+        recordScan(scanKey);
         
         // Immediately pause scanner to prevent duplicate scans
         if (html5QrCode) {
@@ -860,13 +867,7 @@ document.addEventListener('livewire:initialized', () => {
         if (notificationMessage && notificationMessage.trim()) {
             console.log('[Notification] ✓ Showing', notificationType, 'toast with message:', notificationMessage);
 
-            if (notificationType === 'success') {
-                console.log('[Notification] Calling showSuccessToast()');
-                showSuccessToast(notificationMessage);
-            } else if (notificationType === 'error') {
-                console.log('[Notification] Calling showErrorToast()');
-                showErrorToast(notificationMessage);
-            }
+            showToast(notificationType, notificationMessage);
         } else {
             console.warn('[Notification] ✗ Message is empty, skipping toast');
         }

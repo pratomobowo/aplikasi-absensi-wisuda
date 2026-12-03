@@ -15,6 +15,16 @@ class Scanner extends Component
     public ?array $scanResult = null;
     public string $errorMessage = '';
 
+    // True bila scan ditolak karena orangnya sudah tercatat: tampil netral, bukan merah.
+    public bool $sudahTercatat = false;
+
+    private const ALASAN_SUDAH_TERCATAT = [
+        AttendanceService::ERROR_DUPLICATE,
+        TamuUndanganService::ERROR_DUPLICATE,
+        KonsumsiService::ERROR_ALL_DONE,
+        KonsumsiService::ERROR_TERLALU_CEPAT,
+    ];
+
     // Dual mode scanning: 'kehadiran' or 'konsumsi'
     public string $scanMode = 'kehadiran';
 
@@ -68,6 +78,7 @@ class Scanner extends Component
                 $this->status = 'error';
                 $this->errorMessage = $pesan;
                 $this->scanResult = null;
+                $this->sudahTercatat = false;
                 $this->dispatch('show-scan-notification', ['type' => 'error', 'message' => $pesan]);
                 $this->dispatch('scanner-auto-reset', delay: 300);
 
@@ -207,6 +218,7 @@ class Scanner extends Component
             $this->status = 'error';
             $this->errorMessage = $result['message'];
             $this->scanResult = null;
+            $this->sudahTercatat = in_array($result['reason'] ?? null, self::ALASAN_SUDAH_TERCATAT, true);
 
             // Log error with details
             Log::warning('Scanner: Scan failed', [
@@ -217,7 +229,7 @@ class Scanner extends Component
                 'service_duration_ms' => $serviceDuration,
             ]);
 
-            $this->recordScanHistory('failed', $result['reason'] ?? null, null, $totalDuration);
+            $this->recordScanHistory('failed', $result['reason'] ?? null, null, $totalDuration, $result['message'] ?? null);
 
             // Dispatch error notification to frontend
             $errorMessage = $result['message'];
@@ -226,7 +238,7 @@ class Scanner extends Component
                 'message' => $errorMessage,
             ]);
 
-            $this->dispatch('show-scan-notification', ['type' => 'error', 'message' => $errorMessage]);
+            $this->dispatch('show-scan-notification', ['type' => $this->sudahTercatat ? 'info' : 'error', 'message' => $errorMessage]);
 
             // Optimized: 300ms reset for faster scanning
             $this->dispatch('scanner-auto-reset', delay: 300);
@@ -367,6 +379,7 @@ class Scanner extends Component
             $this->status = 'error';
             $this->errorMessage = $result['message'];
             $this->scanResult = null;
+            $this->sudahTercatat = in_array($result['reason'] ?? null, self::ALASAN_SUDAH_TERCATAT, true);
 
             // Log error with details
             Log::warning('Scanner: Konsumsi - Scan failed', [
@@ -377,7 +390,7 @@ class Scanner extends Component
                 'service_duration_ms' => $serviceDuration,
             ]);
 
-            $this->recordScanHistory('failed', $result['reason'] ?? null, null, $totalDuration);
+            $this->recordScanHistory('failed', $result['reason'] ?? null, null, $totalDuration, $result['message'] ?? null);
 
             // Dispatch error notification to frontend
             $errorMessage = $result['message'];
@@ -386,7 +399,7 @@ class Scanner extends Component
                 'message' => $errorMessage,
             ]);
 
-            $this->dispatch('show-scan-notification', ['type' => 'error', 'message' => $errorMessage]);
+            $this->dispatch('show-scan-notification', ['type' => $this->sudahTercatat ? 'info' : 'error', 'message' => $errorMessage]);
 
             // Optimized: 300ms reset for faster scanning
             $this->dispatch('scanner-auto-reset', delay: 300);
@@ -438,6 +451,7 @@ class Scanner extends Component
         // Clear all state completely before returning to ready
         $this->scanResult = null;
         $this->errorMessage = '';
+        $this->sudahTercatat = false;
         
         // Set status to ready as the final step
         $this->status = 'ready';
@@ -503,6 +517,7 @@ class Scanner extends Component
         // 2. Clear result and error data
         $this->scanResult = null;
         $this->errorMessage = '';
+        $this->sudahTercatat = false;
         
         // 3. Set status to ready as final step
         $this->status = 'ready';
@@ -563,7 +578,7 @@ class Scanner extends Component
      * @param float $duration Duration in milliseconds
      * @return void
      */
-    private function recordScanHistory(string $result, ?string $reason, ?array $data, float $duration): void
+    private function recordScanHistory(string $result, ?string $reason, ?array $data, float $duration, ?string $pesan = null): void
     {
         $scanner = Auth::user();
         $isSuccess = $result === 'success';
@@ -610,7 +625,8 @@ class Scanner extends Component
                 'message_before_match' => $message,
             ]);
 
-            $message = match($reason) {
+            // Pesan dari service sama dengan yang tampil di toast; peta di bawah hanya cadangan.
+            $message = $pesan ?: match($reason) {
                 // Validation errors (from Scanner)
                 'empty_data' => 'QR Code kosong atau tidak valid',
                 'data_too_long' => 'QR Code terlalu panjang',
@@ -670,10 +686,16 @@ class Scanner extends Component
             // since we don't have valid mahasiswa data
             $mahasiswaName = '-';
             $roleLabel = 'Gagal';
+
+            if (in_array($reason, self::ALASAN_SUDAH_TERCATAT, true)) {
+                $mahasiswaName = 'Sudah tercatat';
+                $roleLabel = $this->scanMode === 'konsumsi' ? 'Konsumsi' : 'Kehadiran';
+            }
         }
 
         $historyEntry = [
             'success' => $isSuccess,
+            'sudah_tercatat' => !$isSuccess && in_array($reason, self::ALASAN_SUDAH_TERCATAT, true),
             'timestamp' => now()->format('H:i:s'),
             'mahasiswa_name' => $mahasiswaName,
             'role_label' => $roleLabel,

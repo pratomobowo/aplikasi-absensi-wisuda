@@ -45,14 +45,11 @@ class ScannerManualResetTest extends TestCase
             'nama' => 'Test Student',
             'program_studi' => 'Test Program',
             'fakultas' => 'Test Faculty',
+            'ipk' => 3.5,
         ]);
 
         // Create ticket
-        $this->ticket = GraduationTicket::create([
-            'graduation_event_id' => $this->event->id,
-            'mahasiswa_id' => $this->mahasiswa->id,
-            'qr_code' => 'test-qr-code',
-        ]);
+        $this->ticket = app(\App\Services\TicketService::class)->createTicket($this->mahasiswa, $this->event);
     }
 
     /** @test */
