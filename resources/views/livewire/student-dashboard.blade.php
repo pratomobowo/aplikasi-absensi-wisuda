@@ -197,17 +197,12 @@
                 @if ($activeMenu === 'keamanan')
                     <h2 class="{{ $judulBagian }}">Keamanan akun</h2>
 
-                    @if ($masukLewatSso)
-                        <p class="mt-4 max-w-prose text-sm leading-relaxed text-ink-muted">
-                            Anda masuk lewat SSO USB YPKP, jadi password yang dipakai adalah password akun SSO kampus. Ubah password itu melalui portal SSO kampus.
+                    <div class="mt-5 rounded-xl border border-line bg-surface p-5">
+                        <h3 class="font-semibold">Password mengikuti akun SSO kampus</h3>
+                        <p class="mt-1 max-w-prose text-sm leading-relaxed text-ink-muted">
+                            E-Wisuda memakai akun SSO USB YPKP, jadi password tidak bisa diubah di sini. Untuk menggantinya, ubah password akun SSO melalui portal SSO kampus.
                         </p>
-                    @else
-                        <div class="mt-5 rounded-xl border border-line bg-surface p-5">
-                            <h3 class="font-semibold">Password E-Wisuda</h3>
-                            <p class="mt-1 text-sm leading-relaxed text-ink-muted">Ganti password bila Anda merasa orang lain mengetahuinya.</p>
-                            <a href="{{ route('student.change-password') }}" class="mt-4 {{ $tombolKedua }}">Ubah password</a>
-                        </div>
-                    @endif
+                    </div>
 
                     <h3 class="mt-6 text-sm font-semibold">Tips menjaga akun</h3>
                     <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">

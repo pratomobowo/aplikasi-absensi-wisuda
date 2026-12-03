@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\StudentChangePassword;
 use App\Livewire\StudentDashboard;
-use App\Livewire\StudentLogin;
 use App\Models\GraduationEvent;
 use App\Models\Mahasiswa;
 use App\Models\User;
@@ -23,26 +21,24 @@ class TampilanPanelTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_halaman_login_wisudawan_tidak_dibatasi_saat_dibuka_berulang(): void
+    public function test_login_wisudawan_hanya_lewat_sso(): void
     {
         for ($i = 0; $i < 8; $i++) {
             $this->get(route('student.login'))->assertOk();
         }
 
+        config(['services.sso.issuer' => 'https://sso.contoh.test', 'services.sso.client_id' => 'id', 'services.sso.client_secret' => 'rahasia']);
+
         $this->get(route('student.login'))
             ->assertSee('Masuk wisudawan')
-            ->assertSee('autocomplete="current-password"', false)
-            ->assertSee('aria-label="Tampilkan password"', false)
-            ->assertDontSee('Ingat saya selama 30 hari');
-    }
+            ->assertSee('Masuk dengan SSO USB YPKP')
+            ->assertDontSee('id="npm"', false)
+            ->assertDontSee('type="password"', false);
 
-    public function test_galat_login_wisudawan_tertaut_ke_isiannya(): void
-    {
-        Livewire::test(StudentLogin::class)
-            ->call('login')
-            ->assertHasErrors(['npm', 'password'])
-            ->assertSeeHtml('aria-invalid="true" aria-describedby="npm-galat"')
-            ->assertSeeHtml('id="npm-galat"');
+        $this->withSession(['sso_error' => 'Akun SSO Anda tidak terdaftar sebagai wisudawan.'])
+            ->get(route('student.login'))
+            ->assertSee('role="alert"', false)
+            ->assertSee('Akun SSO Anda tidak terdaftar sebagai wisudawan.');
     }
 
     public function test_login_admin_berbahasa_indonesia_dan_galat_tertaut(): void
@@ -97,20 +93,19 @@ class TampilanPanelTest extends TestCase
         ], $lain));
     }
 
-    public function test_password_lama_salah_ditautkan_ke_kolomnya(): void
+    public function test_wisudawan_tidak_bisa_mengubah_password_karena_memakai_sso(): void
     {
-        Livewire::actingAs($this->wisudawan(), 'mahasiswa')
-            ->test(StudentChangePassword::class)
-            ->assertSee('Kembali ke dashboard')
-            ->assertSeeHtml('aria-describedby="new_password-petunjuk"')
-            ->set('current_password', 'bukan-ini')
-            ->set('new_password', 'password-baru-123')
-            ->set('confirm_password', 'password-baru-123')
-            ->call('changePassword')
-            ->assertHasErrors(['current_password'])
-            ->assertSeeHtml('aria-invalid="true"')
-            ->assertSeeHtml('aria-describedby="current_password-galat"')
-            ->assertSee('Password saat ini salah.');
+        $mahasiswa = $this->wisudawan(['password_changed_at' => null]);
+
+        // Login pertama tidak lagi dipaksa ganti password; alamat lama dialihkan ke dashboard.
+        $this->actingAs($mahasiswa, 'mahasiswa')->get(route('student.dashboard'))->assertOk();
+        $this->actingAs($mahasiswa, 'mahasiswa')->get('/student/change-password')->assertRedirect('/student/dashboard');
+
+        Livewire::actingAs($mahasiswa, 'mahasiswa')
+            ->test(StudentDashboard::class)
+            ->call('setActiveMenu', 'keamanan')
+            ->assertSee('Password mengikuti akun SSO kampus')
+            ->assertDontSee('Ubah password');
     }
 
     public function test_dashboard_wisudawan_bergaya_brand_dan_menu_terjaga(): void

@@ -111,7 +111,6 @@ class StudentDashboard extends Component
         return view('livewire.student-dashboard', [
             'acara' => $acara,
             'bukuWisuda' => $acara?->bukuWisuda()->first(),
-            'masukLewatSso' => session('sso.masuk') === 'wisudawan',
         ])->title('Dashboard Wisudawan - E-Wisuda');
     }
 }

@@ -74,20 +74,17 @@ Route::prefix('sso')->name('sso.')->middleware('throttle:30,1')->group(function 
 Route::prefix('student')->name('student.')->group(function () {
     // Guest routes (not authenticated)
     Route::middleware('guest:mahasiswa')->group(function () {
-        // Tanpa throttle di sini: percobaan login sudah dibatasi per NPM di StudentLogin::login(),
-        // dan wisudawan yang berbagi wifi kampus tidak boleh terblokir hanya karena membuka halaman.
+        // Wisudawan hanya masuk lewat SSO; halaman ini cuma berisi tombol menuju SSO.
         Route::get('/login', App\Livewire\StudentLogin::class)->name('login');
     });
 
     // Protected routes (authenticated students only)
     Route::middleware('auth:mahasiswa')->group(function () {
-        // Apply password change check to all authenticated routes except logout
-        Route::middleware('check.mahasiswa.password.change')->group(function () {
-            Route::get('/dashboard', App\Livewire\StudentDashboard::class)->name('dashboard');
-            Route::middleware('no.cache')->group(function () {
-                Route::get('/change-password', App\Livewire\StudentChangePassword::class)->name('change-password');
-            });
-        });
+        Route::get('/dashboard', App\Livewire\StudentDashboard::class)->name('dashboard');
+
+        // Password wisudawan mengikuti akun SSO kampus, jadi tidak bisa diubah di aplikasi ini.
+        // Alamat lama tetap ada supaya tautan atau bookmark lama tidak berakhir di halaman galat.
+        Route::redirect('/change-password', '/student/dashboard')->name('change-password');
 
         Route::post('/logout', [StudentAuthController::class, 'logout'])->name('logout');
     });

@@ -28,7 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Register aliases for custom middleware
         $middleware->alias([
-            'check.mahasiswa.password.change' => \App\Http\Middleware\CheckMahasiswaPasswordChange::class,
             'no.cache' => \App\Http\Middleware\NoCache::class,
             'admin.only' => \App\Http\Middleware\EnsureAdminUser::class,
         ]);
