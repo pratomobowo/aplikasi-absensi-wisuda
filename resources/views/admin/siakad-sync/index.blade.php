@@ -70,7 +70,7 @@
             <div id="content-bulk" class="p-6">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Ambil Data dari SIAKAD</h2>
             
-            <form action="{{ route('admin.siakad-sync.preview') }}" method="POST">
+            <form action="{{ route('admin.siakad-sync.preview') }}" method="POST" data-kirim-sekali>
                 @csrf
                 <div class="space-y-4">
                     <div class="flex flex-col md:flex-row gap-4 items-start md:items-end">
@@ -94,7 +94,7 @@
                             @enderror
                         </div>
                         <div>
-                            <button type="submit" class="w-full md:w-auto px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700">
+                            <button type="submit" data-label-proses="Memulai…" class="w-full md:w-auto px-6 py-2.5 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 disabled:opacity-60 disabled:cursor-wait">
                                 Pratinjau Data
                             </button>
                         </div>
@@ -262,6 +262,23 @@
         document.getElementById('tab-' + tab).classList.remove('border-transparent', 'text-gray-500');
         document.getElementById('tab-' + tab).classList.add('border-primary-500', 'text-primary-600');
     }
+
+    // Tombol pratinjau dikunci setelah ditekan supaya tidak memulai pengambilan data dua kali.
+    document.querySelectorAll('form[data-kirim-sekali]').forEach((form) => {
+        const tombol = form.querySelector('button[type="submit"]');
+        const label = tombol.textContent;
+
+        form.addEventListener('submit', () => {
+            tombol.disabled = true;
+            tombol.textContent = tombol.dataset.labelProses || 'Memproses…';
+        });
+
+        // Kembali lewat tombol Back memulihkan halaman dari cache browser: buka lagi kuncinya.
+        window.addEventListener('pageshow', () => {
+            tombol.disabled = false;
+            tombol.textContent = label;
+        });
+    });
 </script>
 @endpush
 

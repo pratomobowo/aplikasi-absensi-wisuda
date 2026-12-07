@@ -47,6 +47,8 @@ return [
         // API membatasi jumlah request (HTTP 429). Request web hanya mencoba sebentar;
         // proses background (job/command) boleh menunggu jauh lebih lama.
         'page_delay_ms' => (int) env('SIAKAD_PAGE_DELAY_MS', 300),
+        // Jumlah halaman yang diminta bersamaan. Jumlah request tetap sama, hanya waktunya yang dipadatkan.
+        'concurrency' => (int) env('SIAKAD_CONCURRENCY', 4),
         'max_attempts' => (int) env('SIAKAD_MAX_ATTEMPTS', 4),
         'retry_delay_ms' => (int) env('SIAKAD_RETRY_DELAY_MS', 3000),
         'job_max_attempts' => (int) env('SIAKAD_JOB_MAX_ATTEMPTS', 8),

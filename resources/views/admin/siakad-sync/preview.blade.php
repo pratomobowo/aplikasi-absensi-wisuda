@@ -209,7 +209,7 @@
                     </div>
 
                     <p class="text-xs text-gray-500">
-                        Hasil pratinjau ini berlaku {{ $ttlMinutes }} menit. Data kosong dari SIAKAD tidak menimpa data yang sudah terisi,
+                        Hasil pratinjau ini berlaku {{ $ttlMinutes }} menit{{ !empty($durasi) ? ' (diambil dari SIAKAD dalam ' . number_format($durasi, 1, ',', '.') . ' detik)' : '' }}. Data kosong dari SIAKAD tidak menimpa data yang sudah terisi,
                         email dan nomor HP hanya diisi bila masih kosong, dan password mahasiswa yang sudah ada tidak diubah.
                     </p>
 

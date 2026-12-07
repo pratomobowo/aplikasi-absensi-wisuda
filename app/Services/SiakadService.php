@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\SiakadException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -50,6 +51,9 @@ class SiakadService
 
     /** Batas waktu (microtime) seluruh pengambilan data; null berarti tanpa batas. */
     protected ?float $deadline = null;
+
+    /** @var (callable(int $selesai, int $total): void)|null dipanggil setiap ada halaman yang selesai diambil */
+    protected $progress = null;
 
     public function __construct()
     {
@@ -109,6 +113,16 @@ class SiakadService
         return $this->within(null);
     }
 
+    /**
+     * Laporkan kemajuan pengambilan data (jumlah halaman selesai dari seluruh halaman).
+     */
+    public function onProgress(?callable $callback): static
+    {
+        $this->progress = $callback;
+
+        return $this;
+    }
+
     // ---------------------------------------------------------------------
     // Akses dasar
     // ---------------------------------------------------------------------
@@ -123,39 +137,228 @@ class SiakadService
      */
     public function fetchAll(string $endpoint, array $params = []): array
     {
-        $endpoint = '/' . ltrim($endpoint, '/');
-        $params = array_merge(['limit' => self::PAGE_SIZE], $params);
-        $items = [];
-        $page = 1;
+        $hasil = $this->fetchMany(['data' => [$endpoint, $params]])['data'];
 
-        do {
-            $response = $this->request($endpoint, array_merge($params, ['page' => $page]));
-            $json = $response->json();
+        if ($hasil instanceof SiakadException) {
+            throw $hasil;
+        }
 
-            if (! is_array($json)) {
-                throw new SiakadException("Respons {$endpoint} halaman {$page} bukan JSON yang valid.");
+        return $hasil;
+    }
+
+    /**
+     * Ambil semua halaman beberapa endpoint sekaligus.
+     *
+     * Halaman pertama setiap endpoint diminta bersamaan (sekaligus memberi tahu jumlah
+     * halamannya), lalu halaman sisanya diminta berkelompok sebanyak
+     * services.siakad.concurrency. Jumlah request sama dengan mengambil satu per satu;
+     * hanya waktunya yang dipadatkan. Halaman yang gagal di dalam kelompok dicoba lagi
+     * satu per satu dengan jeda (lihat request()).
+     *
+     * Endpoint yang salah satu halamannya gagal dikembalikan sebagai SiakadException,
+     * tidak pernah sebagai data yang terpotong. Bila endpoint di $wajib gagal, sisa
+     * pengambilan dihentikan supaya jatah request SIAKAD tidak terbuang.
+     *
+     * @param  array<string, array{0: string, 1?: array}>  $daftar  kunci => [endpoint, filter]
+     * @param  list<string>  $wajib  kunci yang kegagalannya membatalkan semuanya
+     * @return array<string, list<array{id: mixed, attributes: array}>|SiakadException>
+     */
+    public function fetchMany(array $daftar, array $wajib = []): array
+    {
+        $spec = [];
+
+        foreach ($daftar as $kunci => $isi) {
+            $spec[$kunci] = ['/' . ltrim($isi[0], '/'), array_merge(['limit' => self::PAGE_SIZE], $isi[1] ?? [])];
+        }
+
+        $halaman = array_fill_keys(array_keys($spec), []);
+        $lastPage = [];
+        $gagal = [];
+        $selesai = 0;
+        $total = count($spec);
+
+        $jalankan = function (array $tugas) use (&$halaman, &$lastPage, &$gagal, &$selesai, &$total, $spec, $wajib): void {
+            foreach (array_chunk($tugas, max(1, (int) config('services.siakad.concurrency', 4))) as $urutan => $kelompok) {
+                if (array_intersect_key($gagal, array_flip($wajib))) {
+                    return;
+                }
+
+                if ($urutan > 0) {
+                    $this->pause((int) config('services.siakad.page_delay_ms', 300));
+                }
+
+                $hasil = $this->kirimBersamaan(array_map(
+                    fn (array $t) => [$spec[$t[0]][0], array_merge($spec[$t[0]][1], ['page' => $t[1]])],
+                    $kelompok
+                ));
+
+                foreach ($kelompok as $i => [$kunci, $page]) {
+                    $selesai++;
+
+                    if (isset($gagal[$kunci])) {
+                        continue;
+                    }
+
+                    if ($hasil[$i] instanceof SiakadException) {
+                        $gagal[$kunci] = $hasil[$i];
+
+                        continue;
+                    }
+
+                    $json = $hasil[$i]->json();
+
+                    if (! is_array($json)) {
+                        $gagal[$kunci] = new SiakadException("Respons {$spec[$kunci][0]} halaman {$page} bukan JSON yang valid.");
+
+                        continue;
+                    }
+
+                    $halaman[$kunci][$page] = self::itemDari($json);
+
+                    if ($page === 1) {
+                        $lastPage[$kunci] = min(self::MAX_PAGES, max(1, (int) ($json['meta']['last_page'] ?? 1)));
+                        $total += $lastPage[$kunci] - 1;
+                    }
+                }
+
+                if ($this->progress) {
+                    ($this->progress)($selesai, $total);
+                }
             }
+        };
 
-            $data = $json['data'] ?? [];
-            if (isset($data['attributes'])) {
-                $data = [$data]; // endpoint yang mengembalikan satu objek
-            }
+        $halamanPertama = fn (array $daftarKunci) => array_map(fn ($kunci) => [$kunci, 1], $daftarKunci);
+        $halamanSisa = function (array $daftarKunci) use (&$lastPage, &$gagal): array {
+            $tugas = [];
 
-            foreach ($data as $item) {
-                if (is_array($item) && isset($item['attributes'])) {
-                    $items[] = ['id' => $item['id'] ?? null, 'attributes' => $item['attributes']];
+            foreach ($daftarKunci as $kunci) {
+                for ($page = 2; ! isset($gagal[$kunci]) && $page <= ($lastPage[$kunci] ?? 1); $page++) {
+                    $tugas[] = [$kunci, $page];
                 }
             }
 
-            $lastPage = (int) ($json['meta']['last_page'] ?? 1);
-            $page++;
+            return $tugas;
+        };
 
-            if ($page <= $lastPage) {
-                $this->pause((int) config('services.siakad.page_delay_ms', 300));
+        $wajib = array_values(array_intersect($wajib, array_keys($spec)));
+        $lain = array_values(array_diff(array_keys($spec), $wajib));
+
+        if ($wajib === []) {
+            $jalankan($halamanPertama($lain));
+            $jalankan($halamanSisa($lain));
+        } else {
+            // Data wajib dulu: bila gagal atau kosong, sumber lain tidak perlu diminta.
+            $jalankan($halamanPertama($wajib));
+
+            $lanjut = ! array_intersect_key($gagal, array_flip($wajib))
+                && array_filter($wajib, fn ($kunci) => ($lastPage[$kunci] ?? 1) > 1 || ! empty($halaman[$kunci][1]));
+
+            if ($lanjut) {
+                $jalankan(array_merge($halamanPertama($lain), $halamanSisa($wajib)));
+                $jalankan($halamanSisa($lain));
             }
-        } while ($page <= $lastPage && $page <= self::MAX_PAGES);
+        }
 
-        Log::info("[SIAKAD] {$endpoint}: " . count($items) . ' data', ['params' => array_diff_key($params, ['limit' => 1])]);
+        $keluaran = [];
+
+        foreach ($spec as $kunci => [$endpoint, $params]) {
+            if (! isset($gagal[$kunci]) && count($halaman[$kunci]) < ($lastPage[$kunci] ?? 1)) {
+                $gagal[$kunci] = new SiakadException("Pengambilan {$endpoint} dihentikan karena data wajib gagal diambil atau kosong.");
+            }
+
+            if (isset($gagal[$kunci])) {
+                $keluaran[$kunci] = $gagal[$kunci];
+
+                continue;
+            }
+
+            ksort($halaman[$kunci]);
+            $keluaran[$kunci] = array_merge(...array_values($halaman[$kunci]));
+
+            Log::info("[SIAKAD] {$endpoint}: " . count($keluaran[$kunci]) . ' data', ['params' => array_diff_key($params, ['limit' => 1])]);
+        }
+
+        return $keluaran;
+    }
+
+    /**
+     * Kirim beberapa GET bersamaan. Yang gagal dicoba ulang satu per satu lewat request(),
+     * dengan percobaan bersama tadi dihitung sebagai percobaan pertama.
+     *
+     * @param  list<array{0: string, 1: array}>  $permintaan  [endpoint, params]
+     * @return list<Response|SiakadException>
+     */
+    protected function kirimBersamaan(array $permintaan): array
+    {
+        $pertama = [];
+        $timeout = $this->batasWaktuRequest();
+
+        if (count($permintaan) > 1 && $timeout !== null) {
+            $pertama = Http::pool(function (Pool $pool) use ($permintaan, $timeout) {
+                foreach ($permintaan as $i => [$endpoint, $params]) {
+                    $pool->as("r{$i}")
+                        ->withHeaders($this->headers)
+                        ->connectTimeout(min(15, $timeout))
+                        ->timeout($timeout)
+                        ->get($this->baseUrl . $endpoint, $params);
+                }
+            });
+        }
+
+        $hasil = [];
+
+        foreach ($permintaan as $i => [$endpoint, $params]) {
+            $respons = $pertama["r{$i}"] ?? null;
+
+            if ($respons instanceof Response && $respons->successful()) {
+                $hasil[$i] = $respons;
+
+                continue;
+            }
+
+            try {
+                $hasil[$i] = $this->request($endpoint, $params, $respons instanceof Response || $respons instanceof \Throwable ? $respons : null);
+            } catch (SiakadException $e) {
+                $hasil[$i] = $e;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Timeout untuk satu request: 60 detik, atau sisa batas waktu within(). Null bila
+     * batas waktu sudah (hampir) habis.
+     */
+    protected function batasWaktuRequest(): ?int
+    {
+        if ($this->deadline === null) {
+            return 60;
+        }
+
+        $sisa = $this->deadline - microtime(true);
+
+        return $sisa < 2 ? null : (int) max(2, min(60, $sisa));
+    }
+
+    /**
+     * @return list<array{id: mixed, attributes: array}>
+     */
+    protected static function itemDari(array $json): array
+    {
+        $data = $json['data'] ?? [];
+
+        if (isset($data['attributes'])) {
+            $data = [$data]; // endpoint yang mengembalikan satu objek
+        }
+
+        $items = [];
+
+        foreach ((array) $data as $item) {
+            if (is_array($item) && isset($item['attributes'])) {
+                $items[] = ['id' => $item['id'] ?? null, 'attributes' => $item['attributes']];
+            }
+        }
 
         return $items;
     }
@@ -166,8 +369,11 @@ class SiakadService
      * API membatasi jumlah request (HTTP 429, kadang 403). Status itu dicoba lagi
      * dengan jeda yang makin panjang, mengikuti header Retry-After bila ada, selama
      * masih muat dalam batas waktu within().
+     *
+     * @param  Response|\Throwable|null  $percobaanPertama  hasil percobaan pertama yang
+     *                                                      sudah dikirim (mis. lewat Http::pool)
      */
-    protected function request(string $endpoint, array $params): Response
+    protected function request(string $endpoint, array $params, Response|\Throwable|null $percobaanPertama = null): Response
     {
         $maxAttempts = max(1, (int) config('services.siakad.max_attempts', 4));
         $retryDelay = (int) config('services.siakad.retry_delay_ms', 3000);
@@ -175,26 +381,28 @@ class SiakadService
         $dibatasi = false;
 
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-            $timeout = 60;
+            $delay = $retryDelay * $attempt;
 
-            if ($this->deadline !== null) {
-                $sisa = $this->deadline - microtime(true);
+            if ($attempt === 1 && $percobaanPertama !== null) {
+                $response = $percobaanPertama;
+            } else {
+                $timeout = $this->batasWaktuRequest();
 
-                if ($sisa < 2) {
+                if ($timeout === null) {
                     break;
                 }
 
-                $timeout = (int) max(2, min(60, $sisa));
+                try {
+                    $response = Http::withHeaders($this->headers)
+                        ->connectTimeout(min(15, $timeout))
+                        ->timeout($timeout)
+                        ->get($this->baseUrl . $endpoint, $params);
+                } catch (ConnectionException $e) {
+                    $response = $e;
+                }
             }
 
-            $delay = $retryDelay * $attempt;
-
-            try {
-                $response = Http::withHeaders($this->headers)
-                    ->connectTimeout(min(15, $timeout))
-                    ->timeout($timeout)
-                    ->get($this->baseUrl . $endpoint, $params);
-
+            if ($response instanceof Response) {
                 if ($response->successful()) {
                     return $response;
                 }
@@ -209,8 +417,8 @@ class SiakadService
                 if (is_numeric($response->header('Retry-After'))) {
                     $delay = max($delay, min(120, (int) $response->header('Retry-After')) * 1000);
                 }
-            } catch (ConnectionException $e) {
-                $lastError = 'koneksi gagal: ' . $e->getMessage();
+            } else {
+                $lastError = 'koneksi gagal: ' . $response->getMessage();
                 $dibatasi = false;
             }
 
@@ -297,19 +505,25 @@ class SiakadService
             Cache::forget('siakad:program-studi');
         }
 
-        return Cache::remember('siakad:program-studi', self::CACHE_TTL_REFERENSI, function () {
-            $prodi = [];
+        return Cache::remember('siakad:program-studi', self::CACHE_TTL_REFERENSI, fn () => self::petaProgramStudi($this->fetchAll('program-studi')));
+    }
 
-            foreach ($this->fetchAll('program-studi') as $item) {
-                $kode = (string) ($item['attributes']['kode_program_studi'] ?? $item['id'] ?? '');
+    /**
+     * @return array<string, array> attributes program studi dikunci kode program studi
+     */
+    protected static function petaProgramStudi(array $items): array
+    {
+        $prodi = [];
 
-                if ($kode !== '') {
-                    $prodi[$kode] = $item['attributes'];
-                }
+        foreach ($items as $item) {
+            $kode = (string) ($item['attributes']['kode_program_studi'] ?? $item['id'] ?? '');
+
+            if ($kode !== '') {
+                $prodi[$kode] = $item['attributes'];
             }
+        }
 
-            return $prodi;
-        });
+        return $prodi;
     }
 
     // ---------------------------------------------------------------------
@@ -324,6 +538,8 @@ class SiakadService
      * akhir, biodata) yang gagal hanya dicatat di warnings() dan sumberGagal(),
      * lalu bisa disusulkan dengan lengkapi().
      *
+     * Semua sumber diambil bersamaan (lihat fetchMany()).
+     *
      * @return list<array>
      */
     public function fetchWisudawan(string $periode, bool $withBiodata = true): array
@@ -331,11 +547,18 @@ class SiakadService
         $this->warnings = [];
         $this->gagal = [];
 
-        $kelulusan = $this->fetchAll('kelulusan', ['f-id_periode_akademik' => $periode]);
+        $sumber = [self::SUMBER_PRODI, self::SUMBER_TUGAS_AKHIR];
 
-        $prodi = $this->sumber(self::SUMBER_PRODI, $periode);
-        $tugasAkhir = $this->sumber(self::SUMBER_TUGAS_AKHIR, $periode);
-        $biodata = $withBiodata ? $this->sumber(self::SUMBER_BIODATA, $periode) : [];
+        if ($withBiodata) {
+            $sumber[] = self::SUMBER_BIODATA;
+        }
+
+        $data = $this->ambil(['kelulusan' => ['kelulusan', ['f-id_periode_akademik' => $periode]]], $sumber, $periode);
+
+        $kelulusan = $data['kelulusan'];
+        $prodi = $data[self::SUMBER_PRODI];
+        $tugasAkhir = $data[self::SUMBER_TUGAS_AKHIR];
+        $biodata = $data[self::SUMBER_BIODATA] ?? [];
 
         $rows = [];
 
@@ -371,11 +594,7 @@ class SiakadService
         $this->warnings = [];
         $this->gagal = [];
 
-        $data = [];
-
-        foreach (array_intersect(array_keys(self::LABEL_SUMBER), $sumber) as $kunci) {
-            $data[$kunci] = $this->sumber($kunci, $periode);
-        }
+        $data = $this->ambil([], $sumber, $periode);
 
         foreach ($rows as &$row) {
             $nim = (string) ($row['nim'] ?? '');
@@ -399,46 +618,133 @@ class SiakadService
     }
 
     /**
-     * Ambil satu sumber pelengkap untuk satu periode. Kegagalan dicatat, tidak dilempar.
+     * Ambil endpoint wajib dan sumber pelengkap satu periode sekaligus.
      *
-     * @return array<string, array> dikunci NIM (atau kode program studi untuk SUMBER_PRODI)
+     * Program studi dipakai dari cache bila ada. Sumber pelengkap yang gagal dicatat di
+     * warnings()/sumberGagal() dan bernilai [], tidak dilempar.
+     *
+     * @param  array<string, array{0: string, 1?: array}>  $wajib  kunci => [endpoint, filter]
+     * @param  list<string>  $sumber  konstanta SUMBER_*
+     * @return array<string, array> data mentah endpoint wajib, dan data sumber pelengkap
+     *                              dikunci NIM (atau kode program studi untuk SUMBER_PRODI)
+     *
+     * @throws SiakadException bila endpoint wajib gagal diambil
      */
-    protected function sumber(string $kunci, string $periode): array
+    protected function ambil(array $wajib, array $sumber, string $periode): array
     {
-        try {
-            return match ($kunci) {
-                self::SUMBER_PRODI => $this->fetchProgramStudi(),
-                self::SUMBER_TUGAS_AKHIR => $this->indexByNim(
-                    $this->fetchAll('tugas-akhir', ['f-id_periode_selesai' => $periode]),
-                    'id_tugas_akhir'
-                ),
-                self::SUMBER_BIODATA => $this->indexByNim($this->fetchAll('mahasiswa', [
-                    'f-id_status_mahasiswa' => 'L',
-                    'f-id_periode_terakhir' => $periode,
-                ])),
-            };
-        } catch (SiakadException $e) {
-            $label = self::LABEL_SUMBER[$kunci];
-            $this->gagal[] = $kunci;
-            $this->warnings[] = "Data {$label} tidak berhasil diambil: " . $e->getMessage();
-            Log::warning("[SIAKAD] data {$label} dilewati", ['error' => $e->getMessage()]);
+        $sumber = array_values(array_intersect(array_keys(self::LABEL_SUMBER), $sumber));
+        $daftar = $wajib;
+        $hasil = [];
 
-            return [];
+        foreach ($sumber as $kunci) {
+            if ($kunci === self::SUMBER_PRODI && is_array($prodi = Cache::get('siakad:program-studi'))) {
+                $hasil[$kunci] = $prodi;
+
+                continue;
+            }
+
+            $daftar[$kunci] = match ($kunci) {
+                self::SUMBER_PRODI => ['program-studi'],
+                self::SUMBER_TUGAS_AKHIR => ['tugas-akhir', ['f-id_periode_selesai' => $periode]],
+                self::SUMBER_BIODATA => ['mahasiswa', ['f-id_status_mahasiswa' => 'L', 'f-id_periode_terakhir' => $periode]],
+            };
         }
+
+        $data = $this->fetchMany($daftar, array_keys($wajib));
+
+        foreach (array_keys($wajib) as $kunci) {
+            if ($data[$kunci] instanceof SiakadException) {
+                throw $data[$kunci];
+            }
+
+            $hasil[$kunci] = $data[$kunci];
+        }
+
+        // Data wajib kosong: sumber pelengkap memang tidak diminta, bukan gagal.
+        $wajibKosong = $wajib !== [] && ! array_filter(array_keys($wajib), fn ($kunci) => ! empty($hasil[$kunci]));
+
+        foreach ($sumber as $kunci) {
+            if (array_key_exists($kunci, $hasil)) {
+                continue;
+            }
+
+            if ($wajibKosong) {
+                $hasil[$kunci] = [];
+
+                continue;
+            }
+
+            if ($data[$kunci] instanceof SiakadException) {
+                $label = self::LABEL_SUMBER[$kunci];
+                $this->gagal[] = $kunci;
+                $this->warnings[] = "Data {$label} tidak berhasil diambil: " . $data[$kunci]->getMessage();
+                Log::warning("[SIAKAD] data {$label} dilewati", ['error' => $data[$kunci]->getMessage()]);
+                $hasil[$kunci] = [];
+
+                continue;
+            }
+
+            $hasil[$kunci] = match ($kunci) {
+                self::SUMBER_PRODI => self::petaProgramStudi($data[$kunci]),
+                self::SUMBER_TUGAS_AKHIR => $this->indexByNim($data[$kunci], 'id_tugas_akhir'),
+                self::SUMBER_BIODATA => $this->indexByNim($data[$kunci]),
+            };
+
+            if ($kunci === self::SUMBER_PRODI) {
+                Cache::put('siakad:program-studi', $hasil[$kunci], self::CACHE_TTL_REFERENSI);
+            }
+        }
+
+        return $hasil;
     }
 
     /**
      * Satu lulusan berdasarkan NIM, atau null bila tidak ada data kelulusannya.
+     * Kelulusan, tugas akhir, biodata, dan program studi diambil bersamaan.
      */
     public function fetchWisudawanByNim(string $nim): ?array
     {
         $this->warnings = [];
         $this->gagal = [];
 
-        $kelulusan = $this->fetchAll('kelulusan', ['f-nim' => $nim]);
+        $daftar = [
+            'kelulusan' => ['kelulusan', ['f-nim' => $nim]],
+            'tugas akhir' => ['tugas-akhir', ['f-nim' => $nim]],
+            'biodata mahasiswa' => ['mahasiswa', ['f-nim' => $nim]],
+        ];
+
+        $prodi = Cache::get('siakad:program-studi');
+
+        if (! is_array($prodi)) {
+            $daftar['program studi'] = ['program-studi'];
+        }
+
+        $data = $this->fetchMany($daftar, ['kelulusan']);
+
+        if ($data['kelulusan'] instanceof SiakadException) {
+            throw $data['kelulusan'];
+        }
+
+        $kelulusan = $data['kelulusan'];
 
         if (empty($kelulusan)) {
             return null;
+        }
+
+        foreach (['tugas akhir', 'biodata mahasiswa', 'program studi'] as $label) {
+            if (($data[$label] ?? null) instanceof SiakadException) {
+                $this->warnings[] = "Data {$label} tidak berhasil diambil: " . $data[$label]->getMessage();
+                Log::warning("[SIAKAD] data {$label} dilewati", ['error' => $data[$label]->getMessage()]);
+                $data[$label] = [];
+            }
+        }
+
+        if (! is_array($prodi)) {
+            $prodi = self::petaProgramStudi($data['program studi']);
+
+            if (! empty($prodi)) {
+                Cache::put('siakad:program-studi', $prodi, self::CACHE_TTL_REFERENSI);
+            }
         }
 
         // Bila ada lebih dari satu record, pakai periode kelulusan terbaru.
@@ -448,14 +754,8 @@ class SiakadService
         ));
         $attr = $kelulusan[0]['attributes'];
 
-        $tugasAkhir = $this->indexByNim(
-            $this->optional('tugas akhir', fn () => $this->fetchAll('tugas-akhir', ['f-nim' => $nim])),
-            'id_tugas_akhir'
-        );
-        $biodata = $this->indexByNim(
-            $this->optional('biodata mahasiswa', fn () => $this->fetchAll('mahasiswa', ['f-nim' => $nim]))
-        );
-        $prodi = $this->optional('program studi', fn () => $this->fetchProgramStudi());
+        $tugasAkhir = $this->indexByNim($data['tugas akhir'], 'id_tugas_akhir');
+        $biodata = $this->indexByNim($data['biodata mahasiswa']);
 
         return SiakadMapper::wisudawan(
             $attr,

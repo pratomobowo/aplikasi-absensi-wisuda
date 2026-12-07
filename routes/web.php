@@ -203,6 +203,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Siakad Sync
         Route::get('/siakad-sync', [SiakadSyncController::class, 'index'])->name('siakad-sync.index');
         Route::post('/siakad-sync/preview', [SiakadSyncController::class, 'preview'])->name('siakad-sync.preview');
+        Route::get('/siakad-sync/pratinjau/{job_id}', [SiakadSyncController::class, 'pratinjau'])->name('siakad-sync.pratinjau');
         Route::post('/siakad-sync/sync', [SiakadSyncController::class, 'sync'])->name('siakad-sync.sync');
         Route::post('/siakad-sync/sync-single', [SiakadSyncController::class, 'syncSingle'])->name('siakad-sync.sync-single');
         Route::post('/siakad-sync/referensi', [SiakadSyncController::class, 'syncReferensi'])->name('siakad-sync.referensi');

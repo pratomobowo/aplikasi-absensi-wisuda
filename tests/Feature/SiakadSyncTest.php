@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exceptions\SiakadException;
+use App\Jobs\PreviewSiakadJob;
 use App\Jobs\SyncSiakadJob;
 use App\Models\Fakultas;
 use App\Models\GraduationEvent;
@@ -17,6 +18,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class SiakadSyncTest extends TestCase
@@ -83,6 +85,8 @@ class SiakadSyncTest extends TestCase
                 ->push($this->page([$this->kelulusan('1001')], lastPage: 2))
                 ->push('error', 500)
                 ->push('error', 500),
+            // Sumber pelengkap diminta bersamaan dengan halaman kelulusan berikutnya.
+            self::BASE . '/*' => Http::response($this->page([])),
         ]);
 
         $this->expectException(SiakadException::class);
@@ -445,7 +449,7 @@ class SiakadSyncTest extends TestCase
 
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
+        $this->pratinjau($admin, '20252')
             ->assertOk()
             ->assertSee('Wisuda XXIII Gelombang II')
             ->assertSee('Acara baru akan dibuat')
@@ -488,7 +492,7 @@ class SiakadSyncTest extends TestCase
 
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
+        $this->pratinjau($admin, '20252')
             ->assertOk()
             ->assertSee('Data biodata mahasiswa tidak berhasil diambil')
             ->assertSee('diambil lagi otomatis di background');
@@ -523,9 +527,139 @@ class SiakadSyncTest extends TestCase
 
         Http::fake([self::BASE . '/kelulusan*' => Http::response('down', 500)]);
 
-        $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
+        $this->pratinjau($admin, '20252')
+            ->assertRedirect(route('admin.siakad-sync.index'))
+            ->assertSessionHas('error', fn (string $pesan) => str_contains($pesan, 'Gagal mengambil data'))
+            ->assertSessionHasInput('periode', '20252');
+
+        // Kelulusan gagal: sumber pelengkap tidak ikut diminta (2 = percobaan awal + 1 ulang).
+        Http::assertSentCount(2);
+    }
+
+    public function test_preview_runs_in_background_and_a_second_click_reuses_the_running_job(): void
+    {
+        Queue::fake();
+        $admin = $this->admin();
+
+        $pertama = $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252']);
+        $kedua = $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20252']);
+
+        Queue::assertPushed(PreviewSiakadJob::class, 1);
+        $this->assertStringContainsString('/admin/siakad-sync/pratinjau/', $pertama->headers->get('Location'));
+        $this->assertSame($pertama->headers->get('Location'), $kedua->headers->get('Location'));
+
+        $this->actingAs($admin)->get($pertama->headers->get('Location'))
+            ->assertOk()
+            ->assertSee('Mengambil Data SIAKAD')
+            ->assertSee('Periode 20252');
+
+        $this->actingAs($admin)->getJson($pertama->headers->get('Location'))
+            ->assertOk()
+            ->assertJsonPath('status', 'queued')
+            ->assertJsonMissingPath('user_id');
+
+        // Periode lain tetap boleh dipratinjau bersamaan.
+        $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => '20251']);
+        Queue::assertPushed(PreviewSiakadJob::class, 2);
+    }
+
+    public function test_preview_of_another_admin_is_not_visible(): void
+    {
+        Queue::fake();
+
+        $lokasi = $this->actingAs($this->admin())
+            ->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
+            ->headers->get('Location');
+
+        $lain = $this->admin();
+
+        $this->actingAs($lain)->get($lokasi)
             ->assertRedirect(route('admin.siakad-sync.index'))
             ->assertSessionHas('error');
+
+        $this->actingAs($lain)->getJson($lokasi)->assertNotFound();
+    }
+
+    public function test_preview_job_reports_progress_and_duration(): void
+    {
+        $this->fakeSiakad();
+        $admin = $this->admin();
+
+        $lokasi = $this->actingAs($admin)
+            ->post(route('admin.siakad-sync.preview'), ['periode' => '20252'])
+            ->headers->get('Location');
+
+        $this->actingAs($admin)->getJson($lokasi)
+            ->assertOk()
+            ->assertJsonPath('status', 'done')
+            ->assertJsonPath('percentage', 100)
+            ->assertJsonPath('selesai', 5) // kelulusan 2 halaman, prodi, tugas akhir, biodata
+            ->assertJsonPath('total', 5);
+
+        $this->assertIsFloat(Cache::get(PreviewSiakadJob::dataKey($admin->id, '20252'))['durasi']);
+    }
+
+    public function test_pages_are_fetched_together_and_kept_in_order(): void
+    {
+        config(['services.siakad.concurrency' => 3]);
+
+        Http::fake(function (Request $request) {
+            $page = (int) $request['page'];
+
+            return match (true) {
+                str_contains($request->url(), '/kelulusan') => Http::response($this->page(
+                    [$this->kelulusan((string) (1000 + $page * 10)), $this->kelulusan((string) (1001 + $page * 10))],
+                    lastPage: 4,
+                    currentPage: $page
+                )),
+                str_contains($request->url(), '/tugas-akhir') => Http::response($this->page([], lastPage: 3, currentPage: $page)),
+                default => Http::response($this->page([])),
+            };
+        });
+
+        $selesai = [];
+        $rows = app(SiakadService::class)
+            ->onProgress(function (int $sudah, int $total) use (&$selesai) {
+                $selesai[] = [$sudah, $total];
+            })
+            ->fetchWisudawan('20252');
+
+        $this->assertSame(['1010', '1011', '1020', '1021', '1030', '1031', '1040', '1041'], array_column($rows, 'nim'));
+        Http::assertSentCount(9); // kelulusan 4 + tugas akhir 3 + biodata 1 + prodi 1, tanpa permintaan ganda
+        $this->assertSame([9, 9], end($selesai));
+    }
+
+    public function test_failed_page_in_a_concurrent_batch_is_retried_alone(): void
+    {
+        $percobaan = 0;
+
+        Http::fake(function (Request $request) use (&$percobaan) {
+            if (str_contains($request->url(), '/kelulusan')) {
+                if ((int) $request['page'] === 2 && $percobaan++ === 0) {
+                    return Http::response('Too Many Requests', 429);
+                }
+
+                return Http::response($this->page([$this->kelulusan('10' . $request['page'])], lastPage: 3, currentPage: (int) $request['page']));
+            }
+
+            return Http::response($this->page([]));
+        });
+
+        $siakad = app(SiakadService::class);
+
+        $this->assertSame(['101', '102', '103'], array_column($siakad->fetchWisudawan('20252'), 'nim'));
+        $this->assertSame([], $siakad->warnings());
+    }
+
+    public function test_empty_period_does_not_request_the_other_sources(): void
+    {
+        Http::fake([self::BASE . '/kelulusan*' => Http::response($this->page([]))]);
+
+        $siakad = app(SiakadService::class);
+
+        $this->assertSame([], $siakad->fetchWisudawan('20252'));
+        $this->assertSame([], $siakad->warnings());
+        Http::assertSentCount(1);
     }
 
     public function test_single_sync_by_nim(): void
@@ -560,6 +694,18 @@ class SiakadSyncTest extends TestCase
 
         $this->assertSame(1, Fakultas::count());
         $this->assertSame(1, ProgramStudi::count());
+    }
+
+    /**
+     * Tekan "Pratinjau Data", lalu buka halaman tujuannya. Antrean di tes berjalan
+     * sinkron, jadi pratinjau sudah selesai saat halaman dibuka.
+     */
+    private function pratinjau(User $admin, string $periode): \Illuminate\Testing\TestResponse
+    {
+        $response = $this->actingAs($admin)->post(route('admin.siakad-sync.preview'), ['periode' => $periode]);
+        $response->assertRedirect();
+
+        return $this->actingAs($admin)->get($response->headers->get('Location'));
     }
 
     private function admin(): User

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\PreviewSiakadJob;
 use App\Jobs\SyncSiakadJob;
 use App\Models\Fakultas;
 use App\Models\Mahasiswa;
@@ -10,6 +11,7 @@ use App\Models\ProgramStudi;
 use App\Services\SiakadService;
 use App\Services\SiakadSyncService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -17,15 +19,6 @@ use Illuminate\Support\Str;
 
 class SiakadSyncController extends Controller
 {
-    /** Berapa lama hasil pratinjau disimpan sebelum harus diambil ulang (menit). */
-    private const PREVIEW_TTL_MINUTES = 30;
-
-    /**
-     * Batas waktu pengambilan data untuk pratinjau (detik). Server memutus request
-     * web setelah ~100 detik, jadi harus selesai sebelum itu.
-     */
-    private const PREVIEW_BUDGET_SECONDS = 75;
-
     public function index()
     {
         $mahasiswas = Mahasiswa::all(['id', 'npm', 'foto_wisuda']);
@@ -59,33 +52,81 @@ class SiakadSyncController extends Controller
         return view('admin.siakad-sync.index', compact('stats', 'periodeList', 'periodeError', 'referensi'));
     }
 
-    public function preview(Request $request, SiakadService $siakad, SiakadSyncService $sync)
+    /**
+     * Mulai pratinjau di background, lalu arahkan ke halaman yang menunggu hasilnya.
+     * Klik ulang selama pratinjau periode yang sama masih berjalan tidak memulai yang baru.
+     */
+    public function preview(Request $request)
     {
         $request->validate([
             'periode' => ['required', 'string', 'regex:/^\d{5}$/'],
         ]);
 
         $periode = $request->input('periode');
+        $userId = $request->user()->id;
+        $aktif = Cache::get(PreviewSiakadJob::aktifKey($userId, $periode));
 
-        // Satu periode besar membutuhkan sekitar 30 request ke SIAKAD.
-        @set_time_limit(95);
-
-        try {
-            $rows = $siakad->within(self::PREVIEW_BUDGET_SECONDS)->fetchWisudawan($periode);
-        } catch (\Throwable $e) {
-            return redirect()->route('admin.siakad-sync.index')
-                ->with('error', 'Gagal mengambil data: ' . $e->getMessage());
+        if ($aktif && in_array(PreviewSiakadJob::status($aktif)['status'] ?? null, ['queued', 'running'], true)) {
+            return redirect()->route('admin.siakad-sync.pratinjau', ['job_id' => $aktif]);
         }
 
-        if (empty($rows)) {
-            return redirect()->route('admin.siakad-sync.index')
-                ->with('error', 'Tidak ada data kelulusan di SIAKAD untuk periode ' . $periode);
+        $jobId = Str::uuid()->toString();
+
+        Cache::put(PreviewSiakadJob::aktifKey($userId, $periode), $jobId, now()->addMinutes(10));
+        PreviewSiakadJob::tulisStatus($jobId, [
+            'status' => 'queued',
+            'pesan' => 'Menunggu giliran…',
+            'user_id' => $userId,
+            'periode' => $periode,
+            'selesai' => 0,
+            'total' => 0,
+        ]);
+
+        PreviewSiakadJob::dispatch($jobId, $userId, $periode);
+
+        return redirect()->route('admin.siakad-sync.pratinjau', ['job_id' => $jobId]);
+    }
+
+    /**
+     * Halaman pratinjau: menunggu selama data masih diambil, lalu menampilkan hasilnya.
+     * Permintaan JSON mengembalikan status untuk polling.
+     */
+    public function pratinjau(Request $request, string $jobId, SiakadSyncService $sync)
+    {
+        $status = PreviewSiakadJob::status($jobId);
+        $milikSendiri = $status && (int) ($status['user_id'] ?? 0) === (int) $request->user()->id;
+
+        if ($request->wantsJson()) {
+            return $milikSendiri
+                ? response()->json(Arr::only($status, ['status', 'pesan', 'periode', 'selesai', 'total', 'percentage', 'durasi', 'updated_at']))
+                : response()->json(['status' => 'missing'], 404);
         }
 
-        Cache::put($this->previewKey($request, $periode), [
-            'rows' => $rows,
-            'missing' => $siakad->sumberGagal(),
-        ], now()->addMinutes(self::PREVIEW_TTL_MINUTES));
+        if (! $milikSendiri) {
+            return redirect()->route('admin.siakad-sync.index')
+                ->with('error', 'Pratinjau tidak ditemukan atau sudah kedaluwarsa. Silakan lakukan pratinjau ulang.');
+        }
+
+        $periode = $status['periode'];
+
+        if ($status['status'] === 'failed') {
+            return redirect()->route('admin.siakad-sync.index')
+                ->withInput(['periode' => $periode])
+                ->with('error', $status['pesan'] ?? 'Gagal mengambil data dari SIAKAD.');
+        }
+
+        if ($status['status'] !== 'done') {
+            return view('admin.siakad-sync.pratinjau-proses', compact('jobId', 'status', 'periode'));
+        }
+
+        $data = Cache::get(PreviewSiakadJob::dataKey($request->user()->id, $periode));
+        $rows = $data['rows'] ?? null;
+
+        if (empty($rows) || ! is_array($rows)) {
+            return redirect()->route('admin.siakad-sync.index')
+                ->withInput(['periode' => $periode])
+                ->with('error', 'Data pratinjau sudah kedaluwarsa atau sudah disimpan. Silakan lakukan pratinjau ulang.');
+        }
 
         $existing = Mahasiswa::whereIn('npm', array_column($rows, 'nim'))
             ->get(['npm', 'foto_wisuda'])
@@ -100,8 +141,9 @@ class SiakadSyncController extends Controller
             'periode' => $periode,
             'previewData' => $previewData,
             'summary' => $sync->summarize($rows),
-            'warnings' => $siakad->warnings(),
-            'ttlMinutes' => self::PREVIEW_TTL_MINUTES,
+            'warnings' => $data['warnings'] ?? [],
+            'ttlMinutes' => PreviewSiakadJob::TTL_MENIT,
+            'durasi' => $data['durasi'] ?? null,
         ]);
     }
 
@@ -112,7 +154,7 @@ class SiakadSyncController extends Controller
         ]);
 
         $periode = $request->input('periode');
-        $preview = Cache::pull($this->previewKey($request, $periode));
+        $preview = Cache::pull(PreviewSiakadJob::dataKey($request->user()->id, $periode));
         $rows = $preview['rows'] ?? null;
 
         if (empty($rows) || ! is_array($rows)) {
@@ -241,10 +283,5 @@ class SiakadSyncController extends Controller
         } finally {
             config(['services.siakad.max_attempts' => $maxAttempts]);
         }
-    }
-
-    private function previewKey(Request $request, string $periode): string
-    {
-        return "siakad_preview_{$request->user()->id}_{$periode}";
     }
 }
