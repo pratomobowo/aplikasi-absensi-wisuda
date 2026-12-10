@@ -147,6 +147,10 @@ class TamuUndanganController extends Controller
             $query->where('kategori', $request->input('kategori'));
         }
 
+        if ($request->filled('kelas_kursi')) {
+            $query->where('kelas_kursi', $request->input('kelas_kursi'));
+        }
+
         if ($request->input('status') === 'hadir') {
             $query->whereNotNull('hadir_at');
         } elseif ($request->input('status') === 'belum') {
@@ -173,7 +177,7 @@ class TamuUndanganController extends Controller
             'jabatan' => ['nullable', 'string', 'max:255'],
             'instansi' => ['nullable', 'string', 'max:255'],
             'kategori' => ['required', Rule::in(array_keys(TamuUndangan::KATEGORI))],
-            'nomor_kursi' => ['nullable', 'string', 'max:20'],
+            'kelas_kursi' => ['nullable', Rule::in(array_keys(TamuUndangan::KELAS_KURSI))],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'catatan' => ['nullable', 'string', 'max:255'],

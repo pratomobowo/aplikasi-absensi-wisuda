@@ -41,8 +41,8 @@
                     <dd>{{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</dd>
                 </div>
                 <div>
-                    <dt>Waktu</dt>
-                    <dd>{{ \Carbon\Carbon::parse($event->time)->format('H.i') }} WIB</dd>
+                    <dt>Waktu hadir</dt>
+                    <dd>{{ $event->jamHadirTamu() }} WIB</dd>
                 </div>
                 <div>
                     <dt>Tempat</dt>
@@ -58,8 +58,8 @@
                     <dd>{{ $tamu->kategori_label }}</dd>
                 </div>
                 <div>
-                    <dt>Nomor kursi</dt>
-                    <dd>{{ $tamu->nomor_kursi ?? 'Diarahkan panitia' }}</dd>
+                    <dt>Kursi</dt>
+                    <dd>{{ $tamu->kelas_kursi_label ? 'Area '.$tamu->kelas_kursi_label : 'Diarahkan panitia' }}</dd>
                 </div>
             </dl>
 
@@ -75,7 +75,7 @@
             <ul>
                 <li>Tunjukkan QR Code ini kepada panitia di meja penerima tamu.</li>
                 <li>Undangan bersifat pribadi; mohon tidak diteruskan kepada pihak lain.</li>
-                <li>Mohon hadir sebelum acara dimulai.</li>
+                <li>Mohon hadir sesuai waktu hadir yang tertera.</li>
             </ul>
         </div>
 

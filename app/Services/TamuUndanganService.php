@@ -111,7 +111,7 @@ class TamuUndanganService
                 'role' => self::TYPE,
                 'tamu_id' => $tamu->id,
                 'keterangan' => implode(' - ', array_filter([$tamu->jabatan, $tamu->instansi])) ?: $tamu->kategori_label,
-                'nomor_kursi' => $tamu->nomor_kursi,
+                'nomor_kursi' => $tamu->kelas_kursi_label,
                 'scanned_at' => $tamu->hadir_at->format('Y-m-d H:i:s'),
             ],
         ];

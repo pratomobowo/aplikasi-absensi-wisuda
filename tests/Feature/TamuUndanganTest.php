@@ -42,7 +42,7 @@ class TamuUndanganTest extends TestCase
             'jabatan' => 'Kepala Dinas Pendidikan',
             'instansi' => 'Pemprov Jawa Barat',
             'kategori' => 'pejabat',
-            'nomor_kursi' => 'VIP-01',
+            'kelas_kursi' => 'vvip',
         ]);
         $this->service = app(TamuUndanganService::class);
     }
@@ -137,7 +137,7 @@ class TamuUndanganTest extends TestCase
             ->assertSee('Dr. Rina Kartika, M.Si.')
             ->assertSee('Kepala Dinas Pendidikan')
             ->assertSee('Pemprov Jawa Barat')
-            ->assertSee('VIP-01')
+            ->assertSee('Area VVIP')
             ->assertSee('QR Code Kehadiran')
             ->assertSee('class="kehadiran dua-sisi"', false)
             ->assertSee('Unduh undangan')
@@ -185,9 +185,15 @@ class TamuUndanganTest extends TestCase
         $this->actingAs($admin)->get(route('admin.tamu-undangan.edit', $baru))->assertOk()->assertSee('Prof. Senat Baru');
 
         $this->actingAs($admin)->put(route('admin.tamu-undangan.update', $baru), [
-            'graduation_event_id' => $this->event->id, 'nama' => 'Prof. Senat Baru', 'kategori' => 'senat', 'nomor_kursi' => 'S-01',
+            'graduation_event_id' => $this->event->id, 'nama' => 'Prof. Senat Baru', 'kategori' => 'senat', 'kelas_kursi' => 'vip',
         ])->assertRedirect();
-        $this->assertSame('S-01', $baru->fresh()->nomor_kursi);
+        $this->assertSame('vip', $baru->fresh()->kelas_kursi);
+
+        // Kelas kursi hanya VVIP atau VIP; tamu tidak diberi nomor kursi.
+        $this->actingAs($admin)->put(route('admin.tamu-undangan.update', $baru), [
+            'graduation_event_id' => $this->event->id, 'nama' => 'Prof. Senat Baru', 'kategori' => 'senat', 'kelas_kursi' => 'A-12',
+        ])->assertSessionHasErrors('kelas_kursi');
+        $this->assertSame('vip', $baru->fresh()->kelas_kursi);
 
         // Kehadiran manual lalu dibatalkan.
         $this->actingAs($admin)->post(route('admin.tamu-undangan.hadir', $baru))->assertRedirect();
@@ -230,7 +236,7 @@ class TamuUndanganTest extends TestCase
 
         $pejabat = TamuUndangan::where('nama', 'Dr. H. Contoh Nama, M.Si.')->sole();
         $this->assertSame('pejabat', $pejabat->kategori);
-        $this->assertSame('VIP-01', $pejabat->nomor_kursi);
+        $this->assertSame('vvip', $pejabat->kelas_kursi);
         $this->assertSame('081234567890', $pejabat->phone);
         $token = $pejabat->token;
 
@@ -268,5 +274,60 @@ class TamuUndanganTest extends TestCase
             'name' => $name, 'date' => now()->addDays(11)->toDateString(), 'time' => '08:00:00',
             'location_name' => 'Harris Hotel', 'location_address' => 'Bandung', 'is_active' => $active, 'status' => $status,
         ]);
+    }
+
+    public function test_seat_class_is_shown_on_invitation_and_normalized_on_import(): void
+    {
+        $this->get('/undangan-tamu/' . $this->tamu->token)->assertOk()->assertSee('Area VVIP')->assertDontSee('Nomor kursi');
+
+        $this->tamu->update(['kelas_kursi' => null]);
+        $this->get('/undangan-tamu/' . $this->tamu->token)->assertOk()->assertSee('Diarahkan panitia');
+
+        $this->assertSame('vip', TamuUndangan::normalisasiKelasKursi(' Vip '));
+        $this->assertSame('vvip', TamuUndangan::normalisasiKelasKursi('VVIP'));
+        $this->assertNull(TamuUndangan::normalisasiKelasKursi(''));
+        $this->assertFalse(TamuUndangan::normalisasiKelasKursi('A-12'));
+
+        $import = new \App\Imports\TamuUndanganImport($this->event->id);
+        $import->collection(collect([
+            collect(['nama' => 'Tamu Satu', 'kategori' => 'mitra', 'kelas_kursi' => 'vip']),
+            collect(['nama' => 'Tamu Dua', 'kategori' => 'mitra', 'kelas_kursi' => 'Baris 3']),
+        ]));
+
+        $this->assertSame('vip', TamuUndangan::where('nama', 'Tamu Satu')->value('kelas_kursi'));
+        $this->assertNull(TamuUndangan::where('nama', 'Tamu Dua')->value('kelas_kursi'));
+        $this->assertCount(1, $import->gagal);
+        $this->assertStringContainsString('kelas kursi "Baris 3" tidak dikenal', $import->gagal[0]);
+    }
+
+    public function test_guest_arrival_time_can_differ_from_event_time(): void
+    {
+        $url = '/undangan-tamu/' . $this->tamu->token;
+
+        // Belum diatur: tamu mengikuti jam acara.
+        $this->get($url)->assertOk()->assertSee('Waktu hadir')->assertSee('08.00 WIB');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $data = [
+            'name' => $this->event->name, 'date' => $this->event->date->toDateString(), 'time' => '08:00',
+            'location_name' => 'Harris Hotel', 'location_address' => 'Bandung', 'status' => 'active',
+        ];
+
+        $this->actingAs($admin)->put(route('admin.graduation-events.update', $this->event), $data + ['waktu_tamu' => '25:00'])
+            ->assertSessionHasErrors('waktu_tamu');
+
+        $this->actingAs($admin)->put(route('admin.graduation-events.update', $this->event), $data + ['waktu_tamu' => '09:30'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('09:30', $this->event->fresh()->waktu_tamu->format('H:i'));
+        $this->assertSame('08:00', $this->event->fresh()->time->format('H:i'));
+
+        $this->get($url)->assertOk()->assertSee('09.30 WIB')->assertDontSee('08.00 WIB');
+        $this->actingAs($admin)->get(route('admin.graduation-events.edit', $this->event))->assertOk()->assertSee('value="09:30"', false);
+
+        // Dikosongkan lagi: kembali ke jam acara.
+        $this->actingAs($admin)->put(route('admin.graduation-events.update', $this->event), $data + ['waktu_tamu' => ''])
+            ->assertSessionHasNoErrors();
+        $this->assertNull($this->event->fresh()->waktu_tamu);
+        $this->get($url)->assertSee('08.00 WIB');
     }
 }

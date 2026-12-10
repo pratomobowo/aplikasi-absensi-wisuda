@@ -203,7 +203,7 @@
                             @if($item->instansi)<small>{{ $item->instansi }}</small>@endif
                         </td>
                         <td>{{ $item->kategori_label }}</td>
-                        <td>{{ $item->nomor_kursi ?? '-' }}</td>
+                        <td>{{ $item->kelas_kursi_label ?? '-' }}</td>
                         <td>
                             @if($item->sudahHadir())
                                 <span class="hadir">Hadir</span> {{ $jam($item->hadir_at) }}

@@ -28,7 +28,7 @@ class TamuUndanganExport implements FromCollection, WithHeadings, WithStyles, Sh
             $tamu->jabatan,
             $tamu->instansi,
             $tamu->kategori,
-            $tamu->nomor_kursi,
+            $tamu->kelas_kursi_label,
             $tamu->email,
             $tamu->phone,
             $tamu->catatan,

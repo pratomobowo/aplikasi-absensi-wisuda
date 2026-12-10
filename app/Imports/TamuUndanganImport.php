@@ -47,6 +47,13 @@ class TamuUndanganImport implements ToCollection, WithHeadingRow
             }
 
             $instansi = $this->teks($row['instansi'] ?? null);
+            $kelasIsian = $this->teks($row['kelas_kursi'] ?? null);
+            $kelas = TamuUndangan::normalisasiKelasKursi($kelasIsian);
+
+            if ($kelas === false) {
+                $this->gagal[] = "Baris {$baris}: kelas kursi \"{$kelasIsian}\" tidak dikenal (isi VVIP atau VIP), dikosongkan";
+                $kelas = null;
+            }
 
             $tamu = TamuUndangan::where('graduation_event_id', $this->graduationEventId)
                 ->where('nama', $nama)
@@ -60,7 +67,7 @@ class TamuUndanganImport implements ToCollection, WithHeadingRow
                 'jabatan' => $this->teks($row['jabatan'] ?? null),
                 'instansi' => $instansi,
                 'kategori' => TamuUndangan::normalisasiKategori($this->teks($row['kategori'] ?? null)),
-                'nomor_kursi' => $this->teks($row['nomor_kursi'] ?? null, 20),
+                'kelas_kursi' => $kelas,
                 'email' => $email,
                 'phone' => $this->teks($row['phone'] ?? null, 20),
                 'catatan' => $this->teks($row['catatan'] ?? null),

@@ -54,10 +54,15 @@
                         @error('kategori') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="f-nomor-kursi" class="block text-sm font-medium text-gray-700 mb-1">Nomor Kursi</label>
-                        <input id="f-nomor-kursi" type="text" name="nomor_kursi" value="{{ old('nomor_kursi', $tamu->nomor_kursi) }}" maxlength="20"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
-                        @error('nomor_kursi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <label for="f-kelas-kursi" class="block text-sm font-medium text-gray-700 mb-1">Kelas Kursi</label>
+                        <select id="f-kelas-kursi" name="kelas_kursi" aria-describedby="f-kelas-kursi-bantuan" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                            <option value="">Belum ditentukan</option>
+                            @foreach(\App\Models\TamuUndangan::KELAS_KURSI as $kunci => $label)
+                                <option value="{{ $kunci }}" @selected(old('kelas_kursi', $tamu->kelas_kursi) === $kunci)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <p id="f-kelas-kursi-bantuan" class="text-xs text-gray-500 mt-1">Tamu tidak mendapat nomor kursi; panitia mengarahkan di dalam area.</p>
+                        @error('kelas_kursi') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="f-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>

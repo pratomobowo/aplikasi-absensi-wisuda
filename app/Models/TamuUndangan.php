@@ -18,9 +18,15 @@ class TamuUndangan extends Model
         'lainnya' => 'Tamu Undangan',
     ];
 
+    /** Area duduk tamu. Tamu tidak mendapat nomor kursi; panitia mengarahkan di dalam area. */
+    public const KELAS_KURSI = [
+        'vvip' => 'VVIP',
+        'vip' => 'VIP',
+    ];
+
     protected $fillable = [
         'graduation_event_id', 'nama', 'jabatan', 'instansi', 'kategori',
-        'nomor_kursi', 'email', 'phone', 'catatan',
+        'kelas_kursi', 'email', 'phone', 'catatan',
     ];
 
     protected $casts = [
@@ -57,6 +63,11 @@ class TamuUndangan extends Model
         return self::KATEGORI[$this->kategori] ?? self::KATEGORI['lainnya'];
     }
 
+    public function getKelasKursiLabelAttribute(): ?string
+    {
+        return self::KELAS_KURSI[$this->kelas_kursi] ?? null;
+    }
+
     /** Tautan halaman undangan milik tamu ini. */
     public function getLinkAttribute(): string
     {
@@ -77,5 +88,20 @@ class TamuUndangan extends Model
         $cocok = array_search($value, array_map('strtolower', self::KATEGORI), true);
 
         return $cocok !== false ? $cocok : 'lainnya';
+    }
+
+    /**
+     * Ubah isian bebas (mis. "VVIP", " vip ") menjadi kunci kelas kursi.
+     * Kosong menjadi null; isian yang tidak dikenal menjadi false.
+     */
+    public static function normalisasiKelasKursi(?string $value): string|false|null
+    {
+        $value = strtolower(str_replace([' ', '-'], '', trim((string) $value)));
+
+        if ($value === '') {
+            return null;
+        }
+
+        return isset(self::KELAS_KURSI[$value]) ? $value : false;
     }
 }

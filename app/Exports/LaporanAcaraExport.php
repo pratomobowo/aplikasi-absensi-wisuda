@@ -143,7 +143,7 @@ class LaporanAcaraExport implements WithEvents, WithMultipleSheets
 
     private function tamu(): LembarLaporan
     {
-        $baris = [['No', 'Nama', 'Jabatan', 'Instansi', 'Kategori', 'Nomor kursi', 'Kehadiran', 'Waktu hadir', 'Dicatat oleh']];
+        $baris = [['No', 'Nama', 'Jabatan', 'Instansi', 'Kategori', 'Kelas kursi', 'Kehadiran', 'Waktu hadir', 'Dicatat oleh']];
 
         foreach ($this->laporan['tamu']->values() as $i => $tamu) {
             $baris[] = [
@@ -152,7 +152,7 @@ class LaporanAcaraExport implements WithEvents, WithMultipleSheets
                 $tamu->jabatan,
                 $tamu->instansi,
                 $tamu->kategori_label,
-                $tamu->nomor_kursi !== null ? (string) $tamu->nomor_kursi : null,
+                $tamu->kelas_kursi_label,
                 $tamu->sudahHadir() ? 'Hadir' : 'Belum hadir',
                 $tamu->hadir_at?->format(self::WAKTU),
                 $tamu->sudahHadir() ? ($tamu->scanner?->name ?? '-') : null,

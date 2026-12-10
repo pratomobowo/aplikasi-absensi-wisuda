@@ -269,7 +269,7 @@
                                             <td class="px-6 py-4">
                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">{{ $item->kategori_label }}</span>
                                             </td>
-                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $item->nomor_kursi ?? '-' }}</td>
+                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $item->kelas_kursi_label ?? '-' }}</td>
                                             <td class="px-6 py-4 text-sm whitespace-nowrap">
                                                 @if($item->sudahHadir())
                                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Hadir {{ $item->hadir_at->format('H:i') }}</span>
