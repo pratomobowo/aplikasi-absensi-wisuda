@@ -20,6 +20,7 @@ class GraduationEvent extends Model
         'name',
         'date',
         'time',
+        'waktu_tamu',
         'location_name',
         'location_address',
         'location_lat',
@@ -43,6 +44,7 @@ class GraduationEvent extends Model
         return [
             'date' => 'date',
             'time' => 'datetime',
+            'waktu_tamu' => 'datetime',
             'location_lat' => 'decimal:8',
             'location_lng' => 'decimal:8',
             'is_active' => 'boolean',
@@ -270,5 +272,11 @@ class GraduationEvent extends Model
             $this->location_lat,
             $this->location_lng
         );
+    }
+
+    /** Jam hadir tamu undangan ("09.00"); mengikuti jam acara bila tidak diatur. */
+    public function jamHadirTamu(): string
+    {
+        return ($this->waktu_tamu ?? $this->time)->format('H.i');
     }
 }

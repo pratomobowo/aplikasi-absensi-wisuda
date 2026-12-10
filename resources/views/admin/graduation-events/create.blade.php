@@ -37,6 +37,14 @@
                     </div>
 
                     <div>
+                        <label for="f-waktu-tamu" class="block text-sm font-medium text-gray-700 mb-1">Jam Hadir Tamu Undangan</label>
+                        <input id="f-waktu-tamu" type="time" name="waktu_tamu" value="{{ old('waktu_tamu') }}" aria-describedby="f-waktu-tamu-bantuan"
+                               class="w-full sm:w-48 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        <p id="f-waktu-tamu-bantuan" class="text-xs text-gray-500 mt-1">Jam yang tertulis di undangan tamu VIP/VVIP. Kosongkan bila sama dengan waktu acara.</p>
+                        @error('waktu_tamu') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="f-location-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lokasi *</label>
                         <input id="f-location-name" type="text" name="location_name" value="{{ old('location_name') }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
