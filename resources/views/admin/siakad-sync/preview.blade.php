@@ -200,11 +200,11 @@
                         </label>
                         <label class="flex items-center">
                             <input type="checkbox" name="download_photo" value="1" checked class="h-4 w-4 text-primary-600 border-gray-300 rounded">
-                            <span class="ml-2 text-sm text-gray-700">Unduh foto untuk wisudawan yang belum punya foto</span>
+                            <span class="ml-2 text-sm text-gray-700">Unduh foto untuk wisudawan yang belum punya foto, dan perbarui foto yang sudah diganti mahasiswa di SIFORTER</span>
                         </label>
                         <label class="flex items-center">
                             <input type="checkbox" name="overwrite_photo" value="1" class="h-4 w-4 text-primary-600 border-gray-300 rounded">
-                            <span class="ml-2 text-sm text-gray-700">Unduh ulang juga foto yang sudah ada (menimpa foto lama, proses lebih lama)</span>
+                            <span class="ml-2 text-sm text-gray-700">Unduh ulang semua foto dari SIFORTER, termasuk yang tidak berubah (menimpa foto yang diunggah admin, proses lebih lama)</span>
                         </label>
                     </div>
 

@@ -867,4 +867,58 @@ class SiakadSyncTest extends TestCase
         \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('graduation-photos/2001.jpg');
         $this->assertSame($png, \Illuminate\Support\Facades\Storage::disk('public')->get('graduation-photos/2001.png'));
     }
+
+    public function test_existing_photo_is_refreshed_only_when_siforter_has_a_newer_one(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('public');
+        config(['services.foto.base_url' => 'https://foto.test/thumb', 'services.siakad.photo_retry_delay_ms' => 0]);
+
+        $jpeg = function (): string {
+            $img = imagecreatetruecolor(40, 40);
+            for ($x = 0; $x < 40; $x++) {
+                for ($y = 0; $y < 40; $y++) {
+                    imagesetpixel($img, $x, $y, random_int(0, 0xFFFFFF));
+                }
+            }
+            ob_start();
+            imagejpeg($img, null, 95);
+
+            return ob_get_clean();
+        };
+        $baru = $jpeg();
+        $diubahDiSiforter = '2026-12-10 04:50:00';
+
+        Http::fake(function (Request $request) use ($baru, &$diubahDiSiforter) {
+            if (! str_ends_with($request->url(), '.jpg')) {
+                return Http::response('', 302, ['Location' => 'https://foto.test/', 'Content-Type' => 'text/html']);
+            }
+
+            $header = ['Content-Type' => 'image/jpeg', 'Last-Modified' => gmdate('D, d M Y H:i:s', strtotime($diubahDiSiforter . ' UTC')) . ' GMT'];
+
+            return Http::response($request->method() === 'HEAD' ? '' : $baru, 200, $header);
+        });
+
+        $mhs = Mahasiswa::create(['npm' => '3001', 'nama' => 'D', 'program_studi' => 'Manajemen', 'ipk' => 3, 'password' => 'x', 'foto_wisuda' => '3001.jpg']);
+        $disk->put('graduation-photos/3001.jpg', 'foto lama');
+        $sync = app(SiakadSyncService::class);
+
+        // Foto lokal disimpan 2 Des, mahasiswa mengganti foto di SIFORTER 10 Des: diperbarui.
+        touch($disk->path('graduation-photos/3001.jpg'), strtotime('2026-12-02 09:57:49 UTC'));
+        $this->assertSame('downloaded', $sync->syncFoto($mhs));
+        $this->assertSame($baru, $disk->get('graduation-photos/3001.jpg'));
+
+        // Foto lokal (mis. unggahan admin) lebih baru dari foto SIFORTER: tidak disentuh, tanpa unduhan.
+        $disk->put('graduation-photos/3001.jpg', 'unggahan admin');
+        touch($disk->path('graduation-photos/3001.jpg'), strtotime('2026-12-11 01:00:00 UTC'));
+        $jumlahGet = fn () => Http::recorded(fn (Request $r) => $r->method() === 'GET')->count();
+        $sebelum = $jumlahGet();
+        $this->assertSame('skipped', $sync->syncFoto($mhs->fresh()));
+        $this->assertSame('unggahan admin', $disk->get('graduation-photos/3001.jpg'));
+        $this->assertSame($sebelum, $jumlahGet());
+
+        // Server foto tidak memberi tanggal: dianggap tidak berubah.
+        $diubahDiSiforter = 'bukan tanggal';
+        touch($disk->path('graduation-photos/3001.jpg'), strtotime('2026-01-01 00:00:00 UTC'));
+        $this->assertSame('skipped', $sync->syncFoto($mhs->fresh()));
+    }
 }

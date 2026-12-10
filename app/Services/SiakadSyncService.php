@@ -224,8 +224,15 @@ class SiakadSyncService
      */
     public function syncFoto(Mahasiswa $mahasiswa, bool $overwrite = false): string
     {
+        // Foto yang sudah ada hanya diganti bila mahasiswa mengunggah foto yang lebih baru di SIFORTER.
+        // Foto yang diunggah admin setelah itu lebih baru dari foto SIFORTER, jadi tidak tertimpa.
         if (! $overwrite && $mahasiswa->hasFotoWisuda()) {
-            return 'skipped';
+            $diSiforter = $this->siakad->fotoTerbaruDiubah($mahasiswa->npm);
+            $lokal = Storage::disk('public')->lastModified('graduation-photos/' . $mahasiswa->foto_wisuda);
+
+            if ($diSiforter === null || $diSiforter <= $lokal) {
+                return 'skipped';
+            }
         }
 
         $fotoLama = $mahasiswa->foto_wisuda;

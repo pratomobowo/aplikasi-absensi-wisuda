@@ -948,6 +948,35 @@ class SiakadService
     }
 
     /**
+     * Waktu ubah (timestamp) foto paling baru milik mahasiswa di server foto, lewat HEAD
+     * tanpa mengunduh isinya. Null bila tidak ada foto atau server tidak memberi tanggal.
+     */
+    public function fotoTerbaruDiubah(string $nim): ?int
+    {
+        $terbaru = null;
+
+        foreach (self::FORMAT_FOTO as $format) {
+            try {
+                $response = Http::timeout(15)->withOptions(['allow_redirects' => false])->head("{$this->fotoBaseUrl}/{$nim}.{$format}");
+
+                if (! $response->successful() || ! str_starts_with((string) $response->header('Content-Type'), 'image/')) {
+                    continue;
+                }
+
+                $diubah = strtotime((string) $response->header('Last-Modified')) ?: null;
+
+                if ($diubah !== null && ($terbaru === null || $diubah > $terbaru)) {
+                    $terbaru = $diubah;
+                }
+            } catch (\Exception $e) {
+                Log::warning("[fotoTerbaruDiubah] NIM {$nim} ({$format}): {$e->getMessage()}");
+            }
+        }
+
+        return $terbaru;
+    }
+
+    /**
      * Unduh foto mahasiswa ke disk publik. Mengembalikan path relatif
      * ("graduation-photos/{nim}.jpg" atau ".png") atau null bila foto tidak tersedia.
      * Semua format (FORMAT_FOTO) diperiksa; bila mahasiswa punya lebih dari satu file
