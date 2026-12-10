@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Services\SiakadService;
 use App\Services\SiakadSyncService;
+use App\Services\SyncOtomatis;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -142,6 +143,8 @@ class SyncSiakadJob implements ShouldQueue
 
         Cache::forget(self::dataKey($this->jobId));
 
+        SyncOtomatis::catatHasil($this->jobId, true, $stats);
+
         $this->updateProgress($total, $total, 'Completed', $stats, [
             '[DONE] Sinkronisasi selesai',
             "[SUMMARY] Baru: {$stats['created']} | Update: {$stats['updated']} | Foto: {$stats['photo_downloaded']} | Gagal: {$stats['failed']}",
@@ -180,6 +183,8 @@ class SyncSiakadJob implements ShouldQueue
             'logs' => $logs,
             'updated_at' => now()->toIso8601String(),
         ], now()->addMinutes(60));
+
+        SyncOtomatis::catatHasil($this->jobId, false, $existing['stats'] ?? [], $exception->getMessage());
 
         Log::error('SyncSiakadJob failed', ['job_id' => $this->jobId, 'error' => $exception->getMessage()]);
     }

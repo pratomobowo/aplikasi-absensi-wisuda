@@ -162,6 +162,73 @@
             </div>
         </div>
 
+        <!-- Sync otomatis -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-100 p-6" aria-labelledby="judul-otomatis">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 id="judul-otomatis" class="text-lg font-semibold text-gray-900">Sync Otomatis</h2>
+                        @if($otomatis['aktif'] && $otomatis['periode'])
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Aktif</span>
+                        @else
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">Nonaktif</span>
+                        @endif
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Mengambil ulang data periode terpilih setiap pukul {{ implode(', ', $otomatis['jam']) }} WIB: data akademik, judul tugas akhir, biodata,
+                        foto baru, dan foto yang diganti mahasiswa di SIFORTER. Tidak berjalan pada hari pelaksanaan wisuda.
+                    </p>
+                    <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
+                        @if($otomatis['aktif'] && $otomatis['periode'])
+                            <div class="flex gap-2"><dt class="text-gray-500">Berikutnya</dt><dd class="text-gray-900 tabular-nums">{{ $otomatis['berikutnya']->locale('id')->isoFormat('dddd, D MMM, HH.mm') }} WIB</dd></div>
+                        @endif
+                        @if($otomatis['terakhir'])
+                            <div class="flex gap-2"><dt class="text-gray-500">Terakhir dicek</dt>
+                                <dd class="text-gray-900">{{ \Illuminate\Support\Carbon::parse($otomatis['terakhir']['waktu'])->locale('id')->diffForHumans() }}
+                                    · {{ $otomatis['terakhir']['dijalankan'] ? 'dijalankan' : 'dilewati: '.$otomatis['terakhir']['pesan'] }}</dd></div>
+                        @endif
+                        @if($otomatis['hasil'])
+                            <div class="flex gap-2 sm:col-span-2"><dt class="text-gray-500">Hasil terakhir</dt>
+                                <dd class="text-gray-900">
+                                    @if($otomatis['hasil']['berhasil'])
+                                        Selesai {{ \Illuminate\Support\Carbon::parse($otomatis['hasil']['selesai'])->locale('id')->diffForHumans() }}:
+                                        {{ $otomatis['hasil']['stats']['updated'] ?? 0 }} diperbarui, {{ $otomatis['hasil']['stats']['created'] ?? 0 }} baru,
+                                        {{ $otomatis['hasil']['stats']['photo_downloaded'] ?? 0 }} foto, {{ $otomatis['hasil']['stats']['failed'] ?? 0 }} gagal
+                                    @else
+                                        <span class="text-red-700">Gagal {{ \Illuminate\Support\Carbon::parse($otomatis['hasil']['selesai'])->locale('id')->diffForHumans() }}: {{ $otomatis['hasil']['galat'] }}. Dicoba lagi di jadwal berikutnya.</span>
+                                    @endif
+                                </dd></div>
+                        @endif
+                    </dl>
+                </div>
+
+                <form action="{{ route('admin.siakad-sync.otomatis') }}" method="POST" class="lg:w-80 shrink-0 space-y-3">
+                    @csrf
+                    @method('PUT')
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" name="aktif" value="1" @checked(old('aktif', $otomatis['aktif'])) class="h-4 w-4 text-primary-600 border-gray-300 rounded">
+                        <span class="text-sm text-gray-700">Aktifkan sync otomatis</span>
+                    </label>
+                    <div>
+                        <label for="f-periode-otomatis" class="block text-sm font-medium text-gray-700 mb-1">Periode</label>
+                        @if(!empty($periodeList))
+                            <select id="f-periode-otomatis" name="periode_otomatis" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                <option value="">Pilih periode</option>
+                                @foreach($periodeList as $periode)
+                                    <option value="{{ $periode['id'] }}" @selected(old('periode_otomatis', $otomatis['periode']) === $periode['id'])>{{ $periode['nama'] }} ({{ $periode['id'] }})</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input id="f-periode-otomatis" type="text" name="periode_otomatis" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" value="{{ old('periode_otomatis', $otomatis['periode']) }}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500" placeholder="Contoh: 20252">
+                        @endif
+                        @error('periode_otomatis') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="w-full px-5 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50">Simpan pengaturan</button>
+                </form>
+            </div>
+        </section>
+
         <!-- Referensi -->
         @if($referensi['tersedia'])
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">

@@ -7,9 +7,11 @@ use App\Jobs\PreviewSiakadJob;
 use App\Jobs\SyncSiakadJob;
 use App\Models\Fakultas;
 use App\Models\Mahasiswa;
+use App\Models\Pengaturan;
 use App\Models\ProgramStudi;
 use App\Services\SiakadService;
 use App\Services\SiakadSyncService;
+use App\Services\SyncOtomatis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -49,7 +51,32 @@ class SiakadSyncController extends Controller
             $referensi['terakhir'] = ProgramStudi::max('updated_at');
         }
 
-        return view('admin.siakad-sync.index', compact('stats', 'periodeList', 'periodeError', 'referensi'));
+        $otomatis = SyncOtomatis::status();
+
+        return view('admin.siakad-sync.index', compact('stats', 'periodeList', 'periodeError', 'referensi', 'otomatis'));
+    }
+
+    /** Simpan pengaturan sync otomatis (aktif dan periode). */
+    public function otomatis(Request $request)
+    {
+        $data = $request->validate([
+            'aktif' => ['nullable', 'boolean'],
+            'periode_otomatis' => ['nullable', 'required_if_accepted:aktif', 'regex:/^\d{5}$/'],
+        ], [
+            'periode_otomatis.required_if_accepted' => 'Pilih periode yang akan disinkronkan otomatis',
+            'periode_otomatis.regex' => 'Kode periode harus 5 digit, misalnya 20252',
+        ]);
+
+        $aktif = $request->boolean('aktif');
+
+        Pengaturan::simpan([
+            SyncOtomatis::AKTIF => $aktif ? '1' : '0',
+            SyncOtomatis::PERIODE => $data['periode_otomatis'] ?? SyncOtomatis::status()['periode'],
+        ]);
+
+        return redirect()->route('admin.siakad-sync.index')->with('success', $aktif
+            ? 'Sync otomatis aktif untuk periode ' . $data['periode_otomatis'] . '.'
+            : 'Sync otomatis dimatikan.');
     }
 
     /**
