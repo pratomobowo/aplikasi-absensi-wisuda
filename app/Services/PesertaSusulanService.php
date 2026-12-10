@@ -92,7 +92,7 @@ class PesertaSusulanService
      * Daftarkan sebagai peserta susulan: data diperbarui dari SIAKAD, acara dipindah,
      * tiket acara tujuan dibuat, lalu foto diambil dari SIFORTER bila belum ada.
      */
-    public function daftarkan(string $nim, GraduationEvent $tujuan, string $alasan, string $oleh): Mahasiswa
+    public function daftarkan(string $nim, GraduationEvent $tujuan, string $oleh): Mahasiswa
     {
         $cek = $this->periksa($nim, $tujuan, pakaiCache: true);
 
@@ -100,7 +100,7 @@ class PesertaSusulanService
             throw new RuntimeException($cek['masalah']);
         }
 
-        $mahasiswa = DB::transaction(function () use ($cek, $tujuan, $alasan, $oleh) {
+        $mahasiswa = DB::transaction(function () use ($cek, $tujuan, $oleh) {
             $mahasiswa = $this->sync->upsertMahasiswa($cek['row'], createEvent: false);
             $acaraLama = $mahasiswa->graduation_event_id;
 
@@ -108,7 +108,6 @@ class PesertaSusulanService
             $mahasiswa->susulan_at = now();
             $mahasiswa->susulan_dari_event_id = $cek['asal']?->id;
             $mahasiswa->susulan_oleh = mb_substr($oleh, 0, 100);
-            $mahasiswa->susulan_alasan = mb_substr($alasan, 0, 255);
             $mahasiswa->save();
 
             if (! GraduationTicket::where('mahasiswa_id', $mahasiswa->id)->where('graduation_event_id', $tujuan->id)->exists()) {
@@ -116,7 +115,7 @@ class PesertaSusulanService
             }
 
             ActivityLogService::log('update', 'Mahasiswa', $mahasiswa->id,
-                "Peserta susulan: {$mahasiswa->npm} dipindah ke {$tujuan->name}. Alasan: {$alasan}",
+                "Peserta susulan: {$mahasiswa->npm} dipindah ke {$tujuan->name}",
                 ['graduation_event_id' => $acaraLama], ['graduation_event_id' => $tujuan->id, 'susulan_dari_event_id' => $cek['asal']?->id],
                 $mahasiswa->nama);
 

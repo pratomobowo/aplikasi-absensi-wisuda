@@ -162,7 +162,7 @@
                                     @endforelse
                                     @if($mahasiswa->isSusulan())
                                         <span class="block text-xs text-amber-800"
-                                              title="{{ $mahasiswa->susulan_alasan }} (dicatat {{ $mahasiswa->susulan_oleh }}, {{ $mahasiswa->susulan_at->locale('id')->isoFormat('D MMM YYYY') }})">
+                                              title="Didaftarkan {{ $mahasiswa->susulan_oleh }}, {{ $mahasiswa->susulan_at->locale('id')->isoFormat('D MMM YYYY') }}">
                                             <span class="mr-1 inline-block rounded-md bg-amber-100 px-1.5 py-0.5 font-medium">Susulan</span>dari {{ $mahasiswa->susulanDariEvent?->name ?? 'periode sebelumnya' }}
                                         </span>
                                     @endif

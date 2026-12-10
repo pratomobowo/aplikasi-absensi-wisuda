@@ -96,28 +96,25 @@ class PesertaSusulanTest extends TestCase
         $m = $this->pesertaGelombangI();
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get(route('admin.mahasiswa.susulan.create', ['nim' => '2001']))
-            ->assertOk()
-            ->assertSee('RAKA PRATAMA')
-            ->assertSee('Wisuda XXIII Gelombang I')
-            ->assertSee('Jadikan peserta susulan');
+        $this->actingAs($admin)->get(route('admin.mahasiswa.susulan.create'))
+            ->assertOk()->assertSee('Daftarkan')->assertDontSee('Alasan');
 
         $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), [
-            'nim' => '2001', 'graduation_event_id' => $this->gel2->id, 'alasan' => 'Tidak hadir di Gelombang I karena sakit',
-        ])->assertRedirect(route('admin.mahasiswa.index', ['graduation_event_id' => $this->gel2->id, 'susulan' => 1]))
-            ->assertSessionHas('success');
+            'nim' => '2001', 'graduation_event_id' => $this->gel2->id,
+        ])->assertRedirect(route('admin.mahasiswa.susulan.create'))
+            ->assertSessionHas('success', fn ($pesan) => str_contains($pesan, 'RAKA PRATAMA (2001) sekarang peserta susulan Wisuda XXIII Gelombang II (dari Wisuda XXIII Gelombang I)'));
 
         $m->refresh();
         $this->assertSame($this->gel2->id, $m->graduation_event_id);
         $this->assertTrue($m->isSusulan());
         $this->assertSame($this->gel1->id, $m->susulan_dari_event_id);
         $this->assertSame('Admin Akademik', $m->susulan_oleh);
-        $this->assertSame('Tidak hadir di Gelombang I karena sakit', $m->susulan_alasan);
+        $this->assertNull($m->susulan_alasan);
         $this->assertSame('Sistem Pendukung Keputusan', $m->judul_skripsi);
         $this->assertSame(1, GraduationTicket::where('mahasiswa_id', $m->id)->where('graduation_event_id', $this->gel2->id)->count());
         $this->assertSame(1, GraduationTicket::where('mahasiswa_id', $m->id)->where('graduation_event_id', $this->gel1->id)->count());
 
-        // Pemeriksaan dan penyimpanan memakai satu kali ambil data SIAKAD (4 sumber).
+        // Satu kali ambil data SIAKAD (4 sumber).
         $keSiakad = collect(Http::recorded())->filter(fn ($r) => str_starts_with($r[0]->url(), self::BASE))->count();
         $this->assertSame(4, $keSiakad);
 
@@ -153,12 +150,9 @@ class PesertaSusulanTest extends TestCase
         ]);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get(route('admin.mahasiswa.susulan.create', ['nim' => '2001']))
-            ->assertOk()->assertSee('Sudah tercatat hadir')->assertDontSee('Jadikan peserta susulan');
-
         $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), [
-            'nim' => '2001', 'graduation_event_id' => $this->gel2->id, 'alasan' => 'Coba',
-        ])->assertSessionHas('error');
+            'nim' => '2001', 'graduation_event_id' => $this->gel2->id,
+        ])->assertSessionHas('error', fn ($pesan) => str_contains($pesan, 'Sudah tercatat hadir'));
 
         $this->assertSame($this->gel1->id, $m->fresh()->graduation_event_id);
         $this->assertFalse($m->fresh()->isSusulan());
@@ -169,13 +163,12 @@ class PesertaSusulanTest extends TestCase
         Http::fake(['*' => Http::response(['data' => [], 'meta' => ['total' => 0, 'current_page' => 1, 'per_page' => 100, 'last_page' => 1]])]);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get(route('admin.mahasiswa.susulan.create', ['nim' => '9999']))
-            ->assertOk()->assertSee('tidak ditemukan di data kelulusan SIAKAD');
-
-        $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), ['nim' => '2001', 'graduation_event_id' => $this->gel1->id, 'alasan' => 'x'])
+        $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), ['nim' => '9999', 'graduation_event_id' => $this->gel2->id])
+            ->assertSessionHas('error', fn ($pesan) => str_contains($pesan, 'tidak ditemukan di data kelulusan SIAKAD'));
+        $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), ['nim' => '2001', 'graduation_event_id' => $this->gel1->id])
             ->assertSessionHasErrors('graduation_event_id');
-        $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), ['nim' => '2001', 'graduation_event_id' => $this->gel2->id])
-            ->assertSessionHasErrors('alasan');
+        $this->actingAs($admin)->post(route('admin.mahasiswa.susulan.store'), ['graduation_event_id' => $this->gel2->id])
+            ->assertSessionHasErrors('nim');
 
         $scanner = User::factory()->create(['role' => 'scanner']);
         $this->assertContains($this->actingAs($scanner)->get(route('admin.mahasiswa.susulan.create'))->status(), [302, 403]);
