@@ -950,29 +950,48 @@ class SiakadService
     /**
      * Unduh foto mahasiswa ke disk publik. Mengembalikan path relatif
      * ("graduation-photos/{nim}.jpg" atau ".png") atau null bila foto tidak tersedia.
-     * Format dicoba berurutan (FORMAT_FOTO). File lama baru ditimpa setelah unduhan terbukti berupa gambar.
+     * Semua format (FORMAT_FOTO) diperiksa; bila mahasiswa punya lebih dari satu file
+     * (mis. foto lama .jpg dan foto baru .png), yang paling baru diubah yang dipakai.
+     * File lama baru ditimpa setelah unduhan terbukti berupa gambar.
      */
     public function downloadFoto(string $nim, int $maxRetries = 3): ?string
     {
-        foreach (self::FORMAT_FOTO as $format) {
-            $path = $this->unduhFotoBerformat($nim, $format, $maxRetries);
+        $terbaru = null;
 
-            if ($path !== null) {
-                return $path;
+        foreach (self::FORMAT_FOTO as $format) {
+            $foto = $this->ambilFotoBerformat($nim, $format, $maxRetries);
+
+            if ($foto !== null && ($terbaru === null || $foto['diubah'] > $terbaru['diubah'])) {
+                $terbaru = $foto;
             }
         }
 
-        Log::info("[downloadFoto] Foto tidak tersedia untuk NIM {$nim} (dicoba: " . implode(', ', self::FORMAT_FOTO) . ')');
+        if ($terbaru === null) {
+            Log::info("[downloadFoto] Foto tidak tersedia untuk NIM {$nim} (dicoba: " . implode(', ', self::FORMAT_FOTO) . ')');
 
-        return null;
+            return null;
+        }
+
+        $path = "graduation-photos/{$nim}.{$terbaru['format']}";
+        $disk = Storage::disk('public');
+
+        if (! $disk->put($path, $terbaru['isi']) || ! $disk->exists($path)) {
+            Log::error("[downloadFoto] Gagal menyimpan foto NIM {$nim} ke {$path}");
+
+            return null;
+        }
+
+        return $path;
     }
 
-    /** Satu format foto; null bila format itu tidak ada atau gagal diunduh. */
-    protected function unduhFotoBerformat(string $nim, string $format, int $maxRetries): ?string
+    /**
+     * Satu format foto; null bila format itu tidak ada atau gagal diunduh.
+     *
+     * @return array{format: string, isi: string, diubah: int}|null
+     */
+    protected function ambilFotoBerformat(string $nim, string $format, int $maxRetries): ?array
     {
         $url = "{$this->fotoBaseUrl}/{$nim}.{$format}";
-        $path = "graduation-photos/{$nim}.{$format}";
-        $disk = Storage::disk('public');
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
             try {
@@ -992,13 +1011,9 @@ class SiakadService
                         return null;
                     }
 
-                    if (! $disk->put($path, $content) || ! $disk->exists($path)) {
-                        Log::error("[downloadFoto] Gagal menyimpan foto NIM {$nim} ke {$path}");
+                    $diubah = strtotime((string) $response->header('Last-Modified')) ?: 0;
 
-                        return null;
-                    }
-
-                    return $path;
+                    return ['format' => $format, 'isi' => $content, 'diubah' => $diubah];
                 }
 
                 Log::warning("[downloadFoto] HTTP {$response->status()} untuk NIM {$nim} ({$format}), percobaan {$attempt}/{$maxRetries}");

@@ -807,6 +807,7 @@ class SiakadSyncTest extends TestCase
             // Server foto mengalihkan ke halaman HTML bila file .jpg tidak ada.
             'foto.test/thumb/3112221014.jpg' => Http::response('<html>Tidak ditemukan</html>', 200, ['Content-Type' => 'text/html']),
             'foto.test/thumb/3112221014.png' => Http::response($png, 200, ['Content-Type' => 'image/png']),
+            'foto.test/thumb/3112221014.jpeg' => Http::response('<html></html>', 200, ['Content-Type' => 'text/html']),
             'foto.test/thumb/1001.*' => Http::response('<html></html>', 200, ['Content-Type' => 'text/html']),
         ]);
 
@@ -818,6 +819,52 @@ class SiakadSyncTest extends TestCase
         // Tidak ada di format mana pun: tidak tersedia, tanpa mengulang percobaan.
         $tanpa = Mahasiswa::create(['npm' => '1001', 'nama' => 'B', 'program_studi' => 'Manajemen', 'ipk' => 3, 'password' => 'x']);
         $this->assertSame('unavailable', app(SiakadSyncService::class)->syncFoto($tanpa));
-        Http::assertSentCount(2 + 3);
+        Http::assertSentCount(3 + 3);
+    }
+
+    public function test_newest_photo_wins_when_student_has_old_jpg_and_new_png(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        config(['services.foto.base_url' => 'https://foto.test/thumb', 'services.siakad.photo_retry_delay_ms' => 0]);
+
+        $gambar = function (int $warna): string {
+            $img = imagecreatetruecolor(40, 40);
+            for ($x = 0; $x < 40; $x++) {
+                for ($y = 0; $y < 40; $y++) {
+                    imagesetpixel($img, $x, $y, random_int(0, 0xFFFFFF) ^ $warna);
+                }
+            }
+            ob_start();
+            imagejpeg($img, null, 95);
+
+            return ob_get_clean();
+        };
+        $lama = $gambar(1);
+        $png = (function () {
+            $img = imagecreatetruecolor(40, 40);
+            for ($x = 0; $x < 40; $x++) {
+                for ($y = 0; $y < 40; $y++) {
+                    imagesetpixel($img, $x, $y, random_int(0, 0xFFFFFF));
+                }
+            }
+            ob_start();
+            imagepng($img);
+
+            return ob_get_clean();
+        })();
+
+        Http::fake([
+            'foto.test/thumb/2001.jpg' => Http::response($lama, 200, ['Content-Type' => 'image/jpeg', 'Last-Modified' => 'Tue, 02 Jun 2026 02:39:52 GMT']),
+            'foto.test/thumb/2001.png' => Http::response($png, 200, ['Content-Type' => 'image/png', 'Last-Modified' => 'Thu, 10 Dec 2026 04:50:00 GMT']),
+            'foto.test/thumb/2001.jpeg' => Http::response('<html></html>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $mhs = Mahasiswa::create(['npm' => '2001', 'nama' => 'C', 'program_studi' => 'Manajemen', 'ipk' => 3, 'password' => 'x', 'foto_wisuda' => '2001.jpg']);
+        \Illuminate\Support\Facades\Storage::disk('public')->put('graduation-photos/2001.jpg', $lama);
+
+        $this->assertSame('downloaded', app(SiakadSyncService::class)->syncFoto($mhs, overwrite: true));
+        $this->assertSame('2001.png', $mhs->fresh()->foto_wisuda);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('graduation-photos/2001.jpg');
+        $this->assertSame($png, \Illuminate\Support\Facades\Storage::disk('public')->get('graduation-photos/2001.png'));
     }
 }
