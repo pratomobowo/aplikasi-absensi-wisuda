@@ -70,7 +70,7 @@
                             @if($acara->time)
                                 <div class="flex gap-4 py-3">
                                     <dt class="w-16 shrink-0 text-ink-muted">Waktu</dt>
-                                    <dd class="font-medium tabular-nums text-ink">{{ $acara->time->format('H.i') }} WIB</dd>
+                                    <dd class="font-medium tabular-nums text-ink">{{ $acara->jamAcara() }} WIB</dd>
                                 </div>
                             @endif
                             <div class="flex gap-4 pt-3">

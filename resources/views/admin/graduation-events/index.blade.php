@@ -75,7 +75,7 @@
                                 <td class="px-4 py-4 text-sm font-medium {{ $event->status === 'completed' ? 'text-gray-500' : 'text-gray-900' }}">{{ $event->name }}</td>
                                 <td class="px-4 py-4 text-sm text-gray-600 whitespace-nowrap">
                                     {{ $event->date->locale('id')->isoFormat('D MMM YYYY') }}
-                                    <span class="block text-xs text-gray-500 tabular-nums">Pukul {{ $event->time->format('H.i') }}</span>
+                                    <span class="block text-xs text-gray-500 tabular-nums">Pukul {{ $event->jamAcara() }}</span>
                                 </td>
                                 <td class="px-4 py-4 text-sm text-gray-600 min-w-40">{{ $event->location_name }}</td>
                                 <td class="px-4 py-4">

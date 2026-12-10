@@ -68,7 +68,7 @@
                 </div>
                 <div>
                     <dt>Waktu</dt>
-                    <dd>{{ \Carbon\Carbon::parse($event->time)->format('H.i') }} WIB</dd>
+                    <dd>{{ $event->jamAcara() }} WIB</dd>
                 </div>
                 <div>
                     <dt>Tempat</dt>

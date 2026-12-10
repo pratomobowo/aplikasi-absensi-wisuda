@@ -20,7 +20,9 @@ class GraduationEvent extends Model
         'name',
         'date',
         'time',
+        'waktu_selesai',
         'waktu_tamu',
+        'waktu_tamu_selesai',
         'location_name',
         'location_address',
         'location_lat',
@@ -44,7 +46,9 @@ class GraduationEvent extends Model
         return [
             'date' => 'date',
             'time' => 'datetime',
+            'waktu_selesai' => 'datetime',
             'waktu_tamu' => 'datetime',
+            'waktu_tamu_selesai' => 'datetime',
             'location_lat' => 'decimal:8',
             'location_lng' => 'decimal:8',
             'is_active' => 'boolean',
@@ -274,9 +278,27 @@ class GraduationEvent extends Model
         );
     }
 
-    /** Jam hadir tamu undangan ("09.00"); mengikuti jam acara bila tidak diatur. */
+    /** Jam acara untuk wisudawan: "06.30" atau "06.30–12.00" bila jam selesai diisi. */
+    public function jamAcara(): string
+    {
+        return self::rentangJam($this->time, $this->waktu_selesai);
+    }
+
+    /**
+     * Jam tamu undangan: mulai mengikuti jam acara bila tidak diatur,
+     * selesai mengikuti jam selesai acara bila tidak diatur.
+     */
     public function jamHadirTamu(): string
     {
-        return ($this->waktu_tamu ?? $this->time)->format('H.i');
+        return self::rentangJam($this->waktu_tamu ?? $this->time, $this->waktu_tamu_selesai ?? $this->waktu_selesai);
+    }
+
+    private static function rentangJam(?\DateTimeInterface $mulai, ?\DateTimeInterface $selesai): string
+    {
+        if (! $mulai) {
+            return '';
+        }
+
+        return $mulai->format('H.i') . ($selesai ? "\u{2013}" . $selesai->format('H.i') : '');
     }
 }

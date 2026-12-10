@@ -33,7 +33,7 @@
                             </p>
                             <h3 class="mt-1 text-base font-semibold text-gray-900">{{ $event->name }}</h3>
                             <p class="mt-0.5 text-sm text-gray-600">
-                                {{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}@if ($event->time), {{ $event->time->format('H.i') }} WIB @endif
+                                {{ $event->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}@if ($event->time), {{ $event->jamAcara() }} WIB @endif
                                 · {{ $event->location_name }}
                             </p>
                         </div>

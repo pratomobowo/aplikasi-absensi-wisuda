@@ -330,4 +330,36 @@ class TamuUndanganTest extends TestCase
         $this->assertNull($this->event->fresh()->waktu_tamu);
         $this->get($url)->assertSee('08.00 WIB');
     }
+
+    public function test_end_times_for_students_and_guests(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $data = [
+            'name' => $this->event->name, 'date' => $this->event->date->toDateString(), 'time' => '06:30',
+            'location_name' => 'Harris Hotel', 'location_address' => 'Bandung', 'status' => 'active',
+        ];
+        // Form selalu mengirim ketiga isian jam; yang dikosongkan terkirim sebagai string kosong.
+        $kosong = ['waktu_selesai' => '', 'waktu_tamu' => '', 'waktu_tamu_selesai' => ''];
+        $simpan = fn (array $tambahan) => $this->actingAs($admin)->put(route('admin.graduation-events.update', $this->event), $tambahan + $kosong + $data);
+
+        // Jam selesai harus setelah jam mulai masing-masing.
+        $simpan(['waktu_selesai' => '06:00'])->assertSessionHasErrors('waktu_selesai');
+        $simpan(['waktu_tamu' => '08:00', 'waktu_tamu_selesai' => '07:30'])->assertSessionHasErrors('waktu_tamu_selesai');
+
+        $simpan(['waktu_selesai' => '12:00', 'waktu_tamu' => '08:00', 'waktu_tamu_selesai' => '11:30'])->assertSessionHasNoErrors();
+        $acara = $this->event->fresh();
+        $this->assertSame("06.30\u{2013}12.00", $acara->jamAcara());
+        $this->assertSame("08.00\u{2013}11.30", $acara->jamHadirTamu());
+        $this->get('/undangan-tamu/' . $this->tamu->token)->assertSee("08.00\u{2013}11.30 WIB");
+        $this->actingAs($admin)->get(route('admin.graduation-events.edit', $this->event))
+            ->assertSee('value="12:00"', false)->assertSee('value="11:30"', false);
+
+        // Jam tamu kosong: ikut jam acara, termasuk jam selesainya.
+        $simpan(['waktu_selesai' => '12:00'])->assertSessionHasNoErrors();
+        $this->assertSame("06.30\u{2013}12.00", $this->event->fresh()->jamHadirTamu());
+
+        // Tanpa jam selesai: hanya jam mulai.
+        $simpan([])->assertSessionHasNoErrors();
+        $this->assertSame('06.30', $this->event->fresh()->jamAcara());
+    }
 }

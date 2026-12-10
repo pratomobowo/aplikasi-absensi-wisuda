@@ -19,7 +19,7 @@
 
             @if ($acara)
                 <p class="mt-5 text-lg leading-relaxed text-ink-muted">
-                    {{ $acara->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}@if ($acara->time)<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="tabular-nums">{{ $acara->time->format('H.i') }} WIB</span>@endif
+                    {{ $acara->date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}@if ($acara->time)<span aria-hidden="true"> · </span><span class="sr-only">, </span><span class="tabular-nums">{{ $acara->jamAcara() }} WIB</span>@endif
                     <span class="block">{{ $acara->location_name }}</span>
                 </p>
                 @if ($acara->rundown_url)

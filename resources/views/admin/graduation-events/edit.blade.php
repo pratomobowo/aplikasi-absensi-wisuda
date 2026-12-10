@@ -21,26 +21,44 @@
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div class="col-span-2 sm:col-span-1">
                             <label for="f-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
                             <input id="f-date" type="date" name="date" value="{{ old('date', $graduationEvent->date->format('Y-m-d')) }}" required
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         </div>
                         <div>
-                            <label for="f-time" class="block text-sm font-medium text-gray-700 mb-1">Waktu *</label>
+                            <label for="f-time" class="block text-sm font-medium text-gray-700 mb-1">Waktu Mulai *</label>
                             <input id="f-time" type="time" name="time" value="{{ old('time', $graduationEvent->time->format('H:i')) }}" required
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         </div>
+                        <div>
+                            <label for="f-waktu-selesai" class="block text-sm font-medium text-gray-700 mb-1">Waktu Selesai</label>
+                            <input id="f-waktu-selesai" type="time" name="waktu_selesai" value="{{ old('waktu_selesai', $graduationEvent->waktu_selesai?->format('H:i')) }}" aria-describedby="f-waktu-selesai-bantuan"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                            <p id="f-waktu-selesai-bantuan" class="text-xs text-gray-500 mt-1">Opsional. Tampil di undangan wisudawan.</p>
+                            @error('waktu_selesai') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
-                    <div>
-                        <label for="f-waktu-tamu" class="block text-sm font-medium text-gray-700 mb-1">Jam Hadir Tamu Undangan</label>
-                        <input id="f-waktu-tamu" type="time" name="waktu_tamu" value="{{ old('waktu_tamu', $graduationEvent->waktu_tamu?->format('H:i')) }}" aria-describedby="f-waktu-tamu-bantuan"
-                               class="w-full sm:w-48 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
-                        <p id="f-waktu-tamu-bantuan" class="text-xs text-gray-500 mt-1">Jam yang tertulis di undangan tamu VIP/VVIP. Kosongkan bila sama dengan waktu acara.</p>
-                        @error('waktu_tamu') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
-                    </div>
+                    <fieldset class="rounded-lg border border-gray-200 p-4">
+                        <legend class="px-1 text-sm font-medium text-gray-700">Jam Tamu Undangan</legend>
+                        <p id="f-waktu-tamu-bantuan" class="text-xs text-gray-500">Jam yang tertulis di undangan tamu VIP/VVIP. Kosongkan bila sama dengan jam acara.</p>
+                        <div class="mt-3 grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="f-waktu-tamu" class="block text-sm font-medium text-gray-700 mb-1">Jam Hadir</label>
+                                <input id="f-waktu-tamu" type="time" name="waktu_tamu" value="{{ old('waktu_tamu', $graduationEvent->waktu_tamu?->format('H:i')) }}" aria-describedby="f-waktu-tamu-bantuan"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                @error('waktu_tamu') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="f-waktu-tamu-selesai" class="block text-sm font-medium text-gray-700 mb-1">Jam Selesai</label>
+                                <input id="f-waktu-tamu-selesai" type="time" name="waktu_tamu_selesai" value="{{ old('waktu_tamu_selesai', $graduationEvent->waktu_tamu_selesai?->format('H:i')) }}" aria-describedby="f-waktu-tamu-bantuan"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                                @error('waktu_tamu_selesai') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </fieldset>
 
                     <div>
                         <label for="f-location-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lokasi *</label>
