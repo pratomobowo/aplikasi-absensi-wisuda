@@ -787,4 +787,37 @@ class SiakadSyncTest extends TestCase
             ],
         ];
     }
+
+    public function test_photo_uploaded_as_png_is_downloaded_when_jpg_is_missing(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        config(['services.foto.base_url' => 'https://foto.test/thumb', 'services.siakad.photo_retry_delay_ms' => 0]);
+
+        $gambar = imagecreatetruecolor(40, 40);
+        for ($x = 0; $x < 40; $x++) {
+            for ($y = 0; $y < 40; $y++) {
+                imagesetpixel($gambar, $x, $y, random_int(0, 0xFFFFFF));
+            }
+        }
+        ob_start();
+        imagepng($gambar);
+        $png = ob_get_clean();
+        $this->assertGreaterThan(1024, strlen($png));
+        Http::fake([
+            // Server foto mengalihkan ke halaman HTML bila file .jpg tidak ada.
+            'foto.test/thumb/3112221014.jpg' => Http::response('<html>Tidak ditemukan</html>', 200, ['Content-Type' => 'text/html']),
+            'foto.test/thumb/3112221014.png' => Http::response($png, 200, ['Content-Type' => 'image/png']),
+            'foto.test/thumb/1001.*' => Http::response('<html></html>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $mhs = Mahasiswa::create(['npm' => '3112221014', 'nama' => 'A', 'program_studi' => 'Ilmu Komunikasi', 'ipk' => 3, 'password' => 'x']);
+        $this->assertSame('downloaded', app(SiakadSyncService::class)->syncFoto($mhs));
+        $this->assertSame('3112221014.png', $mhs->fresh()->foto_wisuda);
+        $this->assertTrue($mhs->fresh()->hasFotoWisuda());
+
+        // Tidak ada di format mana pun: tidak tersedia, tanpa mengulang percobaan.
+        $tanpa = Mahasiswa::create(['npm' => '1001', 'nama' => 'B', 'program_studi' => 'Manajemen', 'ipk' => 3, 'password' => 'x']);
+        $this->assertSame('unavailable', app(SiakadSyncService::class)->syncFoto($tanpa));
+        Http::assertSentCount(2 + 3);
+    }
 }

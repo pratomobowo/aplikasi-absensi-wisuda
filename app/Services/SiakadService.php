@@ -927,28 +927,51 @@ class SiakadService
     // Foto
     // ---------------------------------------------------------------------
 
+    /** Format foto yang dicoba berurutan; mahasiswa bisa mengunggah foto JPG atau PNG di SIFORTER. */
+    public const FORMAT_FOTO = ['jpg', 'png', 'jpeg'];
+
     public function checkFotoExists(string $nim): bool
     {
-        try {
-            $response = Http::timeout(30)->head("{$this->fotoBaseUrl}/{$nim}.jpg");
+        foreach (self::FORMAT_FOTO as $format) {
+            try {
+                $response = Http::timeout(30)->head("{$this->fotoBaseUrl}/{$nim}.{$format}");
 
-            return $response->successful() && $response->header('Content-Length') > 1024;
-        } catch (\Exception $e) {
-            Log::warning("Gagal cek foto untuk NIM {$nim}: " . $e->getMessage());
-
-            return false;
+                if ($response->successful() && str_starts_with((string) $response->header('Content-Type'), 'image/')) {
+                    return true;
+                }
+            } catch (\Exception $e) {
+                Log::warning("Gagal cek foto {$format} untuk NIM {$nim}: " . $e->getMessage());
+            }
         }
+
+        return false;
     }
 
     /**
      * Unduh foto mahasiswa ke disk publik. Mengembalikan path relatif
-     * ("graduation-photos/{nim}.jpg") atau null bila foto tidak tersedia.
-     * File lama baru ditimpa setelah unduhan terbukti berupa gambar.
+     * ("graduation-photos/{nim}.jpg" atau ".png") atau null bila foto tidak tersedia.
+     * Format dicoba berurutan (FORMAT_FOTO). File lama baru ditimpa setelah unduhan terbukti berupa gambar.
      */
     public function downloadFoto(string $nim, int $maxRetries = 3): ?string
     {
-        $url = "{$this->fotoBaseUrl}/{$nim}.jpg";
-        $path = "graduation-photos/{$nim}.jpg";
+        foreach (self::FORMAT_FOTO as $format) {
+            $path = $this->unduhFotoBerformat($nim, $format, $maxRetries);
+
+            if ($path !== null) {
+                return $path;
+            }
+        }
+
+        Log::info("[downloadFoto] Foto tidak tersedia untuk NIM {$nim} (dicoba: " . implode(', ', self::FORMAT_FOTO) . ')');
+
+        return null;
+    }
+
+    /** Satu format foto; null bila format itu tidak ada atau gagal diunduh. */
+    protected function unduhFotoBerformat(string $nim, string $format, int $maxRetries): ?string
+    {
+        $url = "{$this->fotoBaseUrl}/{$nim}.{$format}";
+        $path = "graduation-photos/{$nim}.{$format}";
         $disk = Storage::disk('public');
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
@@ -956,26 +979,16 @@ class SiakadService
                 $response = Http::timeout(30)->get($url);
 
                 if ($response->status() === 404) {
-                    Log::info("[downloadFoto] Foto tidak ditemukan (404) untuk NIM {$nim}");
-
                     return null;
                 }
 
                 if ($response->successful()) {
                     $content = $response->body();
 
-                    if (strlen($content) < 1024) {
-                        Log::warning("[downloadFoto] File terlalu kecil untuk NIM {$nim}: " . strlen($content) . ' bytes');
-
-                        return null;
-                    }
-
-                    // Server foto membalas halaman HTML (status 200) bila fotonya tidak ada.
+                    // Server foto mengalihkan ke halaman HTML (status 200) bila file dengan format ini tidak ada.
                     $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
 
-                    if (! str_starts_with((string) $mimeType, 'image/')) {
-                        Log::info("[downloadFoto] Respons bukan gambar untuk NIM {$nim} (MIME: {$mimeType})");
-
+                    if (strlen($content) < 1024 || ! str_starts_with((string) $mimeType, 'image/')) {
                         return null;
                     }
 
@@ -988,9 +1001,9 @@ class SiakadService
                     return $path;
                 }
 
-                Log::warning("[downloadFoto] HTTP {$response->status()} untuk NIM {$nim}, percobaan {$attempt}/{$maxRetries}");
+                Log::warning("[downloadFoto] HTTP {$response->status()} untuk NIM {$nim} ({$format}), percobaan {$attempt}/{$maxRetries}");
             } catch (\Exception $e) {
-                Log::warning("[downloadFoto] Exception NIM {$nim}: {$e->getMessage()} (percobaan {$attempt}/{$maxRetries})");
+                Log::warning("[downloadFoto] Exception NIM {$nim} ({$format}): {$e->getMessage()} (percobaan {$attempt}/{$maxRetries})");
             }
 
             if ($attempt < $maxRetries) {
@@ -998,7 +1011,7 @@ class SiakadService
             }
         }
 
-        Log::error("[downloadFoto] Gagal untuk NIM {$nim} setelah {$maxRetries} percobaan");
+        Log::error("[downloadFoto] Gagal untuk NIM {$nim} ({$format}) setelah {$maxRetries} percobaan");
 
         return null;
     }
