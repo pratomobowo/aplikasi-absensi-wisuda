@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\GraduationEventController;
 use App\Http\Controllers\Admin\GraduationTicketController;
 use App\Http\Controllers\Admin\KonsumsiController;
 use App\Http\Controllers\Admin\MahasiswaController;
+use App\Http\Controllers\Admin\PesertaSusulanController;
 use App\Http\Controllers\Admin\SiakadSyncController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BukuWisudaController as PublicBukuWisudaController;
@@ -118,6 +119,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Mahasiswa
         Route::get('/mahasiswa/export', [MahasiswaController::class, 'export'])->name('mahasiswa.export');
+        Route::get('/mahasiswa/susulan', [PesertaSusulanController::class, 'create'])->name('mahasiswa.susulan.create');
+        Route::post('/mahasiswa/susulan', [PesertaSusulanController::class, 'store'])->name('mahasiswa.susulan.store');
         Route::get('/mahasiswa/template', [MahasiswaController::class, 'downloadTemplate'])->name('mahasiswa.template');
         Route::post('/mahasiswa/import', [MahasiswaController::class, 'import'])->name('mahasiswa.import');
         Route::post('/mahasiswa/{mahasiswa}/reset-password', [MahasiswaController::class, 'resetPassword'])->name('mahasiswa.reset-password');

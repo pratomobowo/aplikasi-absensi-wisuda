@@ -19,7 +19,7 @@ class MahasiswaController extends Controller
     public function index(Request $request)
     {
         // Tiket dimuat untuk menampilkan acara pada data lama yang belum ditautkan.
-        $query = $this->filtered($request)->with(['graduationEvent', 'graduationTickets.graduationEvent']);
+        $query = $this->filtered($request)->with(['graduationEvent', 'susulanDariEvent', 'graduationTickets.graduationEvent']);
 
         $mahasiswas = $query->latest()->paginate(20)->withQueryString();
         $programStudis = Mahasiswa::distinct()->orderBy('program_studi')->pluck('program_studi', 'program_studi');
@@ -60,6 +60,10 @@ class MahasiswaController extends Controller
 
         if ($request->filled('program_studi')) {
             $query->where('program_studi', $request->input('program_studi'));
+        }
+
+        if ($request->boolean('susulan')) {
+            $query->susulan();
         }
 
         return $query;

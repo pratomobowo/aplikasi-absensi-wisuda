@@ -43,7 +43,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
     public function collection()
     {
         return ($this->query ?? Mahasiswa::query())->orderBy('nama', 'asc')
-            ->with('graduationTickets:id,mahasiswa_id,graduation_event_id,magic_link_token')
+            ->with(['graduationTickets:id,mahasiswa_id,graduation_event_id,magic_link_token', 'susulanDariEvent:id,name'])
             ->get()
             ->map(function ($mahasiswa) {
                 return [
@@ -57,6 +57,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
                     $mahasiswa->nomor_kursi ?? '',
                     $mahasiswa->judul_skripsi ?? '',
                     $this->linkUndangan($mahasiswa),
+                    $mahasiswa->isSusulan() ? 'Susulan dari ' . ($mahasiswa->susulanDariEvent?->name ?? 'periode sebelumnya') : '',
                 ];
             });
     }
@@ -79,6 +80,7 @@ class MahasiswaExport implements FromCollection, WithHeadings, WithStyles, WithC
             'nomor_kursi',
             'judul_skripsi',
             'link_undangan',
+            'keterangan',
         ];
     }
 

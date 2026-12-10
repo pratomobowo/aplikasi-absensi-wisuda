@@ -35,10 +35,10 @@ class MahasiswaExportLinkTest extends TestCase
         $export = new MahasiswaExport(Mahasiswa::query());
         $baris = $export->collection()->keyBy(0);
 
-        $this->assertSame('link_undangan', last($export->headings()));
-        $this->assertSame(route('invitation.show', ['token' => 'tok-baru']), last($baris['1001']));
-        $this->assertStringStartsWith('http', last($baris['1001']));
-        $this->assertSame('', last($baris[$tanpaTiket->npm]));
+        $this->assertSame('link_undangan', $export->headings()[9]);
+        $this->assertSame(route('invitation.show', ['token' => 'tok-baru']), $baris['1001'][9]);
+        $this->assertStringStartsWith('http', $baris['1001'][9]);
+        $this->assertSame('', $baris[$tanpaTiket->npm][9]);
     }
 
     public function test_filter_acara_memakai_tiket_acara_itu(): void
@@ -49,7 +49,7 @@ class MahasiswaExportLinkTest extends TestCase
 
         $baris = (new MahasiswaExport(Mahasiswa::query(), $this->lama->id))->collection()->first();
 
-        $this->assertSame(route('invitation.show', ['token' => 'tok-lama']), last($baris));
+        $this->assertSame(route('invitation.show', ['token' => 'tok-lama']), $baris[9]);
     }
 
     public function test_tanpa_acara_memakai_tiket_terbaru(): void
@@ -60,7 +60,7 @@ class MahasiswaExportLinkTest extends TestCase
 
         $baris = (new MahasiswaExport(Mahasiswa::query()))->collection()->first();
 
-        $this->assertSame(route('invitation.show', ['token' => 'tok-baru']), last($baris));
+        $this->assertSame(route('invitation.show', ['token' => 'tok-baru']), $baris[9]);
     }
 
     public function test_endpoint_ekspor_meneruskan_filter_acara(): void

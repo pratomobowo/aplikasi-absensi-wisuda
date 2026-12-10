@@ -207,7 +207,8 @@ class SiakadSyncService
             $mahasiswa->password = Hash::make($nim);
         }
 
-        if ($createEvent && ($event = $this->ensureEvent($row['wisuda'] ?? []))) {
+        // Peserta susulan tetap di acara yang dipilih admin walau periodenya di SIAKAD lebih lama.
+        if ($createEvent && ! $mahasiswa->isSusulan() && ($event = $this->ensureEvent($row['wisuda'] ?? []))) {
             $mahasiswa->graduation_event_id = $event->id;
         }
 

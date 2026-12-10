@@ -63,6 +63,7 @@ class Mahasiswa extends Authenticatable
         'password_changed_at' => 'datetime',
         'tanggal_kelulusan' => 'date',
         'tanggal_lahir' => 'date',
+        'susulan_at' => 'datetime',
     ];
 
     /**
@@ -86,6 +87,28 @@ class Mahasiswa extends Authenticatable
     public function graduationEvent(): BelongsTo
     {
         return $this->belongsTo(GraduationEvent::class);
+    }
+
+    /**
+     * Acara di periode SIAKAD-nya, bila wisudawan ini peserta susulan.
+     */
+    public function susulanDariEvent(): BelongsTo
+    {
+        return $this->belongsTo(GraduationEvent::class, 'susulan_dari_event_id');
+    }
+
+    /**
+     * Peserta susulan: terdaftar di periode wisuda sebelumnya di SIAKAD, tetapi
+     * mengikuti acara yang lebih baru. Sinkronisasi tidak memindahkan acaranya.
+     */
+    public function isSusulan(): bool
+    {
+        return $this->susulan_at !== null;
+    }
+
+    public function scopeSusulan($query)
+    {
+        return $query->whereNotNull('susulan_at');
     }
 
     /**

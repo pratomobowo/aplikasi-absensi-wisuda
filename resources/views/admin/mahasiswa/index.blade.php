@@ -10,9 +10,13 @@
                 <a href="{{ route('admin.mahasiswa.create') }}" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">
                     + Tambah Wisudawan
                 </a>
-                <a href="{{ route('admin.mahasiswa.export', request()->only(['graduation_event_id', 'program_studi', 'search'])) }}" class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800"
+                <a href="{{ route('admin.mahasiswa.susulan.create') }}" class="px-4 py-2 border border-primary-600 text-primary-700 rounded-lg hover:bg-primary-50"
+                   title="Lulusan periode sebelumnya yang ikut acara berikutnya">
+                    + Peserta Susulan
+                </a>
+                <a href="{{ route('admin.mahasiswa.export', request()->only(['graduation_event_id', 'program_studi', 'search', 'susulan'])) }}" class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800"
                    title="Ekspor mengikuti filter yang sedang dipakai">
-                    Ekspor Excel{{ request()->hasAny(['graduation_event_id', 'program_studi', 'search']) ? ' (sesuai filter)' : '' }}
+                    Ekspor Excel{{ request()->hasAny(['graduation_event_id', 'program_studi', 'search', 'susulan']) ? ' (sesuai filter)' : '' }}
                 </a>
             </div>
         </div>
@@ -69,6 +73,10 @@
                         @endforeach
                     </select>
                 </div>
+                <label class="flex items-center gap-2 py-2">
+                    <input type="checkbox" name="susulan" value="1" @checked(request()->boolean('susulan')) class="h-4 w-4 text-primary-600 border-gray-300 rounded">
+                    <span class="text-sm text-gray-700">Hanya peserta susulan</span>
+                </label>
                 <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">Terapkan</button>
                 <a href="{{ route('admin.mahasiswa.index') }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Atur ulang</a>
             </form>
@@ -152,6 +160,12 @@
                                     @empty
                                         <span class="text-xs text-gray-500">Belum masuk acara</span>
                                     @endforelse
+                                    @if($mahasiswa->isSusulan())
+                                        <span class="block text-xs text-amber-800"
+                                              title="{{ $mahasiswa->susulan_alasan }} (dicatat {{ $mahasiswa->susulan_oleh }}, {{ $mahasiswa->susulan_at->locale('id')->isoFormat('D MMM YYYY') }})">
+                                            <span class="mr-1 inline-block rounded-md bg-amber-100 px-1.5 py-0.5 font-medium">Susulan</span>dari {{ $mahasiswa->susulanDariEvent?->name ?? 'periode sebelumnya' }}
+                                        </span>
+                                    @endif
                                     @if($mahasiswa->graduationTickets->isEmpty())
                                         <span class="block text-xs text-gray-500">Belum ada tiket</span>
                                     @endif
