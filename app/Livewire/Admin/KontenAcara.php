@@ -56,6 +56,7 @@ class KontenAcara extends Component
         $this->susunan = array_map(fn ($b) => [
             'judul' => $b['judul'],
             'langkah' => array_map(fn ($l) => [
+                'waktu' => (string) $l['waktu'],
                 'judul' => $l['judul'],
                 'keterangan' => (string) $l['keterangan'],
                 'sorotan' => $l['sorotan'],
@@ -102,6 +103,7 @@ class KontenAcara extends Component
             'susunan.*.judul' => ['required', 'string', 'max:120'],
             'susunan.*.langkah' => ['required', 'array', 'min:1', 'max:40'],
             'susunan.*.langkah.*.judul' => ['required', 'string', 'max:160'],
+            'susunan.*.langkah.*.waktu' => ['nullable', 'string', 'max:30'],
             'susunan.*.langkah.*.keterangan' => ['nullable', 'string', 'max:255'],
             'susunan.*.langkah.*.sorotan' => ['boolean'],
             'rundownUrl' => ['nullable', 'url', 'max:2048'],
@@ -135,10 +137,10 @@ class KontenAcara extends Component
         return view('livewire.admin.konten-acara');
     }
 
-    /** @return array{judul: string, keterangan: string, sorotan: bool} */
+    /** @return array{waktu: string, judul: string, keterangan: string, sorotan: bool} */
     private function langkahKosong(): array
     {
-        return ['judul' => '', 'keterangan' => '', 'sorotan' => false];
+        return ['waktu' => '', 'judul' => '', 'keterangan' => '', 'sorotan' => false];
     }
 
     private function tukar(array $daftar, int $a, int $b): array

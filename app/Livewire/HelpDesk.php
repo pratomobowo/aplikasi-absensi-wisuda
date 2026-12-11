@@ -7,7 +7,7 @@ use App\Models\LayoutWisuda;
 use Livewire\Component;
 
 /**
- * Halaman publik Layout Wisuda: PDF layout milik acara terdekat.
+ * Halaman publik Layout Wisuda: layout (PDF atau gambar) milik acara terdekat.
  */
 class HelpDesk extends Component
 {

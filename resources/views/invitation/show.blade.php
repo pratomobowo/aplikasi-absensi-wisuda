@@ -84,7 +84,12 @@
                 </div>
                 <div>
                     <dt>Nomor kursi</dt>
-                    <dd>{{ $mahasiswa->nomor_kursi ?? 'Belum ditentukan' }}</dd>
+                    <dd>
+                        {{ $mahasiswa->nomor_kursi ?? 'Belum ditentukan' }}
+                        @if($mahasiswa->nomor_kursi && $event->id === \App\Models\GraduationEvent::publik()?->id && app(\App\Services\DenahKursi::class)->adaKursi($event, $mahasiswa->nomor_kursi))
+                            <small><a href="{{ route('layout-wisuda.3d') }}#{{ rawurlencode(strtoupper(trim($mahasiswa->nomor_kursi))) }}">Lihat letak kursi di denah 3D</a></small>
+                        @endif
+                    </dd>
                 </div>
             </dl>
 

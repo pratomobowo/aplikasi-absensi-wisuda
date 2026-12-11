@@ -190,7 +190,7 @@ class GraduationEvent extends Model
     /**
      * Susunan acara yang sudah dirapikan: hanya bagian yang punya langkah.
      *
-     * @return list<array{judul: string, langkah: list<array{judul: string, keterangan: ?string, sorotan: bool}>}>
+     * @return list<array{judul: string, langkah: list<array{waktu: ?string, judul: string, keterangan: ?string, sorotan: bool}>}>
      */
     public function susunan(): array
     {
@@ -200,6 +200,7 @@ class GraduationEvent extends Model
                 'langkah' => collect($bagian['langkah'] ?? [])
                     ->filter(fn ($l) => filled($l['judul'] ?? null))
                     ->map(fn ($l) => [
+                        'waktu' => filled($l['waktu'] ?? null) ? trim($l['waktu']) : null,
                         'judul' => trim($l['judul']),
                         'keterangan' => filled($l['keterangan'] ?? null) ? trim($l['keterangan']) : null,
                         'sorotan' => (bool) ($l['sorotan'] ?? false),

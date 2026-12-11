@@ -32,7 +32,7 @@ class KontenPublikAcaraTest extends TestCase
         ]);
         $this->acara('Wisuda XXIII Gelombang II', now()->addDays(5), [
             ['judul' => 'Pembukaan', 'langkah' => [
-                ['judul' => 'Persiapan', 'keterangan' => 'Wisudawan memasuki area acara'],
+                ['waktu' => '06.30–07.20', 'judul' => 'Persiapan', 'keterangan' => 'Wisudawan memasuki area acara'],
                 ['judul' => 'Pembukaan MC'],
             ]],
             ['judul' => 'Prosesi', 'langkah' => [
@@ -45,7 +45,7 @@ class KontenPublikAcaraTest extends TestCase
         $this->get('/alur-wisuda')
             ->assertOk()
             ->assertSee('Wisuda XXIII Gelombang II')
-            ->assertSeeInOrder(['Pembukaan', 'Persiapan', 'Wisudawan memasuki area acara', 'Pembukaan MC', 'Prosesi', 'Penganugerahan Gelar', 'Momen utama'])
+            ->assertSeeInOrder(['Pembukaan', '06.30–07.20 WIB', 'Persiapan', 'Wisudawan memasuki area acara', 'Pembukaan MC', 'Prosesi', 'Penganugerahan Gelar', 'Momen utama'])
             ->assertSee('<ol start="3"', false)
             ->assertSee('https://drive.google.com/file/d/rundown123456/view', false)
             ->assertDontSee('Bagian Kosong')
@@ -72,7 +72,7 @@ class KontenPublikAcaraTest extends TestCase
         $baru = $this->acara('Wisuda Desember', now()->addDays(10));
         LayoutWisuda::create(['graduation_event_id' => $lama->id, 'title' => 'Layout Mei', 'filename' => 'mei.pdf', 'original_filename' => 'mei.pdf', 'file_size' => 10]);
 
-        $this->get('/help-desk')->assertOk()
+        $this->get('/layout-wisuda')->assertOk()
             ->assertSee('Layout belum tersedia')
             ->assertSee('Layout untuk Wisuda Desember belum diunggah panitia.')
             ->assertSee('<body class="bg-white', false)
@@ -81,11 +81,18 @@ class KontenPublikAcaraTest extends TestCase
 
         LayoutWisuda::create(['graduation_event_id' => $baru->id, 'title' => 'Layout Desember', 'filename' => 'des.pdf', 'original_filename' => 'des.pdf', 'file_size' => 10]);
 
-        $this->get('/help-desk')->assertOk()
+        $this->get('/layout-wisuda')->assertOk()
             ->assertSee('Layout Desember')
             ->assertSee('<title>Layout Wisuda - E-Wisuda Universitas Sangga Buana YPKP</title>', false)
             ->assertSee('storage/layout-wisuda/des.pdf', false)
+            ->assertSee('flipbook-container', false)
+            ->assertSee('Unduh PDF')
             ->assertDontSee('Layout belum tersedia');
+    }
+
+    public function test_url_lama_help_desk_dialihkan_ke_layout_wisuda(): void
+    {
+        $this->get('/help-desk')->assertStatus(301)->assertRedirect('/layout-wisuda');
     }
 
     public function test_halaman_depan_mengambil_rundown_dan_video_dari_acara(): void
@@ -144,6 +151,7 @@ class KontenPublikAcaraTest extends TestCase
             ->assertHasErrors(['susunan.0.langkah.1.judul'])
             ->set('susunan.0.langkah.1.judul', 'Pembukaan MC')
             ->set('susunan.0.langkah.1.sorotan', true)
+            ->set('susunan.0.langkah.1.waktu', ' 07.20–07.25 ')
             ->call('geserLangkah', 0, 1, -1)
             ->set('videoUrl', 'https://example.org/video.mp4')
             ->call('simpan')
@@ -157,6 +165,8 @@ class KontenPublikAcaraTest extends TestCase
         $baru->refresh();
         $this->assertSame(['Pembukaan MC', 'Persiapan'], array_column($baru->susunan()[0]['langkah'], 'judul'));
         $this->assertTrue($baru->susunan()[0]['langkah'][0]['sorotan']);
+        $this->assertSame('07.20–07.25', $baru->susunan()[0]['langkah'][0]['waktu']);
+        $this->assertNull($baru->susunan()[0]['langkah'][1]['waktu']);
         $this->assertSame(self::DRIVE, $baru->video_dresscode_url);
         $this->assertSame('https://example.org/rundown', $baru->rundown_url);
         $this->assertCount(1, $lama->fresh()->susunan()[0]['langkah']);
@@ -184,7 +194,7 @@ class KontenPublikAcaraTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.layout-wisuda.store'), [
             'graduation_event_id' => $des->id,
-            'pdf' => UploadedFile::fake()->create('denah.pdf', 20, 'application/pdf'),
+            'berkas' => UploadedFile::fake()->create('denah.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('admin.layout-wisuda.index', ['acara' => $des->id]));
 
         $layout = $des->fresh()->layoutWisuda;
@@ -196,14 +206,46 @@ class KontenPublikAcaraTest extends TestCase
         $this->actingAs($admin)->post(route('admin.layout-wisuda.store'), [
             'graduation_event_id' => $des->id,
             'title' => 'Denah Harris',
-            'pdf' => UploadedFile::fake()->create('denah-2.pdf', 20, 'application/pdf'),
+            'berkas' => UploadedFile::fake()->create('denah-2.pdf', 20, 'application/pdf'),
         ]);
         $this->assertSame(1, LayoutWisuda::count());
         $this->assertSame('Denah Harris', $des->fresh()->layoutWisuda->title);
 
         $this->actingAs($admin)->post(route('admin.layout-wisuda.store'), [
-            'pdf' => UploadedFile::fake()->create('denah.pdf', 20, 'application/pdf'),
+            'berkas' => UploadedFile::fake()->create('denah.pdf', 20, 'application/pdf'),
         ])->assertSessionHasErrors('graduation_event_id');
+    }
+
+    public function test_layout_berupa_gambar_tampil_sebagai_gambar(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $des = $this->acara('Wisuda Desember', now()->addDays(10));
+
+        $this->actingAs($admin)->post(route('admin.layout-wisuda.store'), [
+            'graduation_event_id' => $des->id,
+            'berkas' => UploadedFile::fake()->create('denah.jpg', 20, 'image/jpeg'),
+        ])->assertSessionHasNoErrors();
+
+        $layout = $des->fresh()->layoutWisuda;
+        $this->assertStringEndsWith('.jpg', $layout->filename);
+        $this->assertTrue($layout->isGambar());
+        Storage::disk('public')->assertExists('layout-wisuda/'.$layout->filename);
+
+        $this->actingAs($admin)->get(route('admin.layout-wisuda.index', ['acara' => $des->id]))
+            ->assertOk()->assertSee('Lihat gambar');
+
+        auth()->logout();
+        $this->get('/layout-wisuda')->assertOk()
+            ->assertSee('<img src="'.$layout->url.'"', false)
+            ->assertSee('Unduh gambar')
+            ->assertDontSee('flipbook-container')
+            ->assertDontSee('dflip.min.js');
+
+        $this->actingAs($admin)->post(route('admin.layout-wisuda.store'), [
+            'graduation_event_id' => $des->id,
+            'berkas' => UploadedFile::fake()->create('denah.docx', 20, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+        ])->assertSessionHasErrors('berkas');
     }
 
     public function test_url_maps_tersimpan_saat_acara_diperbarui(): void

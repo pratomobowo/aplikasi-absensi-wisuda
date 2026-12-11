@@ -81,6 +81,12 @@
                             @php $nomor++; @endphp
                             <li wire:key="langkah-{{ $b }}-{{ $l }}" class="flex flex-wrap items-start gap-3 px-4 py-3">
                                 <span class="mt-2 w-7 shrink-0 text-right text-sm font-semibold tabular-nums text-gray-500">{{ $nomor }}.</span>
+                                <div class="w-full md:w-36">
+                                    <label for="waktu-{{ $b }}-{{ $l }}" class="sr-only">Waktu langkah {{ $nomor }}</label>
+                                    <input id="waktu-{{ $b }}-{{ $l }}" type="text" wire:model="susunan.{{ $b }}.langkah.{{ $l }}.waktu" placeholder="07.20–07.25"
+                                           class="w-full px-3 py-2 border rounded-lg tabular-nums focus:ring-2 focus:ring-primary-500 {{ $errors->has("susunan.$b.langkah.$l.waktu") ? 'border-red-500' : 'border-gray-300' }}">
+                                    @error("susunan.$b.langkah.$l.waktu") <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                                </div>
                                 <div class="flex-1 min-w-56 grid gap-2 md:grid-cols-2">
                                     <div>
                                         <label for="langkah-{{ $b }}-{{ $l }}" class="sr-only">Nama langkah {{ $nomor }}</label>

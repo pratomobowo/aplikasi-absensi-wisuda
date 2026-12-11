@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Layout PDF untuk halaman publik Layout Wisuda, satu berkas per acara.
+ * Layout (PDF atau gambar) untuk halaman publik Layout Wisuda, satu berkas per acara.
  */
 class LayoutWisudaController extends Controller
 {
@@ -33,20 +33,26 @@ class LayoutWisudaController extends Controller
     {
         $request->validate([
             'graduation_event_id' => ['required', 'exists:graduation_events,id'],
-            'pdf' => ['required', 'file', 'mimes:pdf', 'max:512000'],
+            'berkas' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:512000'],
             'title' => ['nullable', 'string', 'max:255'],
-        ], [], ['graduation_event_id' => 'acara', 'pdf' => 'file PDF']);
+        ], [], ['graduation_event_id' => 'acara', 'berkas' => 'file layout']);
 
         $acara = GraduationEvent::findOrFail($request->integer('graduation_event_id'));
         $disk = Storage::disk('public');
         $layout = $acara->layoutWisuda;
-        $file = $request->file('pdf');
+        $file = $request->file('berkas');
+        $ekstensi = match ($file->guessExtension()) {
+            'jpeg', 'jpg' => 'jpg',
+            'png' => 'png',
+            'webp' => 'webp',
+            default => 'pdf',
+        };
 
         if ($layout && $layout->filename && $disk->exists('layout-wisuda/'.$layout->filename)) {
             $disk->delete('layout-wisuda/'.$layout->filename);
         }
 
-        $filename = 'layout-'.$acara->id.'-'.time().'.pdf';
+        $filename = 'layout-'.$acara->id.'-'.time().'.'.$ekstensi;
         $file->storeAs('layout-wisuda', $filename, 'public');
 
         LayoutWisuda::updateOrCreate(['graduation_event_id' => $acara->id], [

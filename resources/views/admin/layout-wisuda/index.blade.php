@@ -6,7 +6,7 @@
     <div class="space-y-6">
         <div>
             <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Layout Wisuda</h1>
-            <p class="text-sm text-gray-600 mt-1">Satu PDF per acara. Halaman publik Layout Wisuda menampilkan PDF milik acara terdekat.</p>
+            <p class="text-sm text-gray-600 mt-1">Satu berkas per acara, PDF atau gambar. Halaman publik Layout Wisuda menampilkan layout milik acara terdekat. Gambar (JPG/PNG) lebih tajam di layar daripada PDF hasil scan atau screenshot.</p>
         </div>
 
         @if ($events->isEmpty())
@@ -37,7 +37,7 @@
                             <p class="text-sm text-gray-600 mt-2">{{ $layout->human_file_size }} · diunggah {{ $layout->updated_at->locale('id')->isoFormat('D MMM YYYY HH.mm') }}</p>
                         </div>
                         <div class="flex items-center gap-3">
-                            <a href="{{ $layout->url }}" target="_blank" rel="noopener" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Lihat PDF</a>
+                            <a href="{{ $layout->url }}" target="_blank" rel="noopener" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">Lihat {{ $layout->isGambar() ? 'gambar' : 'PDF' }}</a>
                             <form action="{{ route('admin.layout-wisuda.destroy', $layout) }}" method="POST" onsubmit="return confirm('Hapus layout {{ e($acara->name) }}? Halaman publik akan menulis layout belum tersedia.');">
                                 @csrf
                                 @method('DELETE')
@@ -45,6 +45,9 @@
                             </form>
                         </div>
                     </div>
+                    @if ($layout->isGambar())
+                        <img src="{{ $layout->url }}" alt="Pratinjau {{ $layout->title }}" style="max-height: 20rem" class="mt-4 w-full rounded-lg border border-gray-200 bg-gray-50 object-contain">
+                    @endif
                 </div>
             @else
                 <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
@@ -64,11 +67,11 @@
                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         </div>
                         <div>
-                            <label for="file-layout" class="block text-sm font-medium text-gray-700 mb-1">File PDF</label>
-                            <input id="file-layout" type="file" name="pdf" accept=".pdf,application/pdf" required
+                            <label for="file-layout" class="block text-sm font-medium text-gray-700 mb-1">File layout</label>
+                            <input id="file-layout" type="file" name="berkas" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required
                                    class="block w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-6 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
-                            <p class="text-sm text-gray-500 mt-2">Format PDF, maksimal 500 MB.</p>
-                            @error('pdf') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                            <p class="text-sm text-gray-500 mt-2">Format PDF, JPG, PNG, atau WebP, maksimal 500 MB.</p>
+                            @error('berkas') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                             @error('graduation_event_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>

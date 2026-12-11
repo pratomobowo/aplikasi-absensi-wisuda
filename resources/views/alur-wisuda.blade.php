@@ -45,6 +45,9 @@
                         <li class="flex gap-4 border-b border-line py-4 {{ $langkah['sorotan'] ? '-mx-4 bg-accent-soft px-4' : '' }}">
                             <span class="w-8 shrink-0 pt-px text-right font-serif text-lg font-semibold tabular-nums text-accent-strong" aria-hidden="true">{{ $nomor }}</span>
                             <div class="min-w-0">
+                                @if ($langkah['waktu'])
+                                    <p class="mb-0.5 text-sm font-semibold tabular-nums text-accent-strong">{{ $langkah['waktu'] }} WIB</p>
+                                @endif
                                 <p class="font-semibold leading-snug text-ink">{{ $langkah['judul'] }}</p>
                                 @if ($langkah['keterangan'])
                                     <p class="mt-1 leading-relaxed text-ink-muted">{{ $langkah['keterangan'] }}</p>

@@ -29,6 +29,12 @@ class LayoutWisuda extends Model
         return null;
     }
 
+    /** Layout berupa gambar (JPG/PNG/WebP), bukan PDF. */
+    public function isGambar(): bool
+    {
+        return in_array(strtolower(pathinfo((string) $this->filename, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true);
+    }
+
     public function getHumanFileSizeAttribute()
     {
         $bytes = $this->file_size;

@@ -31,7 +31,10 @@ Route::get('/gambar-sosial/{acara}/{versi}', GambarSosialController::class)
 // Public pages
 Route::get('/data-wisudawan', App\Livewire\DataWisudawan::class)->name('data-wisudawan');
 Route::get('/alur-wisuda', [PageController::class, 'alurWisuda'])->name('alur-wisuda');
-Route::get('/help-desk', App\Livewire\HelpDesk::class)->name('help-desk');
+Route::get('/layout-wisuda', App\Livewire\HelpDesk::class)->name('layout-wisuda');
+Route::get('/layout-wisuda/3d', [PageController::class, 'denah3d'])->name('layout-wisuda.3d');
+Route::get('/layout-wisuda/3d/cari', [PageController::class, 'cariKursi'])->middleware('throttle:120,1')->name('layout-wisuda.3d.cari');
+Route::permanentRedirect('/help-desk', '/layout-wisuda');
 
 // Invitation routes with rate limiting (10 requests per minute per IP)
 Route::middleware(['throttle:invitation'])->group(function () {

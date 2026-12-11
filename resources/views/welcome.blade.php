@@ -22,7 +22,7 @@
         ['url' => url('/data-wisudawan'), 'judul' => 'Daftar wisudawan', 'isi' => 'Cari nama, program studi, dan judul skripsi wisudawan.'],
         ['url' => url('/alur-wisuda'), 'judul' => 'Alur wisuda', 'isi' => 'Urutan acara resmi, dari pembukaan sampai selesai.'],
         ['url' => url('/buku-wisuda'), 'judul' => 'Buku wisuda', 'isi' => 'Unduh buku wisuda digital per periode.'],
-        ['url' => url('/help-desk'), 'judul' => 'Layout wisuda', 'isi' => 'Panduan pelaksanaan dan denah, dibaca di layar atau diunduh.'],
+        ['url' => url('/layout-wisuda'), 'judul' => 'Layout wisuda', 'isi' => 'Panduan pelaksanaan dan denah, dibaca di layar atau diunduh.'],
     ];
 
     if ($acara?->rundown_url) {

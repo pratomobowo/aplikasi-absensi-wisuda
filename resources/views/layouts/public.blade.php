@@ -5,7 +5,7 @@
         ['data-wisudawan', 'Data Wisudawan'],
         ['alur-wisuda', 'Alur Wisuda'],
         ['buku-wisuda', 'Buku Wisuda'],
-        ['help-desk', 'Layout Wisuda'],
+        ['layout-wisuda', 'Layout Wisuda'],
     ];
     $menuAktif = fn (string $jalur) => request()->is($jalur) || ($jalur !== '/' && request()->is($jalur.'/*'));
     $kampus = config('kampus');

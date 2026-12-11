@@ -18,14 +18,27 @@
                 @endif
             </p>
             @if ($layout)
-                <div class="mt-8">
-                    <a href="{{ $layout->url }}" download class="{{ $tombolUtama }}">Unduh PDF<span class="sr-only"> {{ $layout->title }}</span></a>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ $layout->url }}" download class="{{ $tombolUtama }}">Unduh {{ $layout->isGambar() ? 'gambar' : 'PDF' }}<span class="sr-only"> {{ $layout->title }}</span></a>
+                    @if (app(\App\Services\DenahKursi::class)->ada($acara))
+                        <a href="{{ route('layout-wisuda.3d') }}" class="inline-flex h-12 items-center justify-center rounded-md border border-ink/25 bg-white px-6 text-base font-semibold text-ink transition-colors duration-150 hover:bg-surface">Lihat denah 3D</a>
+                    @endif
                 </div>
             @endif
         </div>
     </section>
 
-    @if ($layout)
+    @if ($layout?->isGambar())
+        <section aria-label="Gambar layout" class="bg-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                <a href="{{ $layout->url }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg border border-line bg-surface">
+                    <img src="{{ $layout->url }}" alt="{{ $layout->title }}" decoding="async" class="block w-full">
+                    <span class="sr-only">Buka gambar ukuran penuh</span>
+                </a>
+                <p class="mt-4 text-center text-sm text-ink-muted">Klik gambar untuk membuka ukuran penuh, lalu perbesar untuk melihat detail kursi.</p>
+            </div>
+        </section>
+    @elseif ($layout)
         <section aria-label="Pratinjau layout" class="bg-white">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                 <div id="flipbook-container" style="height: max(560px, calc(100vh - 4rem))" class="flex w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-surface">
@@ -46,6 +59,7 @@
     @endif
 </main>
 
+@if ($layout && ! $layout->isGambar())
 @push('styles')
 <link rel="stylesheet" href="{{ asset('vendor/dflip/css/dflip.min.css') }}">
 <link rel="stylesheet" href="{{ asset('vendor/dflip/css/themify-icons.min.css') }}">
@@ -104,3 +118,4 @@
     }
 </script>
 @endpush
+@endif
