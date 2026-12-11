@@ -27,8 +27,8 @@
 
     @if ($layout)
         <section aria-label="Pratinjau layout" class="bg-white">
-            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-                <div id="flipbook-container" class="flex h-[75vh] w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-surface">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                <div id="flipbook-container" style="height: max(560px, calc(100vh - 4rem))" class="flex w-full items-center justify-center overflow-hidden rounded-lg border border-line bg-surface">
                     <p class="text-ink-muted">Memuat layout…</p>
                 </div>
                 <p class="mt-4 text-center text-sm text-ink-muted">Geser atau klik tepi halaman untuk berpindah halaman. Gunakan tombol zoom untuk memperbesar.</p>
@@ -88,12 +88,13 @@
 
         try {
             $(container).flipBook(pdfUrl, {
-                height: '100%',
+                height: Math.max(560, window.innerHeight - 64),
                 width: '100%',
                 duration: 800,
                 mode: 'html5',
                 shading: 0.5,
-                pageMode: 'double',
+                pageMode: DFLIP.PAGE_MODE.SINGLE,
+                singlePageMode: DFLIP.SINGLE_PAGE_MODE.ZOOM,
                 controlsPosition: 'bottom'
             });
         } catch (error) {
