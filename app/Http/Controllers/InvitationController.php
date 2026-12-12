@@ -65,7 +65,7 @@ class InvitationController extends Controller
 
         // Generate QR code for display (only mahasiswa - dual purpose for attendance & konsumsi)
         $qrCodes = [
-            'mahasiswa' => $this->qrCodeService->generateQRCode($ticket->qr_token_mahasiswa),
+            'mahasiswa' => $this->qrCodeService->generateQRCode($ticket->isiQr()),
         ];
 
         return view('invitation.show', [

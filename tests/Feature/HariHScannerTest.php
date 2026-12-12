@@ -286,12 +286,13 @@ class HariHScannerTest extends TestCase
         $this->actingAs($this->petugas)->get(route('scanner'))->assertOk()->assertSeeLivewire(Scanner::class);
     }
 
-    public function test_undangan_menampilkan_qr_dari_token_tiket(): void
+    public function test_undangan_menampilkan_qr_dari_kode_pendek_tiket(): void
     {
-        $tiket = $this->buatTiket('2115221009', 'Wisudawan Sembilan');
+        $tiket = $this->buatTiket('2115221009', 'Wisudawan Sembilan')->refresh();
 
+        // QR undangan berisi kode pendek (longgar); token lama tetap diterima scanner.
         $this->mock(QRCodeService::class, function ($mock) use ($tiket) {
-            $mock->shouldReceive('generateQRCode')->once()->with($tiket->qr_token_mahasiswa)->andReturn('data:image/png;base64,QRUJI');
+            $mock->shouldReceive('generateQRCode')->once()->with($tiket->qr_kode)->andReturn('data:image/png;base64,QRUJI');
         });
 
         $this->get(route('invitation.show', $tiket->magic_link_token))

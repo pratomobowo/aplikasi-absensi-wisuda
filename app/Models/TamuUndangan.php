@@ -40,6 +40,13 @@ class TamuUndangan extends Model
             do {
                 $tamu->token = Str::random(64);
             } while (static::where('token', $tamu->token)->exists());
+
+            // Kode QR pendek (QR longgar). Payload terenkripsi lama tetap diterima scanner.
+            if (empty($tamu->qr_kode)) {
+                $tamu->qr_kode = \App\Services\QRCodeService::kodeUnik(
+                    \App\Services\QRCodeService::PREFIX_TAMU, $tamu->getTable()
+                );
+            }
         });
     }
 

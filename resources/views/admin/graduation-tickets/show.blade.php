@@ -69,7 +69,7 @@
                 <div class="text-center max-w-sm">
                     <p class="text-sm font-medium text-gray-700 mb-2">Wisudawan</p>
                     @php $qrService = app(\App\Services\QRCodeService::class); @endphp
-                    <img src="{{ $qrService->generateQRCode($graduationTicket->qr_token_mahasiswa) }}" alt="QR Mahasiswa" class="mx-auto w-64 h-64">
+                    <img src="{{ $qrService->generateQRCode($graduationTicket->isiQr()) }}" alt="QR Mahasiswa" class="mx-auto w-64 h-64">
                     <p class="text-xs text-gray-500 mt-2">Scan pagi untuk absensi, scan sore untuk konsumsi</p>
                 </div>
             </div>

@@ -48,7 +48,8 @@ class TamuUndanganService
     /** Gambar QR (data URI) untuk ditampilkan di undangan. */
     public function qrImage(TamuUndangan $tamu): string
     {
-        return $this->qrCodeService->generateQRCode($this->qrPayload($tamu));
+        // Kode pendek bila ada (QR longgar); QR terenkripsi lama tetap diterima scanner.
+        return $this->qrCodeService->generateQRCode($tamu->qr_kode ?: $this->qrPayload($tamu));
     }
 
     public function isQrTamu(string $qrData): bool

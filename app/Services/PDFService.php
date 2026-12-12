@@ -28,7 +28,7 @@ class PDFService
 
         // Generate QR code as base64 image (only mahasiswa - dual purpose)
         $qrCodes = [
-            'mahasiswa' => $this->qrCodeService->generateQRCode($ticket->qr_token_mahasiswa),
+            'mahasiswa' => $this->qrCodeService->generateQRCode($ticket->isiQr()),
         ];
 
         // Prepare data for view
