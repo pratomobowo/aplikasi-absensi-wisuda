@@ -501,9 +501,9 @@ document.addEventListener('livewire:initialized', () => {
             return;
         }
         
-        // QR undangan cukup padat (token terenkripsi), jadi pembacaan dibuat lebih peka:
-        // area baca 90% sisi terpendek kamera, resolusi kamera tertinggi yang didukung perangkat, hanya format QR,
-        // tanpa percobaan gambar terbalik, dan pakai pembaca bawaan browser (BarcodeDetector) bila ada.
+        // Pembacaan dibuat peka: area baca 90% sisi terpendek kamera, kamera mode Full HD (1080p),
+        // hanya format QR, tanpa percobaan gambar terbalik, dan pakai pembaca bawaan browser (BarcodeDetector) bila ada.
+        // QR undangan sudah berupa kode pendek (longgar), jadi resolusi lebih tinggi tidak perlu dan hanya memperberat.
         const config = {
             fps: 15,
             qrbox: (lebar, tinggi) => {
@@ -515,9 +515,9 @@ document.addEventListener('livewire:initialized', () => {
             videoConstraints: {
                 facingMode: 'environment',
                 aspectRatio: 1.0,
-                // Minta setinggi mungkin; browser memakai resolusi tertinggi yang didukung kamera HP.
-                width: { ideal: 4096 },
-                height: { ideal: 4096 },
+                // Full HD: kamera dibuka di mode 1080p lalu dipotong kotak 1080x1080 sesuai tampilan scanner.
+                width: { ideal: 1080 },
+                height: { ideal: 1080 },
                 advanced: [{ focusMode: 'continuous' }]
             }
         };
