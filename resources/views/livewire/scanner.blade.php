@@ -71,6 +71,7 @@
                 <h1 class="font-serif text-lg font-semibold sm:text-xl leading-tight tracking-[-0.01em] text-ink">Scanner absensi</h1>
             </div>
             <div class="flex items-center gap-4">
+                <a href="{{ route('scanner.manual') }}" class="{{ $tautanPanel }}">Absen manual</a>
                 @if ($adalahAdmin)
                     <a href="{{ route('admin.dashboard') }}" class="{{ $tautanPanel }}">Panel admin</a>
                 @endif
@@ -500,17 +501,32 @@ document.addEventListener('livewire:initialized', () => {
             return;
         }
         
-        // Responsive QR box size based on screen width
-        const screenWidth = window.innerWidth;
-        const qrboxSize = screenWidth < 768 ? 300 : (screenWidth < 1024 ? 400 : 450);
-
+        // QR undangan cukup padat (token terenkripsi), jadi pembacaan dibuat lebih peka:
+        // area baca 90% sisi terpendek kamera, resolusi kamera tertinggi yang didukung perangkat, hanya format QR,
+        // tanpa percobaan gambar terbalik, dan pakai pembaca bawaan browser (BarcodeDetector) bila ada.
         const config = {
             fps: 15,
-            qrbox: { width: qrboxSize, height: qrboxSize },
-            aspectRatio: 1.0
+            qrbox: (lebar, tinggi) => {
+                const sisi = Math.max(200, Math.floor(Math.min(lebar, tinggi) * 0.9));
+                return { width: sisi, height: sisi };
+            },
+            aspectRatio: 1.0,
+            disableFlip: true,
+            videoConstraints: {
+                facingMode: 'environment',
+                aspectRatio: 1.0,
+                // Minta setinggi mungkin; browser memakai resolusi tertinggi yang didukung kamera HP.
+                width: { ideal: 4096 },
+                height: { ideal: 4096 },
+                advanced: [{ focusMode: 'continuous' }]
+            }
         };
-        
-        html5QrCode = new Html5Qrcode("qr-reader");
+
+        html5QrCode = new Html5Qrcode("qr-reader", {
+            formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+            verbose: false
+        });
         
         console.log('Scanner: Starting camera with config:', config);
         
@@ -522,6 +538,19 @@ document.addEventListener('livewire:initialized', () => {
         ).then(() => {
             console.log('Scanner: Camera started successfully');
         }).catch(err => {
+            // Kamera yang menolak resolusi/fokus tambahan dicoba lagi dengan pengaturan dasar.
+            const errName = (err && err.name) || '';
+            if (errName === 'OverconstrainedError' || errName === 'ConstraintNotSatisfiedError' || errName === 'TypeError') {
+                console.warn('Scanner: Retrying with basic camera settings:', err);
+                delete config.videoConstraints;
+                html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
+                    .then(() => console.log('Scanner: Camera started with basic settings'))
+                    .catch(err2 => {
+                        console.error('Scanner: Failed to start camera:', err2);
+                        handleCameraError(err2);
+                    });
+                return;
+            }
             console.error('Scanner: Failed to start camera:', err);
             handleCameraError(err);
         });

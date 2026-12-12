@@ -169,7 +169,10 @@
             .kehadiran h2 { font-size: 18px; }
             .kehadiran .kode img { width: 208px; }
             .kehadiran.dua-sisi { grid-template-columns: minmax(0, 1fr); gap: 0; }
-            .kehadiran.dua-sisi .kotak { margin: 20px auto 0; }
+            /* Di HP kartu QR selebar tombol unduh supaya mudah dipindai panitia. */
+            .kehadiran.dua-sisi .kotak { width: 100%; margin: 20px 0 0; padding: 10px; }
+            .kehadiran.dua-sisi .kode { padding: 12px; }
+            .kehadiran.dua-sisi .kode img { width: 100%; }
             .kehadiran .tombol.unduh { display: flex; justify-content: center; }
             .penerima .foto { width: 90px; height: 110px; padding: 4px; }
             .tombol { display: block; text-align: center; padding: 13px 22px; }
