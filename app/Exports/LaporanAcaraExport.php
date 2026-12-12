@@ -104,8 +104,10 @@ class LaporanAcaraExport implements WithEvents, WithMultipleSheets
         $baris[] = [null];
 
         $judul(['Konsumsi', 'Sudah ambil', 'Belum ambil']);
-        $baris[] = ['Konsumsi pagi', $r['konsumsi']['pagi'], $r['konsumsi']['belum_pagi']];
-        $baris[] = ['Konsumsi siang', $r['konsumsi']['siang'], $r['konsumsi']['belum_siang']];
+        if ($r['konsumsi']['ada_pagi']) {
+            $baris[] = ['Konsumsi pagi', $r['konsumsi']['pagi'], $r['konsumsi']['belum_pagi']];
+        }
+        $baris[] = [$r['konsumsi']['ada_pagi'] ? 'Konsumsi siang' : 'Konsumsi', $r['konsumsi']['siang'], $r['konsumsi']['belum_siang']];
         $baris[] = [null];
 
         $judul(['Program studi', 'Jenjang', 'Wisudawan', 'Hadir', 'Belum hadir', 'Persentase hadir (%)']);
@@ -164,9 +166,25 @@ class LaporanAcaraExport implements WithEvents, WithMultipleSheets
 
     private function konsumsi(): LembarLaporan
     {
-        $baris = [['No', 'NPM', 'Nama', 'Program studi', 'Konsumsi pagi', 'Waktu ambil pagi', 'Konsumsi siang', 'Waktu ambil siang']];
+        $adaPagi = $this->laporan['ringkasan']['konsumsi']['ada_pagi'] ?? true;
+        $baris = [$adaPagi
+            ? ['No', 'NPM', 'Nama', 'Program studi', 'Konsumsi pagi', 'Waktu ambil pagi', 'Konsumsi siang', 'Waktu ambil siang']
+            : ['No', 'NPM', 'Nama', 'Program studi', 'Konsumsi', 'Waktu ambil']];
 
         foreach ($this->laporan['wisudawan']->values() as $i => $m) {
+            if (! $adaPagi) {
+                $baris[] = [
+                    $i + 1,
+                    (string) $m->npm,
+                    $m->nama,
+                    $m->program_studi,
+                    $m->konsumsi_siang_at ? 'Sudah' : 'Belum',
+                    $m->konsumsi_siang_at?->format(self::WAKTU),
+                ];
+
+                continue;
+            }
+
             $baris[] = [
                 $i + 1,
                 (string) $m->npm,

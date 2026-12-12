@@ -92,6 +92,7 @@
 
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
                     <p class="text-sm text-gray-600">Konsumsi diambil</p>
+                    @if ($ringkasan['konsumsi']['ada_pagi'])
                     <p class="text-2xl font-bold text-gray-900">
                         {{ $ringkasan['konsumsi']['pagi'] }}
                         <span class="text-sm font-medium text-gray-500">pagi</span>
@@ -103,6 +104,11 @@
                     <p class="text-xs text-gray-500 mt-2">
                         Belum ambil: {{ $ringkasan['konsumsi']['belum_pagi'] }} pagi &middot; {{ $ringkasan['konsumsi']['belum_siang'] }} siang
                     </p>
+                    @else
+                    <p class="text-2xl font-bold text-gray-900">{{ $ringkasan['konsumsi']['siang'] }}</p>
+                    <p class="text-xs text-gray-500 mt-4">Dari {{ $ringkasan['konsumsi']['total'] }} wisudawan</p>
+                    <p class="text-xs text-gray-500 mt-2">Belum ambil: {{ $ringkasan['konsumsi']['belum_siang'] }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -234,8 +240,12 @@
                                             @endif
                                         </td>
                                         <td class="px-6 py-4 text-sm whitespace-nowrap">
+                                            @if ($ringkasan['konsumsi']['ada_pagi'])
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $mahasiswa->konsumsi_pagi_at ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">Pagi</span>
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $mahasiswa->konsumsi_siang_at ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">Siang</span>
+                                            @else
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $mahasiswa->konsumsi_siang_at ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">{{ $mahasiswa->konsumsi_siang_at ? 'Sudah ' . $mahasiswa->konsumsi_siang_at->format('H:i') : 'Belum' }}</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty

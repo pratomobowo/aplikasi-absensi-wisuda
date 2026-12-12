@@ -88,6 +88,11 @@ class KonsumsiService
                     ];
                 }
 
+                // Hanya satu jatah (siang): scan pertama dicatat, scan berikutnya ditolak netral.
+                if (! config('scanner.konsumsi_pagi')) {
+                    return $this->catatSatuJatah($ticket, $scanner);
+                }
+
                 // Determine which scan this is (pagi or siang)
                 $isPagiScan = is_null($ticket->konsumsi_pagi_at);
                 $isSiangScan = !is_null($ticket->konsumsi_pagi_at) && is_null($ticket->konsumsi_siang_at);
@@ -197,6 +202,50 @@ class KonsumsiService
                 'reason' => 'ERROR_SYSTEM',
             ];
         }
+    }
+
+    /**
+     * Mode satu jatah: konsumsi dicatat sebagai konsumsi siang. Dipanggil di dalam transaksi
+     * dengan tiket yang sudah dikunci.
+     */
+    private function catatSatuJatah(GraduationTicket $ticket, ?User $scanner): array
+    {
+        $nama = $ticket->mahasiswa->nama ?? 'Wisudawan';
+
+        if ($ticket->konsumsi_siang_at) {
+            return [
+                'success' => false,
+                'message' => $nama . ' sudah mengambil konsumsi pukul ' . $ticket->konsumsi_siang_at->format('H:i') . '.',
+                'data' => null,
+                'reason' => self::ERROR_CODES['konsumsi_all_done'],
+            ];
+        }
+
+        $ticket->update([
+            'konsumsi_siang_at' => now(),
+            'konsumsi_siang_by' => $scanner?->id,
+        ]);
+
+        Log::info('Konsumsi recorded (satu jatah)', [
+            'ticket_id' => $ticket->id,
+            'mahasiswa_id' => $ticket->mahasiswa_id,
+            'scanner_id' => $scanner?->id,
+        ]);
+
+        return [
+            'success' => true,
+            'message' => '✓ ' . $nama . ' - Konsumsi',
+            'data' => [
+                'ticket_id' => $ticket->id,
+                'mahasiswa_id' => $ticket->mahasiswa_id,
+                'mahasiswa_nama' => $ticket->mahasiswa->nama,
+                'mahasiswa_npm' => $ticket->mahasiswa->npm,
+                'scanned_at' => now()->format('Y-m-d H:i:s'),
+                'scanned_by' => $scanner?->name,
+                'type' => 'siang',
+            ],
+            'reason' => 'success',
+        ];
     }
 
     /**

@@ -3,6 +3,8 @@
 @section('title', 'Konsumsi')
 
 @section('content')
+    {{-- Tanpa jatah pagi, konsumsi cukup satu kali (dicatat di kolom siang). --}}
+    @php $adaPagi = (bool) config('scanner.konsumsi_pagi'); @endphp
     <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="font-serif text-2xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">Konsumsi</h1>
@@ -29,7 +31,7 @@
                 @csrf
                 <button type="button" onclick="bulkAction('{{ route('admin.konsumsi.bulk-mark-received') }}')"
                         class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800">
-                    Tandai Pagi
+                    {{ $adaPagi ? 'Tandai Pagi' : 'Tandai sudah ambil' }}
                 </button>
                 <button type="button" onclick="bulkAction('{{ route('admin.konsumsi.bulk-mark-not-received') }}')"
                         class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
@@ -49,8 +51,10 @@
                             </th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mahasiswa</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">NPM</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pagi</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Siang</th>
+                            @if ($adaPagi)
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pagi</th>
+                            @endif
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ $adaPagi ? 'Siang' : 'Konsumsi' }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
                         </tr>
                     </thead>
@@ -62,6 +66,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-900">{{ $ticket->mahasiswa->nama ?? 'Unknown' }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ $ticket->mahasiswa->npm ?? '-' }}</td>
+                                @if ($adaPagi)
                                 <td class="px-6 py-4">
                                     @if($ticket->konsumsi_pagi_at && strlen($ticket->konsumsi_pagi_at) > 0)
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">✓ {{ \Carbon\Carbon::parse($ticket->konsumsi_pagi_at)->format('H:i') }}</span>
@@ -69,10 +74,11 @@
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">-</span>
                                     @endif
                                 </td>
+                                @endif
                                 <td class="px-6 py-4">
                                     @if($ticket->konsumsi_siang_at && strlen($ticket->konsumsi_siang_at) > 0)
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">✓ {{ \Carbon\Carbon::parse($ticket->konsumsi_siang_at)->format('H:i') }}</span>
-                                    @elseif($ticket->konsumsi_pagi_at && strlen($ticket->konsumsi_pagi_at) > 0)
+                                    @elseif($adaPagi && $ticket->konsumsi_pagi_at && strlen($ticket->konsumsi_pagi_at) > 0)
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Menunggu</span>
                                     @else
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500">-</span>
@@ -81,7 +87,20 @@
                                 <td class="px-6 py-4 text-sm">
                                     <div class="flex items-center gap-2">
                                         {{-- Tombol Tandai --}}
-                                        @if(!$ticket->konsumsi_pagi_at)
+                                        @if (! $adaPagi)
+                                            @if (! $ticket->konsumsi_siang_at)
+                                                <form action="{{ route('admin.konsumsi.toggle', $ticket) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-primary-600 hover:text-primary-800 font-medium">Tandai sudah ambil</button>
+                                                </form>
+                                            @else
+                                                <form action="{{ route('admin.konsumsi.reset', [$ticket, 'siang']) }}" method="POST" class="inline"
+                                                      onsubmit="return confirm('Batalkan konsumsi untuk mahasiswa ini?')">
+                                                    @csrf
+                                                    <button type="submit" class="text-red-500 hover:text-red-700 text-xs border border-red-300 rounded px-2 py-0.5">Batalkan</button>
+                                                </form>
+                                            @endif
+                                        @elseif(!$ticket->konsumsi_pagi_at)
                                             <form action="{{ route('admin.konsumsi.toggle', $ticket) }}" method="POST" class="inline">
                                                 @csrf
                                                 <button type="submit" class="text-primary-600 hover:text-primary-800 font-medium">
@@ -98,7 +117,8 @@
                                         @endif
     
                                         {{-- Tombol Reset --}}
-                                        @if($ticket->konsumsi_siang_at)
+                                        @if (! $adaPagi)
+                                        @elseif($ticket->konsumsi_siang_at)
                                             <form action="{{ route('admin.konsumsi.reset', [$ticket, 'siang']) }}" method="POST" class="inline"
                                                   onsubmit="return confirm('Reset konsumsi siang untuk mahasiswa ini?')">
                                                 @csrf
@@ -120,7 +140,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data konsumsi</td>
+                                <td colspan="{{ $adaPagi ? 6 : 5 }}" class="px-6 py-8 text-center text-sm text-gray-500">Tidak ada data konsumsi</td>
                             </tr>
                         @endforelse
                     </tbody>

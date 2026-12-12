@@ -71,7 +71,7 @@ class LaporanAcaraTest extends TestCase
         $this->assertSame(['pejabat', 'senat', 'mitra', 'lainnya'], array_keys($r['tamu']['per_kategori']));
         $this->assertSame(['label' => 'Senat', 'total' => 1, 'hadir' => 0], $r['tamu']['per_kategori']['senat']);
         $this->assertSame(['label' => 'Lainnya', 'total' => 1, 'hadir' => 0], $r['tamu']['per_kategori']['lainnya']);
-        $this->assertSame(['total' => 4, 'pagi' => 2, 'siang' => 1, 'belum_pagi' => 2, 'belum_siang' => 3], $r['konsumsi']);
+        $this->assertSame(['total' => 4, 'pagi' => 2, 'siang' => 1, 'belum_pagi' => 2, 'belum_siang' => 3, 'ada_pagi' => true], $r['konsumsi']);
         $this->assertSame(1, $r['pendamping']);
         $this->assertSame(['total' => 0, 'hadir' => 0], $r['arsip']);
 

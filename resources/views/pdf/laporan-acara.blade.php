@@ -124,6 +124,7 @@
             </tr>
         </thead>
         <tbody>
+            @if ($r['konsumsi']['ada_pagi'])
             <tr>
                 <td>Konsumsi pagi</td>
                 <td class="angka">{{ $r['konsumsi']['total'] }}</td>
@@ -131,8 +132,9 @@
                 <td class="angka">{{ $r['konsumsi']['belum_pagi'] }}</td>
                 <td class="angka">{{ $bagi($r['konsumsi']['pagi'], $r['konsumsi']['total']) }}</td>
             </tr>
+            @endif
             <tr>
-                <td>Konsumsi siang</td>
+                <td>{{ $r['konsumsi']['ada_pagi'] ? 'Konsumsi siang' : 'Konsumsi' }}</td>
                 <td class="angka">{{ $r['konsumsi']['total'] }}</td>
                 <td class="angka">{{ $r['konsumsi']['siang'] }}</td>
                 <td class="angka">{{ $r['konsumsi']['belum_siang'] }}</td>
@@ -253,7 +255,7 @@
                                 @elseif($mahasiswa->konsumsi_pagi_at)
                                     Pagi
                                 @elseif($mahasiswa->konsumsi_siang_at)
-                                    Siang
+                                    {{ $r['konsumsi']['ada_pagi'] ? 'Siang' : 'Sudah' }}
                                 @else
                                     <span class="belum">Belum</span>
                                 @endif

@@ -141,6 +141,7 @@ class HariHScannerTest extends TestCase
 
     public function test_konsumsi_pagi_lalu_siang_lalu_ditolak(): void
     {
+        config(['scanner.konsumsi_pagi' => true]); // acara dengan jatah pagi dan siang
         $this->travelTo(today()->setTime(9, 0));
         $tiket = $this->buatTiket('2115221006', 'Wisudawan Enam');
 
@@ -175,8 +176,31 @@ class HariHScannerTest extends TestCase
         $this->assertSame($this->petugas->id, $tiket->fresh()->konsumsi_pagi_by);
     }
 
+    public function test_konsumsi_satu_jatah_siang_saja(): void
+    {
+        $this->travelTo(today()->setTime(11, 50));
+        $tiket = $this->buatTiket('2115221010', 'Wisudawan Sepuluh');
+
+        Livewire::actingAs($this->petugas)->test(Scanner::class)
+            ->call('toggleScanMode', 'konsumsi')
+            ->call('scanQRCode', $tiket->qr_token_mahasiswa)
+            ->assertSet('status', 'success')
+            ->assertDispatched('show-scan-notification', ['type' => 'success', 'message' => '✓ Wisudawan Sepuluh - Konsumsi'])
+            ->call('doReset')
+            ->call('scanQRCode', $tiket->qr_token_mahasiswa)
+            // Scan kedua ditolak netral (sudah ambil), bukan merah.
+            ->assertSet('sudahTercatat', true)
+            ->assertSet('errorMessage', 'Wisudawan Sepuluh sudah mengambil konsumsi pukul 11:50.');
+
+        $tiket->refresh();
+        $this->assertNull($tiket->konsumsi_pagi_at);
+        $this->assertNotNull($tiket->konsumsi_siang_at);
+        $this->assertSame($this->petugas->id, $tiket->konsumsi_siang_by);
+    }
+
     public function test_jeda_konsumsi_siang_bisa_diatur(): void
     {
+        config(['scanner.konsumsi_pagi' => true]); // acara dengan jatah pagi dan siang
         config(['scanner.konsumsi_jeda_menit' => 180]);
         $this->travelTo(today()->setTime(8, 0));
         $tiket = $this->buatTiket('2115221011', 'Wisudawan Sebelas');

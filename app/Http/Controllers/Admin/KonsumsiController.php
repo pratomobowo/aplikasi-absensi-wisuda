@@ -31,7 +31,15 @@ class KonsumsiController extends Controller
 
     public function toggle(GraduationTicket $ticket)
     {
-        if (is_null($ticket->konsumsi_pagi_at)) {
+        if (! config('scanner.konsumsi_pagi')) {
+            // Satu jatah (siang): tandai, atau batalkan bila sudah.
+            $sudah = ! is_null($ticket->konsumsi_siang_at);
+            $ticket->update([
+                'konsumsi_siang_at' => $sudah ? null : now(),
+                'konsumsi_siang_by' => $sudah ? null : auth()->id(),
+            ]);
+            $message = $sudah ? 'Konsumsi dibatalkan.' : 'Konsumsi ditandai.';
+        } elseif (is_null($ticket->konsumsi_pagi_at)) {
             $ticket->update([
                 'konsumsi_pagi_at' => now(),
                 'konsumsi_pagi_by' => auth()->id(),
@@ -94,13 +102,16 @@ class KonsumsiController extends Controller
         $ids = $request->input('ids', []);
         $count = 0;
 
-        DB::transaction(function () use ($ids, &$count) {
+        // Satu jatah (siang) bila konsumsi pagi tidak ada.
+        $kolom = config('scanner.konsumsi_pagi') ? 'konsumsi_pagi' : 'konsumsi_siang';
+
+        DB::transaction(function () use ($ids, &$count, $kolom) {
             foreach ($ids as $id) {
                 $ticket = GraduationTicket::find($id);
-                if ($ticket && is_null($ticket->konsumsi_pagi_at)) {
+                if ($ticket && is_null($ticket->{$kolom . '_at'})) {
                     $ticket->update([
-                        'konsumsi_pagi_at' => now(),
-                        'konsumsi_pagi_by' => auth()->id(),
+                        $kolom . '_at' => now(),
+                        $kolom . '_by' => auth()->id(),
                     ]);
                     $count++;
                 }
@@ -112,7 +123,7 @@ class KonsumsiController extends Controller
             'admin_id' => auth()->id(),
         ]);
 
-        return redirect()->back()->with('success', $count . ' mahasiswa ditandai konsumsi pagi.');
+        return redirect()->back()->with('success', $count . ' mahasiswa ditandai konsumsi' . ($kolom === 'konsumsi_pagi' ? ' pagi' : '') . '.');
     }
 
     public function bulkMarkNotReceived(Request $request)

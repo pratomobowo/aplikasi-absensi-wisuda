@@ -55,6 +55,11 @@ Route::get('/scanner', Scanner::class)
     ->middleware(['auth', 'throttle:scanner'])
     ->name('scanner');
 
+// Absen manual hari-H: cari nama/NPM lalu tandai hadir (admin dan petugas scan)
+Route::get('/scanner/manual', App\Livewire\AbsenManual::class)
+    ->middleware(['auth', 'throttle:scanner'])
+    ->name('scanner.manual');
+
 // Buku Wisuda routes - specific routes first to avoid conflicts
 Route::get('/buku-wisuda', App\Livewire\BukuWisuda::class)->name('buku-wisuda');
 Route::get('/buku-wisuda/viewer/{slug}', App\Livewire\BukuWisudaViewer::class)->name('buku-wisuda.viewer');

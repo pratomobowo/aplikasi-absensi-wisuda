@@ -122,7 +122,7 @@ class LaporanAcaraService
      * @return array{
      *     wisudawan: array{total: int, hadir: int, belum: int, persen: float},
      *     tamu: array{total: int, hadir: int, belum: int, persen: float, per_kategori: array<string, array{label: string, total: int, hadir: int}>},
-     *     konsumsi: array{total: int, pagi: int, siang: int, belum_pagi: int, belum_siang: int},
+     *     konsumsi: array{total: int, pagi: int, siang: int, belum_pagi: int, belum_siang: int, ada_pagi: bool},
      *     pendamping: int,
      *     arsip: array{total: int, hadir: int},
      *     prodi: Collection<int, array{program_studi: string, jenjang: ?string, total: int, hadir: int, belum: int, persen: float}>
@@ -176,6 +176,8 @@ class LaporanAcaraService
                 'siang' => $siang,
                 'belum_pagi' => $total - $pagi,
                 'belum_siang' => $total - $siang,
+                // Tanpa jatah pagi (dan tanpa data pagi), konsumsi ditampilkan sebagai satu jatah.
+                'ada_pagi' => (bool) config('scanner.konsumsi_pagi') || $pagi > 0,
             ],
             'pendamping' => Attendance::whereIn('role', ['pendamping1', 'pendamping2'])
                 ->whereHas('graduationTicket', fn ($t) => $t->where('graduation_event_id', $event->id))

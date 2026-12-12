@@ -63,9 +63,14 @@
                             ['Undangan terdistribusi', $event->distributed_count, $event->tickets_count, 'tiket'],
                             ['Foto wisuda terunggah', $event->foto_count, $event->tickets_count, 'tiket'],
                             ['Wisudawan hadir', $event->hadir_count, $event->tickets_count, 'tiket'],
-                            ['Konsumsi pagi', $event->konsumsi_pagi_count, $event->tickets_count, 'tiket'],
-                            ['Konsumsi siang', $event->konsumsi_siang_count, $event->tickets_count, 'tiket'],
                         ];
+                        // Konsumsi pagi hanya tampil bila memang ada jatahnya (atau sudah ada datanya).
+                        if (config('scanner.konsumsi_pagi') || $event->konsumsi_pagi_count > 0) {
+                            $metrik[] = ['Konsumsi pagi', $event->konsumsi_pagi_count, $event->tickets_count, 'tiket'];
+                            $metrik[] = ['Konsumsi siang', $event->konsumsi_siang_count, $event->tickets_count, 'tiket'];
+                        } else {
+                            $metrik[] = ['Konsumsi diambil', $event->konsumsi_siang_count, $event->tickets_count, 'tiket'];
+                        }
                     @endphp
                     <dl class="grid gap-x-8 gap-y-5 px-5 py-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
                         @foreach ($metrik as [$nama, $nilai, $total, $satuan])
@@ -136,7 +141,7 @@
                                 <p class="text-xs text-gray-600"><span class="tabular-nums">{{ $ticket->mahasiswa->npm ?? '—' }}</span> · {{ $ticket->graduationEvent->name ?? '—' }}</p>
                             </div>
                             <div class="shrink-0 text-right">
-                                <p class="text-sm text-gray-900">{{ $ticket->konsumsi_siang_at ? 'Pagi dan siang' : 'Pagi' }}</p>
+                                <p class="text-sm text-gray-900">{{ $ticket->konsumsi_pagi_at && $ticket->konsumsi_siang_at ? 'Pagi dan siang' : ($ticket->konsumsi_pagi_at ? 'Pagi' : (config('scanner.konsumsi_pagi') ? 'Siang' : 'Sudah ambil')) }}</p>
                                 <p class="text-xs text-gray-600"><time datetime="{{ $waktu->toIso8601String() }}">{{ $waktu->locale('id')->diffForHumans() }}</time></p>
                             </div>
                         </li>
