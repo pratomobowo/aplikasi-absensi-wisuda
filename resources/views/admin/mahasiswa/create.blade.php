@@ -65,7 +65,7 @@
                         <label for="f-yudisium" class="block text-sm font-medium text-gray-700 mb-1">Yudisium</label>
                         <select id="f-yudisium" name="yudisium" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Pilih Yudisium</option>
-                            <option value="Cum Laude" {{ old('yudisium') == 'Cum Laude' ? 'selected' : '' }}>Cum Laude (Dengan Pujian)</option>
+                            <option value="Dengan Pujian" {{ old('yudisium') == 'Dengan Pujian' ? 'selected' : '' }}>Dengan Pujian</option>
                             <option value="Sangat Memuaskan" {{ old('yudisium') == 'Sangat Memuaskan' ? 'selected' : '' }}>Sangat Memuaskan</option>
                             <option value="Memuaskan" {{ old('yudisium') == 'Memuaskan' ? 'selected' : '' }}>Memuaskan</option>
                         </select>
@@ -112,8 +112,8 @@
                     </div>
 
                     <div>
-                        <label for="f-password" class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
-                        <input id="f-password" type="password" name="password" required
+                        <label for="f-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input id="f-password" type="password" name="password" autocomplete="new-password"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Default: sama dengan NPM jika dikosongkan</p>
                         @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror

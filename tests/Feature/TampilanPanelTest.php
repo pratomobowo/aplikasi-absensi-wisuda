@@ -108,6 +108,35 @@ class TampilanPanelTest extends TestCase
             ->assertDontSee('Ubah password');
     }
 
+    public function test_dashboard_wisudawan_hanya_baca_tanpa_upload_atau_hapus_foto(): void
+    {
+        $mahasiswa = $this->wisudawan(['foto_wisuda' => 'asli.jpg']);
+        $komponen = Livewire::actingAs($mahasiswa, 'mahasiswa')->test(StudentDashboard::class);
+
+        foreach (['uploadFoto', 'deleteFoto'] as $aksi) {
+            try {
+                $komponen->call($aksi);
+                $this->fail("Aksi {$aksi} masih bisa dipanggil.");
+            } catch (\Livewire\Exceptions\MethodNotFoundException) {
+                // Sesuai harapan: aksi sudah tidak ada.
+            }
+        }
+
+        foreach (['mahasiswa', 'undanganWisuda'] as $properti) {
+            try {
+                $komponen->set($properti, null);
+                $this->fail("Properti {$properti} masih bisa diubah dari browser.");
+            } catch (\Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException) {
+                // Sesuai harapan: properti terkunci.
+            }
+        }
+
+        $this->assertSame('asli.jpg', $mahasiswa->fresh()->foto_wisuda);
+        $this->actingAs($mahasiswa, 'mahasiswa')->get(route('student.dashboard'))->assertOk()
+            ->assertDontSee('type="file"', false)
+            ->assertDontSee('wire:model="foto"', false);
+    }
+
     public function test_dashboard_wisudawan_bergaya_brand_dan_menu_terjaga(): void
     {
         $mahasiswa = $this->wisudawan();

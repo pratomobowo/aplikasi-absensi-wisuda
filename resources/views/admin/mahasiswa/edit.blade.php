@@ -47,6 +47,9 @@
                         <label for="f-yudisium" class="block text-sm font-medium text-gray-700 mb-1">Yudisium</label>
                         <select id="f-yudisium" name="yudisium" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                             <option value="">Pilih Yudisium</option>
+                            @if (old('yudisium', $mahasiswa->yudisium) === 'Cum Laude')
+                                <option value="Cum Laude" selected>Cum Laude</option>
+                            @endif
                             <option value="Dengan Pujian" {{ old('yudisium', $mahasiswa->yudisium) == 'Dengan Pujian' ? 'selected' : '' }}>Dengan Pujian</option>
                             <option value="Sangat Memuaskan" {{ old('yudisium', $mahasiswa->yudisium) == 'Sangat Memuaskan' ? 'selected' : '' }}>Sangat Memuaskan</option>
                             <option value="Memuaskan" {{ old('yudisium', $mahasiswa->yudisium) == 'Memuaskan' ? 'selected' : '' }}>Memuaskan</option>
@@ -95,7 +98,7 @@
 
                     <div>
                         <label for="f-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                        <input id="f-password" type="password" name="password"
+                        <input id="f-password" type="password" name="password" autocomplete="new-password"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
                         <p class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ingin mengubah password</p>
                         @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
